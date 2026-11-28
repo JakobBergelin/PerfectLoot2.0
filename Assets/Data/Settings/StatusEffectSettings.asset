@@ -26,3 +26,9 @@ MonoBehaviour:
     FrozenDuration: 2
     ChargedDamageMultiplier: 0.3
     ChargedRadius: 4
+    WaterChillMultiplier: 3
+    WaterSpreadRate: 0.8
+    WaterMoodStart: 0.7
+    WaterMoodSwing: 0.1
+    WaterMoodLean: 0.01
+    WaterPoisonRange: 2

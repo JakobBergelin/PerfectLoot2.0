@@ -39,6 +39,10 @@ Shader "PerfectLoot/Liquid"
         #include "PL_Canopy.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
         float _PL_WaterDepthFoam;   // 1 when the depth texture is drawn without the water (ForestAtmosphereFeature)
+        // The elements on the water (WaterStateView): R frost (1 frozen), G poison, B lightning flash, A ice thawing
+        TEXTURE2D(_PL_WaterState);
+        SAMPLER(sampler_PL_WaterState);
+        float4 _PL_WaterStateRect;  // xy: world xz of the grid's corner, zw: 1 / its size in meters; zero without a level
 
         CBUFFER_START(UnityPerMaterial)
             half4 _DeepColor;
@@ -204,6 +208,37 @@ Shader "PerfectLoot/Liquid"
                 float ring = _FoamWidth * (1.6 + 0.4 * sin(_Time.y * 1.3 + p.x * 0.7 + p.y * 0.5));
                 float foam = step(shore + wobble, _FoamWidth) + step(abs(shore + wobble - ring), _FoamWidth * 0.22);
                 color = lerp(color, _FoamColor.rgb, saturate(foam));
+                // The elements on the water (WaterStateView). Texels are 1 m cells, filtered: the hard steps below,
+                // with a little noise, turn them into ragged comic patches
+                if (_PL_WaterStateRect.z > 0.0)
+                {
+                    half4 state = SAMPLE_TEXTURE2D_LOD(_PL_WaterState, sampler_PL_WaterState, (p - _PL_WaterStateRect.xy) * _PL_WaterStateRect.zw, 0);
+                    float ragged = PLL_Noise(p * 2.3) * 0.3;
+                    // Poison: murky green scum with bright bubbles welling up and popping; shrinks as it fades
+                    float poison = step(0.35 + ragged, state.g);
+                    half3 murk = PLL_Noise(p * 1.1 + float2(_Time.y * 0.05, 0.0)) > 0.55 ? half3(0.36, 0.52, 0.18) : half3(0.20, 0.33, 0.13);
+                    float2 bubbleCell = floor(p * 2.2);
+                    float2 bubbleSeed = PLL_Hash2(bubbleCell + 5.3);
+                    float grow = frac(_Time.y * 0.5 + bubbleSeed.x);
+                    float2 bubbleAt = frac(p * 2.2) - 0.5 - (bubbleSeed - 0.5) * 0.4;
+                    float bubble = step(length(bubbleAt), 0.16 * grow) * step(0.6, bubbleSeed.y);
+                    color = lerp(color, lerp(murk, half3(0.61, 1.0, 0.29), bubble), poison);
+                    // Cold: frost patches spread over the water with the chill, then it freezes into cracked ice
+                    float film = step(PLL_Noise(p * 1.6), state.r * 1.3) * step(state.r, 0.8);
+                    color = lerp(color, half3(0.62, 0.83, 0.87), film * 0.65);
+                    float ice = step(0.75 + ragged * 0.3, state.r);
+                    float2 plates = PLL_Cells(p * 0.9, 0.0);
+                    half3 iceColor = plates.y > 0.55 ? half3(0.80, 0.94, 0.96) : half3(0.66, 0.86, 0.90);
+                    iceColor = lerp(iceColor, half3(0.92, 0.98, 1.0), step(abs(frac((p.x + p.y) * 0.35) - 0.5), 0.04));
+                    // Cracks between the plates, widening to dark water as it thaws
+                    float crack = step(plates.x, 0.05 + state.a * 0.16);
+                    iceColor = lerp(iceColor, lerp(half3(0.14, 0.25, 0.30), _DeepColor.rgb, state.a), crack);
+                    color = lerp(color, iceColor, ice);
+                    // Lightning: jagged bright lines flicker across the whole body for a moment
+                    float bolt = abs(PLL_Noise(p * 0.8 + _Time.y * 9.0) + PLL_Noise(p * 1.9 - _Time.y * 7.0) - 1.0);
+                    color = lerp(color, half3(0.9, 0.97, 1.0), step(bolt, 0.09 * state.b));
+                    color += state.b * 0.25 * half3(0.6, 0.8, 1.0);
+                }
                 // Leaf and cloud shadows darken the water
                 color *= (1.0h - 0.5h * PL_LeafShade(input.positionWS) * _PL_CanopyParams.x) * PL_CloudLight(input.positionWS);
             #endif

@@ -203,6 +203,10 @@ namespace LevelGeneration
             stream.JobFlow = new NativeArray<float2>(LevelFlow.Build(surface.Terrain, blob.Width, blob.Height, margin), Allocator.Persistent);
             stream.Ground = new float3[corners.Length];
             for (int i = 0; i < corners.Length; i++) stream.Ground[i] = corners[i] + new float3(0f, surface.Height[i], 0f);
+            // The water as a grid for the elements' effects on it (WaterElementSystems)
+            var ground = stream.Ground;
+            var layoutBlob = layout.Blob;
+            LevelWater.Build(EntityManager, blob.Width, blob.Height, surface.Terrain, (x, y) => GridToWorld(ref layoutBlob.Value, ground, x, y));
             if (margin > 0) stream.Ring = SolveRing(ref blob, layout, seed, surface);
             var lookCounts = LookCounts(ref layout.Geometry.Value);
             stream.Looks = LevelLooks.Pick(blob.Width, blob.Height, stream.Packed, lookCounts, seed);
