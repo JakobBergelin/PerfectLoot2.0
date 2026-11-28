@@ -48,5 +48,7 @@ namespace Equipment
         MeleeDamageReduction = 39,
         PickupRange = 40,
         ResourceOnCrit = 41,
+        Knockback = 42,
+        ResourceSteal = 43,
     }
 }

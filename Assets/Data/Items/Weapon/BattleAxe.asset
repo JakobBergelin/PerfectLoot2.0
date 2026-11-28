@@ -39,6 +39,10 @@ MonoBehaviour:
     RollRange:
       Min: 0.2
       Max: 0.5
+  - Affix: 42
+    RollRange:
+      Min: 0.15
+      Max: 0.3
   Kind: 512
   WeaponDamage:
     Min: 6

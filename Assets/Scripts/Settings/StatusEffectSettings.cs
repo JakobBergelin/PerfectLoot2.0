@@ -22,6 +22,7 @@ public class StatusEffectSettings : ScriptableObject
         ChargedDamageMultiplier = 0.3f,
         ChargedRadius = 4.0f,
         WaterChillMultiplier = 3.0f,
+        WaterFrozenMultiplier = 3.0f,
         WaterSpreadRate = 0.8f,
         WaterMoodStart = 0.7f,
         WaterMoodSwing = 0.1f,
@@ -70,8 +71,10 @@ public struct StatusEffectConfig : IComponentData
     public float ChargedRadius;
 
     [Header("Water (WaterElementSystems)")]
-    [Tooltip("Water chills this many times as fast as a unit; it freezes at Chill Max Stacks for Frozen Duration, like a unit")]
+    [Tooltip("Water chills this many times as fast as a unit; it freezes at Chill Max Stacks, like a unit")]
     public float WaterChillMultiplier;
+    [Tooltip("Water stays frozen this many times Frozen Duration (units stay frozen Frozen Duration)")]
+    public float WaterFrozenMultiplier;
     [Tooltip("Per second, across each edge of poisoned water: the chance it spreads into clean water (times the body's mood) or the poisoned cell clears (times 1 - mood). Shore and ice count as edges for clearing")]
     public float WaterSpreadRate;
     [Tooltip("A poison hit lifts its body of water's mood (0 to 1) to at least this. Above 0.5 the poison leans to spreading, below to clearing")]

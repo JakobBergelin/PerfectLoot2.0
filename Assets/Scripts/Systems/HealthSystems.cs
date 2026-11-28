@@ -228,7 +228,10 @@ public partial class CalculateDamageSystem : SystemBase
                         }
                     }
                 }
-                calculatedDamageBuffer.Add(new CalculatedDamageInstance{Origin = instance.Origin, Damage = calculatedDamage, Hierarchy = instance.Hierarchy, Type = instance.Type, IsCrit = instance.IsCrit, Source = instance.Source, HitDirection = instance.HitDirection, HitForce = instance.HitForce, IsCenterTarget = instance.IsCenterTarget, Attack = instance.Attack});
+                // The attacker's Knockback scales the push (and pulls)
+                float hitForce = instance.HitForce != 0.0f && SystemAPI.HasComponent<CalculatedStats>(instance.Source)
+                    ? instance.HitForce * SystemAPI.GetComponent<CalculatedStats>(instance.Source).Value.KnockbackMultiplier : instance.HitForce;
+                calculatedDamageBuffer.Add(new CalculatedDamageInstance{Origin = instance.Origin, Damage = calculatedDamage, Hierarchy = instance.Hierarchy, Type = instance.Type, IsCrit = instance.IsCrit, Source = instance.Source, HitDirection = instance.HitDirection, HitForce = hitForce, IsCenterTarget = instance.IsCenterTarget, Attack = instance.Attack});
             }
             damageBuffer.Clear();
         }

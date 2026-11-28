@@ -225,7 +225,7 @@ public struct Recharge : IComponentData
     public Unity.Mathematics.Random Random;
 }
 
-/// <summary>The wearer's companions' hits use its Life on Hit and Resource on Hit (OnHitSystem).</summary>
+/// <summary>The wearer's companions' hits use its Life on Hit, Resource on Hit and Resource Steal (OnHitSystem).</summary>
 public struct BloodPact : IComponentData { }
 
 public struct Bulwark : IComponentData

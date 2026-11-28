@@ -27,9 +27,9 @@ namespace LevelGeneration
         public string Name;
         public PlacementKind Kind;
 
-        [Tooltip("Meters between placements of this rule (spawners: between any two spawners). The level is filled at this spacing.")]
+        [Tooltip("Meters between placements of this rule (spawners: between any two spawners, In Water ones only between their own). The level is filled at this spacing.")]
         [Min(0.5f)] public float Spacing = 15f;
-        [Tooltip("No wall or water within this many meters of the spot")]
+        [Tooltip("No wall or water within this many meters of the spot (In Water spawners: only water)")]
         [Min(0f)] public float ClearRadius = 2f;
         [Tooltip("Not within this many meters of the player start")]
         [Min(0f)] public float MinDistanceFromStart;
@@ -56,13 +56,16 @@ namespace LevelGeneration
             return new PlacementRuleData
             {
                 Kind = Kind, Spacing = Spacing, ClearRadius = ClearRadius, MinDistanceFromStart = MinDistanceFromStart,
-                MaxSlope = MaxSlope, EdgeMask = edges, AlongWalkableBorder = EdgeIds.Count == 0,
+                MaxSlope = MaxSlope, EdgeMask = edges, AlongWalkableBorder = EdgeIds.Count == 0, InWater = Kind == PlacementKind.EnemySpawner && InWater,
             };
         }
 
         [Header("Enemy Spawner")]
         [Tooltip("Steepest ground (degrees) a spawner may stand on")]
         [Range(0f, 90f)] public float MaxSlope = 20f;
+        [Tooltip("On water instead of floor, with nothing but water within Clear Radius: for enemies that swim (EnemyDefinition.Swims). " +
+                 "Set pieces (rivers) count, and the water needn't be reachable")]
+        public bool InWater;
         [Tooltip("Horizontal distance from the player that triggers the spawn")]
         public float TriggerRadius = 35f;
         [Tooltip("How far around the spot the group is scattered")]

@@ -47,3 +47,7 @@ MonoBehaviour:
     RollRange:
       Min: 0.02
       Max: 0.05
+  - Affix: 42
+    RollRange:
+      Min: 0.1
+      Max: 0.25

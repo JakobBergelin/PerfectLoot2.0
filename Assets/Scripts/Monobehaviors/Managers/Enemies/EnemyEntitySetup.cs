@@ -35,6 +35,14 @@ public static class EnemyEntitySetup
         // Spacing in crowds
         AddOrSet(entityManager, entity, new Steering { Radius = definition.BodyRadius, BodyType = definition.BodyType });
 
+        // Lives in water: water is its floor
+        if (definition.Swims)
+        {
+            AddOrSet(entityManager, entity, new Swimmer());
+            AddOrSet(entityManager, entity, new WaterWalking());
+            entityManager.SetComponentEnabled<WaterWalking>(entity, true);
+        }
+
         // Big enemies the camera zooms out for
         if (definition.CameraFocus) AddOrSet(entityManager, entity, new CameraFocus { Radius = definition.BodyRadius });
 

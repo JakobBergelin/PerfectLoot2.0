@@ -117,6 +117,13 @@ public struct BodyMass : IComponentData
 public struct WaterWalking : IComponentData, IEnableableComponent {}
 
 /// <summary>
+/// The enemy lives in water (EnemyDefinition.Swims): only water is floor to it (UnitMoverSystem), it keeps out of ice and
+/// steers straight rather than along the land FlowField (EnemyMovementSystem), and spawns in water (EnemyManager). It has
+/// WaterWalking on too, and the water it is in never freezes (WaterAttackSystem).
+/// </summary>
+public struct Swimmer : IComponentData {}
+
+/// <summary>
 /// Enabled: the unit moves through other units, and a phased player is moved through by enemies (UnitMoverSystem).
 /// Walls, water and map edges still block. For skills or passives that grant it (e.g. Ghost).
 /// </summary>

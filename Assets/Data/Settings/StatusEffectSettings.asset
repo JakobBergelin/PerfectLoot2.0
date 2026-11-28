@@ -27,6 +27,7 @@ MonoBehaviour:
     ChargedDamageMultiplier: 0.3
     ChargedRadius: 4
     WaterChillMultiplier: 3
+    WaterFrozenMultiplier: 3
     WaterSpreadRate: 0.8
     WaterMoodStart: 0.7
     WaterMoodSwing: 0.1

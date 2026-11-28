@@ -13,49 +13,54 @@ MonoBehaviour:
   m_Name: BrightwaterHollowPlacements
   m_EditorClassIdentifier: Assembly-CSharp::LevelGeneration.LevelPlacementSet
   Rules:
-  - Name: Mixed encounters
+  - Name: Rimecroakers
     Kind: 1
     Spacing: 12
     ClearRadius: 1
     MinDistanceFromStart: 140
     Prefab: {fileID: 0}
     EdgeIds: 
-    MaxSlope: 20
+    MaxSlope: 77.7
+    InWater: 1
     TriggerRadius: 30
+    SpawnRadius: 2
+    Groups:
+    - Weight: 2
+      Enemies:
+      - Definition: {fileID: 11400000, guid: a00355b54616ae6409668bb5aff84b3d, type: 2}
+        Count: 1
+    - Weight: 1
+      Enemies:
+      - Definition: {fileID: 11400000, guid: a00355b54616ae6409668bb5aff84b3d, type: 2}
+        Count: 2
+  - Name: Mixed encounters
+    Kind: 1
+    Spacing: 13
+    ClearRadius: 2
+    MinDistanceFromStart: 140
+    Prefab: {fileID: 0}
+    EdgeIds: 
+    MaxSlope: 20
+    InWater: 0
+    TriggerRadius: 14
     SpawnRadius: 3
     Groups:
     - Weight: 1
       Enemies:
-      - Definition: {fileID: 11400000, guid: c56bd56d12c9fb446bb5c9e9bdd6d56a, type: 2}
+      - Definition: {fileID: 11400000, guid: d8086e29ec07766429cfaa5f1679127c, type: 2}
         Count: 2
-      - Definition: {fileID: 11400000, guid: 25eb34f5b1895224c9fa85ac5918be2b, type: 2}
+      - Definition: {fileID: 11400000, guid: c56bd56d12c9fb446bb5c9e9bdd6d56a, type: 2}
         Count: 2
     - Weight: 1
       Enemies:
       - Definition: {fileID: 11400000, guid: c56bd56d12c9fb446bb5c9e9bdd6d56a, type: 2}
         Count: 1
-      - Definition: {fileID: 11400000, guid: 25eb34f5b1895224c9fa85ac5918be2b, type: 2}
-        Count: 2
-    - Weight: 1
-      Enemies:
       - Definition: {fileID: 11400000, guid: d8086e29ec07766429cfaa5f1679127c, type: 2}
-        Count: 2
-      - Definition: {fileID: 11400000, guid: c56bd56d12c9fb446bb5c9e9bdd6d56a, type: 2}
-        Count: 2
+        Count: 3
     - Weight: 1
       Enemies:
       - Definition: {fileID: 11400000, guid: d8086e29ec07766429cfaa5f1679127c, type: 2}
         Count: 4
-      - Definition: {fileID: 11400000, guid: 25eb34f5b1895224c9fa85ac5918be2b, type: 2}
-        Count: 1
-    - Weight: 1
-      Enemies:
-      - Definition: {fileID: 11400000, guid: c56bd56d12c9fb446bb5c9e9bdd6d56a, type: 2}
-        Count: 2
-      - Definition: {fileID: 11400000, guid: 25eb34f5b1895224c9fa85ac5918be2b, type: 2}
-        Count: 2
-      - Definition: {fileID: 11400000, guid: d8086e29ec07766429cfaa5f1679127c, type: 2}
-        Count: 2
     - Weight: 1
       Enemies:
       - Definition: {fileID: 11400000, guid: c56bd56d12c9fb446bb5c9e9bdd6d56a, type: 2}

@@ -75,6 +75,7 @@ MonoBehaviour:
   AttackRadius: 2.6
   TurnSpeed: 2
   TurnAcceleration: 1
+  Swims: 0
   DesiredDistance: 0
   DistanceTolerance: 1.5
   Skills:

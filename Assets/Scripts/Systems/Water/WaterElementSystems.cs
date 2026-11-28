@@ -43,17 +43,20 @@ public struct WaterShockRpc : IRpcCommand
 
 public static class WaterElements
 {
-    /// <summary>The host: chills a water cell by a cold hit's damage, freezing it at max stacks (like EffectApply.AddChill on a unit).</summary>
-    public static void Chill(ref WaterCell cell, float damage, in StatusEffectConfig settings)
+    /// <summary>
+    /// The host: chills a water cell by a cold hit's damage, freezing it at max stacks (like EffectApply.AddChill on a unit).
+    /// An occupied cell (an enemy in it) stays at max stacks without freezing.
+    /// </summary>
+    public static void Chill(ref WaterCell cell, float damage, bool occupied, in StatusEffectConfig settings)
     {
         if (!cell.IsWater || cell.Frozen > 0f) return;
         int stacks = math.max(1, (int)math.round(damage * settings.ChilledDamageMultiplier * settings.WaterChillMultiplier));
         cell.Chill = math.min(settings.ChillMaxStacks, cell.Chill + stacks);
         cell.ChillTime = settings.ChillDuration;
-        if (cell.Chill < settings.ChillMaxStacks) return;
+        if (cell.Chill < settings.ChillMaxStacks || occupied) return;
         cell.Chill = 0;
         cell.ChillTime = 0f;
-        cell.Frozen = settings.FrozenDuration;
+        cell.Frozen = settings.FrozenDuration * settings.WaterFrozenMultiplier;
     }
 
     /// <summary>The host: infects a water cell (ice can't be). True when it was clean, so the clients need to hear of it.</summary>
@@ -110,6 +113,13 @@ public partial class WaterAttackSystem : SystemBase
         var near = new NativeList<int>(Allocator.Temp);
         var untouched = new NativeList<Entity>(Allocator.Temp);
         var firstCells = new NativeList<int2>(Allocator.Temp);   // (attack index in untouched, cell)
+        // Cells with an enemy in them don't freeze (a Swimmer keeps its water open)
+        var occupied = new NativeHashSet<int>(16, Allocator.Temp);
+        foreach (var (transform, steering) in SystemAPI.Query<RefRO<LocalTransform>, RefRO<Steering>>().WithAll<Enemy>())
+        {
+            WaterElements.ForCellsIn(grid, transform.ValueRO.Position, steering.ValueRO.Radius, ref near);
+            foreach (int index in near) occupied.Add(index);
+        }
 
         foreach (var (attack, transform, entity) in SystemAPI.Query<RefRO<Attack>, RefRO<LocalTransform>>().WithEntityAccess())
         {
@@ -127,7 +137,7 @@ public partial class WaterAttackSystem : SystemBase
                     if (untouched.Length == 0 || untouched[untouched.Length - 1] != entity) untouched.Add(entity);
                     firstCells.Add(new int2(untouched.Length - 1, index));
                 }
-                Hit(ref cells, ref changed, bodies, index, type, attack.ValueRO.Damage, source, settings);
+                Hit(ref cells, ref changed, bodies, occupied, index, type, attack.ValueRO.Damage, source, settings);
             }
         }
         for (int i = 0; i < untouched.Length; i++) EntityManager.AddBuffer<WaterTouched>(untouched[i]);
@@ -145,13 +155,13 @@ public partial class WaterAttackSystem : SystemBase
         foreach (var (periodic, transform, entity) in SystemAPI.Query<RefRO<PeriodicAttack>, RefRO<LocalTransform>>().WithEntityAccess())
         {
             var source = SystemAPI.HasComponent<Source>(entity) ? SystemAPI.GetComponent<Source>(entity).Entity : Entity.Null;
-            TickArea(ref cells, ref changed, bodies, grid, ref near, transform.ValueRO.Position, periodic.ValueRO.Radius, periodic.ValueRO.Type,
+            TickArea(ref cells, ref changed, bodies, occupied, grid, ref near, transform.ValueRO.Position, periodic.ValueRO.Radius, periodic.ValueRO.Type,
                      periodic.ValueRO.DamagePerSecond * HazardSystem.TickInterval, source, settings);
         }
         foreach (var (hazard, transform, entity) in SystemAPI.Query<RefRO<Hazard>, RefRO<LocalTransform>>().WithEntityAccess())
         {
             var source = SystemAPI.HasComponent<Source>(entity) ? SystemAPI.GetComponent<Source>(entity).Entity : Entity.Null;
-            TickArea(ref cells, ref changed, bodies, grid, ref near, transform.ValueRO.Position, hazard.ValueRO.Radius, hazard.ValueRO.Type,
+            TickArea(ref cells, ref changed, bodies, occupied, grid, ref near, transform.ValueRO.Position, hazard.ValueRO.Radius, hazard.ValueRO.Type,
                      hazard.ValueRO.DamagePerSecond * HazardSystem.TickInterval, source, settings);
         }
     }
@@ -164,20 +174,20 @@ public partial class WaterAttackSystem : SystemBase
         return false;
     }
 
-    static void TickArea(ref DynamicBuffer<WaterCell> cells, ref DynamicBuffer<WaterChanged> changed, DynamicBuffer<WaterBody> bodies, in WaterGrid grid, ref NativeList<int> near,
+    static void TickArea(ref DynamicBuffer<WaterCell> cells, ref DynamicBuffer<WaterChanged> changed, DynamicBuffer<WaterBody> bodies, NativeHashSet<int> occupied, in WaterGrid grid, ref NativeList<int> near,
                          float3 position, float radius, DamageType type, float damage, Entity source, in StatusEffectConfig settings)
     {
         if ((type != DamageType.Cold && type != DamageType.Poison) || damage <= 0f) return;
         WaterElements.ForCellsIn(grid, position, math.max(radius, 0.3f), ref near);
         foreach (int index in near)
-            if (cells[index].IsWater) Hit(ref cells, ref changed, bodies, index, type, damage, source, settings);
+            if (cells[index].IsWater) Hit(ref cells, ref changed, bodies, occupied, index, type, damage, source, settings);
     }
 
-    static void Hit(ref DynamicBuffer<WaterCell> cells, ref DynamicBuffer<WaterChanged> changed, DynamicBuffer<WaterBody> bodies, int index, DamageType type, float damage,
+    static void Hit(ref DynamicBuffer<WaterCell> cells, ref DynamicBuffer<WaterChanged> changed, DynamicBuffer<WaterBody> bodies, NativeHashSet<int> occupied, int index, DamageType type, float damage,
                     Entity source, in StatusEffectConfig settings)
     {
         ref var cell = ref cells.ElementAt(index);
-        if (type == DamageType.Cold) WaterElements.Chill(ref cell, damage, settings);
+        if (type == DamageType.Cold) WaterElements.Chill(ref cell, damage, occupied.Contains(index), settings);
         else
         {
             if (cell.Frozen > 0f) return;

@@ -78,7 +78,7 @@ public static class UnitMovement
 /// steep ground and blocking units (the player and Physics-body enemies block each other unless either is Phased;
 /// Swarm only hits the world),
 /// and it follows the floor up steps and hills. Spots without floor (water, empty cells, the map edge) are never
-/// entered, unless WaterWalking makes water count as floor. Skips rising (SpawnRise), dashing, teleporting, flying, rolling, hooking and leaping units.
+/// entered, unless WaterWalking makes water count as floor. A Swimmer has only water for floor. Skips rising (SpawnRise), dashing, teleporting, flying, rolling, hooking and leaping units.
 /// </summary>
 [UpdateInGroup(typeof(MovementSystemGroup))]
 [UpdateAfter(typeof(EnemyMovementSystem))]
@@ -112,6 +112,7 @@ public partial struct UnitMoverSystem : ISystem
             Phaseds = SystemAPI.GetComponentLookup<Phased>(true),
             PlayerPhased = !SystemAPI.QueryBuilder().WithAll<Player, Phased>().Build().IsEmpty,
             WaterWalkers = SystemAPI.GetComponentLookup<WaterWalking>(true),
+            Swimmers = SystemAPI.GetComponentLookup<Swimmer>(true),
             Knockbacks = SystemAPI.GetComponentLookup<Knockback>(true),
         }.ScheduleParallel(state.Dependency);
     }
@@ -132,6 +133,7 @@ public partial struct UnitMoverSystem : ISystem
         [ReadOnly] public ComponentLookup<EnemyLeap> Leaps;
         [ReadOnly] public ComponentLookup<Phased> Phaseds;
         [ReadOnly] public ComponentLookup<WaterWalking> WaterWalkers;
+        [ReadOnly] public ComponentLookup<Swimmer> Swimmers;
         [ReadOnly] public ComponentLookup<Knockback> Knockbacks;
         public bool PlayerPhased;   // Enemies move through the player while it's phased
 
@@ -161,8 +163,8 @@ public partial struct UnitMoverSystem : ISystem
                                (phased ? 0u
                                 : isPlayer ? (uint)CollisionLayerHelper.Enemy
                                 : steering.BodyType == BodyType.Solid && !PlayerPhased ? (uint)CollisionLayerHelper.Player : 0u);
-            uint floorLayers = UnitMovement.GroundLayer |
-                               (WaterWalkers.HasComponent(entity) && WaterWalkers.IsComponentEnabled(entity) ? (uint)CollisionLayerHelper.Water : 0u);
+            uint floorLayers = Swimmers.HasComponent(entity) ? (uint)CollisionLayerHelper.Water
+                               : UnitMovement.GroundLayer | (WaterWalkers.HasComponent(entity) && WaterWalkers.IsComponentEnabled(entity) ? (uint)CollisionLayerHelper.Water : 0u);
 
             motion.Actual = Step.Move(entity, ref transform, velocity, collider, blockLayers, floorLayers);
         }

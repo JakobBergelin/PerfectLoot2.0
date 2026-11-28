@@ -13,6 +13,7 @@ namespace LevelGeneration
         public float MaxSlope;      // Degrees (spawners)
         public ulong EdgeMask;      // Edge props: the edge connections (bits by index) to place along
         public bool AlongWalkableBorder;    // Edge props without edge connections: where walkable ground meets anything else
+        public bool InWater;        // Spawners: on water instead of floor, with only water within ClearRadius (for enemies that swim)
     }
 
     /// <summary>A placed thing: Grid is in cells (x across, y forward) on the unbent grid, Height the ground's height there.</summary>
@@ -146,9 +147,10 @@ namespace LevelGeneration
     /// Fills the level with placements, rule by rule: points spread at least the rule's Spacing apart (Bridson's
     /// Poisson-disk sampling, restarted in every region it hasn't reached) on the floor reachable from the start, kept
     /// only in cells whose 4 corners are at one height (not on ramps or cliffs), where nothing unwalkable or water is
-    /// within ClearRadius, not on a piece, at least MinDistanceFromStart from the start, outside every hand-placed
+    /// within ClearRadius, not on a piece (spawners In Water: on water, set pieces allowed, nothing but water within
+    /// ClearRadius), at least MinDistanceFromStart from the start, outside every hand-placed
     /// prefab's reserved radius, and for spawners on ground no steeper than MaxSlope and Spacing away from every other
-    /// spawner. Deterministic per seed; used by the editor preview and at runtime.
+    /// spawner (In Water spawners: only from the rule's own). Deterministic per seed; used by the editor preview and at runtime.
     /// </summary>
     [BurstCompile]
     public struct LevelPlacementJob : IJob
@@ -194,7 +196,9 @@ namespace LevelGeneration
                     PlaceAlongEdges(r, rule, spacing, reachable);
                     continue;
                 }
-                bool isSpawner = rule.Kind == PlacementKind.EnemySpawner;
+                // Spawners keep Spacing from every spawner; In Water ones only from their own rule's (its own lookup), so the water
+                // and the land fill up apart
+                bool isSpawner = rule.Kind == PlacementKind.EnemySpawner && !rule.InWater;
                 var own = new NativeParallelMultiHashMap<int2, float2>(64, Allocator.Temp);
                 float ownBucket = spacing;
                 var random = new Random(math.max(1u, math.hash(new uint2(Seed, (uint)r + 1u))));
@@ -255,18 +259,21 @@ namespace LevelGeneration
         bool IsValid(float2 point, PlacementRuleData rule, NativeArray<bool> reachable)
         {
             int2 cell = (int2)math.floor(point);
-            if (OccupiedCells[cell.x + cell.y * Width]) return false;
+            if (!rule.InWater && OccupiedCells[cell.x + cell.y * Width]) return false;
             // Flat cells only: a ramp or cliff has corners at different heights
             int stride = Width + 1, southWest = cell.x + cell.y * stride;
             float ground = CornerHeight[southWest];
             if (CornerHeight[southWest + 1] != ground || CornerHeight[southWest + stride] != ground || CornerHeight[southWest + stride + 1] != ground)
                 return false;
 
-            // On reachable floor: the nearest corner's quarter is where the point stands
+            // On reachable floor (In Water: on water): the nearest corner's quarter is where the point stands
             int2 nearest = (int2)math.round(point);
-            if (nearest.x < 0 || nearest.y < 0 || nearest.x > Width || nearest.y > Height || !reachable[nearest.x + nearest.y * (Width + 1)]) return false;
+            if (nearest.x < 0 || nearest.y < 0 || nearest.x > Width || nearest.y > Height) return false;
+            int nearestCorner = nearest.x + nearest.y * (Width + 1);
+            if (rule.InWater ? CornerTerrain[nearestCorner] != (byte)WfcTerrain.Water : !reachable[nearestCorner]) return false;
 
-            // No wall or water within the clear radius
+            // No wall or water within the clear radius (In Water: nothing but water)
+            byte clearTerrain = rule.InWater ? (byte)WfcTerrain.Water : (byte)WfcTerrain.Walkable;
             float clear = rule.ClearRadius / TileSize;
             int reach = (int)math.ceil(clear);
             for (int y = nearest.y - reach - 1; y <= nearest.y + reach + 1; y++)
@@ -276,7 +283,7 @@ namespace LevelGeneration
                     // A corner's terrain covers half a cell around it: blocked when that square comes within the radius
                     var nearestInSquare = math.clamp(point, new float2(x - 0.5f, y - 0.5f), new float2(x + 0.5f, y + 0.5f));
                     if (math.distance(point, nearestInSquare) > clear) continue;
-                    if (CornerTerrain[x + y * (Width + 1)] != (byte)WfcTerrain.Walkable) return false;
+                    if (CornerTerrain[x + y * (Width + 1)] != clearTerrain) return false;
                 }
 
             if (math.distance(point, Start) * TileSize < rule.MinDistanceFromStart) return false;

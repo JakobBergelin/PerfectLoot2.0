@@ -63,7 +63,7 @@ public class EnemyManager : MonoBehaviour
         if (count <= 0) return;
         using var positions = new NativeArray<Vector3>(count, Allocator.Temp);
         var spawned = positions;
-        // A spot over a wall or water has no ground under it: try a few others (the last try is used regardless)
+        // A spot over a wall or water has no ground under it: try a few others (the last try is used regardless). A swimmer needs water
         CollisionWorld collisionWorld = default;
         var world = World.DefaultGameObjectInjectionWorld;
         bool hasPhysics = world != null && world.IsCreated && GroundPlacement.TryGetCollisionWorld(world.EntityManager, out collisionWorld);
@@ -73,7 +73,9 @@ public class EnemyManager : MonoBehaviour
             {
                 var offset = Random.insideUnitCircle * radius;
                 spawned[i] = center + new Vector3(offset.x, 0f, offset.y);
-                if (!hasPhysics || GroundPlacement.TryFindGround(collisionWorld, spawned[i], out _)) break;
+                if (!hasPhysics) break;
+                if (definition.Swims ? GroundPlacement.TryFindWater(world.EntityManager, collisionWorld, spawned[i], out _)
+                                     : GroundPlacement.TryFindGround(collisionWorld, spawned[i], out _)) break;
             }
         }
         SpawnAt(definition, positions, riseIn, huntPlayer);
@@ -119,7 +121,7 @@ public class EnemyManager : MonoBehaviour
             entityManager.AddComponent<Prefab>(template);
         }
 
-        // On the ground: the collider's lowest point just above the floor under each position (at the position's height where there's none)
+        // On the ground: the collider's lowest point just above the floor under each position (at the position's height where there's none), a swimmer on the water's surface
         float bottomOffset = GroundPlacement.BottomOffset(entityManager, template);
         bool hasPhysics = GroundPlacement.TryGetCollisionWorld(entityManager, out var collisionWorld);
 
@@ -131,8 +133,13 @@ public class EnemyManager : MonoBehaviour
             transform.Position = positions[i];
             if (hasPhysics)
             {
-                GroundPlacement.TryPlace(collisionWorld, transform.Position, bottomOffset, out var placed);
-                transform.Position = placed;
+                if (definition.Swims && GroundPlacement.TryFindWater(entityManager, collisionWorld, transform.Position, out var surface))
+                    transform.Position = surface + new Unity.Mathematics.float3(0f, bottomOffset + GroundPlacement.Skin, 0f);
+                else
+                {
+                    GroundPlacement.TryPlace(collisionWorld, transform.Position, bottomOffset, out var placed);
+                    transform.Position = placed;
+                }
             }
             if (riseIn)
             {

@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c206040f6eb94a659537d45de6493c98, type: 3}
+  m_Name: Tidewalkers
+  m_EditorClassIdentifier: Assembly-CSharp::Equipment.RollableLegendaryBootsItem
+  Name: Tidewalkers
+  Id: 787b50588a434ac4a956d38b84fe71e1
+  Icon: {fileID: 21300000, guid: 9c4bf8639783405c82128b7f0a87cbb4, type: 3}
+  Flavor: The river never noticed.
+  VisualBase: {fileID: 0}
+  BaseAffixes:
+  - Affix: 17
+    RollRange:
+      Min: 15
+      Max: 30
+  - Affix: 18
+    RollRange:
+      Min: -10
+      Max: -5
+  RollableAffixes:
+  - Affix: 1
+    RollRange:
+      Min: 2
+      Max: 5
+  - Affix: 2
+    RollRange:
+      Min: 2
+      Max: 5
+  - Affix: 24
+    RollRange:
+      Min: 5
+      Max: 12
+  - Affix: 8
+    RollRange:
+      Min: 0.01
+      Max: 0.03
+  - Affix: 7
+    RollRange:
+      Min: 0.02
+      Max: 0.05
+  - Affix: 19
+    RollRange:
+      Min: 5
+      Max: 20
+  MovementSpeed:
+    Min: 0.1
+    Max: 0.2
+  LegendaryPower: {fileID: 11400000, guid: e9995b86565183e4689b0debdf48a39b, type: 2}

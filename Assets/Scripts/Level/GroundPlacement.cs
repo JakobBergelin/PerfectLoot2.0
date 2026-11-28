@@ -66,5 +66,28 @@ namespace LevelGeneration
             placed.y = ground.y + bottomOffset + Skin;
             return true;
         }
+
+        /// <summary>
+        /// The water surface under position, for units that live in water (Swimmer): false unless it's over unfrozen water
+        /// (WaterGrid). A ray down the Water layer from a meter over the cell's ground, under the top of the water's tall
+        /// blocker (as WaterIceSystem finds it).
+        /// </summary>
+        public static bool TryFindWater(EntityManager entityManager, in CollisionWorld collisionWorld, float3 position, out float3 surface)
+        {
+            surface = position;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<WaterGrid>());
+            if (query.IsEmpty) return false;
+            var gridEntity = query.GetSingletonEntity();
+            var grid = entityManager.GetComponentData<WaterGrid>(gridEntity);
+            int index = grid.CellAt(position);
+            if (index < 0) return false;
+            var cell = entityManager.GetBuffer<WaterCell>(gridEntity, true)[index];
+            if (!cell.IsWater || cell.Frozen > 0f) return false;
+            var top = new float3(position.x, cell.GroundY + 1f, position.z);
+            var filter = new CollisionFilter { BelongsTo = ~0u, CollidesWith = (uint)CollisionLayerHelper.Water };
+            if (!collisionWorld.CastRay(new RaycastInput { Start = top, End = top - new float3(0f, 4f, 0f), Filter = filter }, out var hit)) return false;
+            surface = hit.Position;
+            return true;
+        }
     }
 }

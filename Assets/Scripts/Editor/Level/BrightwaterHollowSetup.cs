@@ -12,8 +12,9 @@ using UnityEngine;
 /// Scenes/BrightwaterHollow (the biome comes from BiomeTileSets). Set pieces shape it: two rivers across the level (each with a
 /// rope bridge in the middle) and the boss arena at the north end, plus ponds and lakes the
 /// seed scatters. The solver fills the forest around them. The first half's encounters are hand-placed and teach one thing
-/// at a time, south to north: a lone Slime, Spitcaps across the first river, Puffshrooms, two mixed encounters. The second
-/// half's come from a placement set (mixed groups, from PlacementsFrom meters on), then the boss. Also adds a portal to
+/// at a time, south to north: a lone Slime, Rimecroakers in the first river, Puffshrooms, two mixed encounters. The second
+/// half's come from a placement set (Rimecroakers in the water and mixed groups on land, from PlacementsFrom meters on),
+/// then the boss. Also adds a portal to
 /// the dungeon in the Hub and the scene to the build. Safe to run again.
 /// </summary>
 public static class BrightwaterHollowSetup
@@ -114,7 +115,8 @@ public static class BrightwaterHollowSetup
         PrefabUtility.UnloadPrefabContents(root);
     }
 
-    // The second half's encounters: spawners at least 22 m apart from PlacementsFrom on, each with one of the mixed groups
+    // The second half's encounters: spawners at least 22 m apart from PlacementsFrom on, Rimecroakers in the water (first, so
+    // the land spawners don't crowd out the water) and the mixed groups on land
     public static LevelPlacementSet BuildPlacements()
     {
         var set = AssetDatabase.LoadAssetAtPath<LevelPlacementSet>(PlacementsPath);
@@ -127,16 +129,20 @@ public static class BrightwaterHollowSetup
         {
             new PlacementRule
             {
+                Name = "Rimecroakers", Kind = PlacementKind.EnemySpawner, InWater = true, Spacing = 22f, ClearRadius = 1.5f,
+                MinDistanceFromStart = PlacementsFrom, MaxSlope = 20f, TriggerRadius = 18f, SpawnRadius = 2f,
+                Groups = new List<PlacementEnemyGroup> { Group(2f, ("Rimecroaker", 2)), Group(1f, ("Rimecroaker", 3)) },
+            },
+            new PlacementRule
+            {
                 Name = "Mixed encounters", Kind = PlacementKind.EnemySpawner, Spacing = 22f, ClearRadius = 2f,
                 MinDistanceFromStart = PlacementsFrom, MaxSlope = 20f, TriggerRadius = 14f, SpawnRadius = 3f,
                 Groups = new List<PlacementEnemyGroup>
                 {
-                    Group(("Slime", 2), ("Spitcap", 2)),
-                    Group(("Slime", 1), ("Spitcap", 2)),
-                    Group(("Puffshroom", 2), ("Slime", 2)),
-                    Group(("Puffshroom", 4), ("Spitcap", 1)),
-                    Group(("Slime", 2), ("Spitcap", 2), ("Puffshroom", 2)),
-                    Group(("Slime", 3)),
+                    Group(1f, ("Puffshroom", 2), ("Slime", 2)),
+                    Group(1f, ("Slime", 1), ("Puffshroom", 3)),
+                    Group(1f, ("Puffshroom", 4)),
+                    Group(1f, ("Slime", 3)),
                 },
             },
         };
@@ -144,8 +150,8 @@ public static class BrightwaterHollowSetup
         return set;
     }
 
-    static PlacementEnemyGroup Group(params (string Enemy, int Count)[] enemies) =>
-        new PlacementEnemyGroup { Weight = 1f, Enemies = Entries(enemies) };
+    static PlacementEnemyGroup Group(float weight, params (string Enemy, int Count)[] enemies) =>
+        new PlacementEnemyGroup { Weight = weight, Enemies = Entries(enemies) };
 
     static List<EnemySpawner.Entry> Entries((string Enemy, int Count)[] enemies) =>
         enemies.Select(g => new EnemySpawner.Entry
@@ -194,16 +200,18 @@ public static class BrightwaterHollowSetup
         layout.EnemySpawners.Clear();
         layout.Prefabs.Clear();
         Spawner(layout, 9, 7, 16f, 1f, ("Slime", 1));                              // A lone Slime: melee, and it splits
-        Spawner(layout, 7, 15, 20f, 1f, ("Spitcap", 1));                           // Spitcaps across the first river: ranged
-        Spawner(layout, 11, 15, 20f, 1f, ("Spitcap", 1));
         Spawner(layout, 9, 19, 14f, 3f, ("Puffshroom", 3));                        // Step out of the puddles
-        Spawner(layout, 9, 24, 14f, 3f, ("Slime", 1), ("Spitcap", 2));             // Mixed 1: a Slime in front, Spitcaps behind
+        Spawner(layout, 9, 24, 14f, 3f, ("Slime", 3));                             // Mixed 1: a pack of Slimes
         Spawner(layout, 9, 29, 14f, 3.5f, ("Puffshroom", 2), ("Slime", 2));        // Mixed 2: Puffshrooms among Slimes
         // The second half: the placement set (BuildPlacements)
         foreach (var spawner in layout.EnemySpawners)
             for (int y = spawner.Cell.y; y <= spawner.Cell.y + 1; y++)
                 for (int x = spawner.Cell.x; x <= spawner.Cell.x + 1; x++)
                     layout.SetCornerRule(x, y, WfcCornerRule.Walkable);
+        // Rimecroakers in the first river (ranged, cold): in its water, either side of the bridge (River cells 4-6 and 9-15
+        // of its row 1 are water). Added after the walkable patches, which would fill the river in
+        Spawner(layout, 6, 11, 20f, 1f, ("Rimecroaker", 1));
+        Spawner(layout, 12, 11, 20f, 1f, ("Rimecroaker", 1));
         layout.Prefabs.Add(new LevelLayoutAuthoring.PlacedPrefab
         {
             Cell = BossCell, Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BossSpawnPrefab), ForceWalkable = true, ReservedRadius = 6f,

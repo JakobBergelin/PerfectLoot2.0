@@ -29,8 +29,9 @@ public struct StatBlock
     public float Resource;
     public float ResourceRegeneration;
     public float ResourceCostReduction;
-    public float ResourceOnHit;
+    public float ResourceOnHit;         // Resource gained on every main hit (OnHitSystem); not taken from the target
     public float ResourceOnCrit;        // Resource gained on every critical main hit (OnHitSystem); not taken from the target
+    public float ResourceSteal;         // Resource taken from the target on every main hit and given to this unit (OnHitSystem)
     public float LifeOnHit;
 
     public int Pierce;
@@ -41,6 +42,7 @@ public struct StatBlock
 
     public float MovementSpeed;
     public float AreaOfEffect;
+    public float Knockback;             // This unit's hits push (or pull) this much further: 0.2 = +20%; see KnockbackMultiplier
     public float CooldownReduction;     // Shorter skill cooldowns (Dash, Teleport...); repeated attacks (Fireball...) use AttackSpeed. See SkillUtil.Cooldown
     public float BuffDuration;          // Buffs received last this much longer (negative: shorter); see EffectApply.BuffDuration
     public float PickupRange;           // Meters added to how far away gold is picked up (GroundLootManager); not scaled by AreaOfEffect
@@ -73,6 +75,8 @@ public struct StatBlock
 
     /// <summary>What the radius of this unit's attacks and areas is multiplied by: 1 + AreaOfEffect, never below 0.</summary>
     public float AreaMultiplier => math.max(0f, 1f + AreaOfEffect);
+    /// <summary>What the HitForce of this unit's hits is multiplied by: 1 + Knockback, never below 0.</summary>
+    public float KnockbackMultiplier => math.max(0f, 1f + Knockback);
 
     /// <summary>
     /// What a hit of this damage type is multiplied by: 1 + Damage, plus ElementalDamage for non-Physical types, plus
@@ -125,6 +129,7 @@ public struct StatBlock
         ResourceCostReduction = Stack(ResourceCostReduction, other.ResourceCostReduction);
         ResourceOnHit += other.ResourceOnHit;
         ResourceOnCrit += other.ResourceOnCrit;
+        ResourceSteal += other.ResourceSteal;
         LifeOnHit += other.LifeOnHit;
 
         Pierce += other.Pierce;
@@ -135,6 +140,7 @@ public struct StatBlock
 
         MovementSpeed += other.MovementSpeed;
         AreaOfEffect += other.AreaOfEffect;
+        Knockback += other.Knockback;
         CooldownReduction = Stack(CooldownReduction, other.CooldownReduction);
         BuffDuration += other.BuffDuration;
         PickupRange += other.PickupRange;
@@ -180,6 +186,7 @@ public struct StatBlock
         ResourceCostReduction = Unstack(ResourceCostReduction, other.ResourceCostReduction);
         ResourceOnHit -= other.ResourceOnHit;
         ResourceOnCrit -= other.ResourceOnCrit;
+        ResourceSteal -= other.ResourceSteal;
         LifeOnHit -= other.LifeOnHit;
 
         Pierce -= other.Pierce;
@@ -190,6 +197,7 @@ public struct StatBlock
 
         MovementSpeed -= other.MovementSpeed;
         AreaOfEffect -= other.AreaOfEffect;
+        Knockback -= other.Knockback;
         CooldownReduction = Unstack(CooldownReduction, other.CooldownReduction);
         BuffDuration -= other.BuffDuration;
         PickupRange -= other.PickupRange;

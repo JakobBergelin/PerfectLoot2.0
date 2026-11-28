@@ -186,8 +186,10 @@ public class UnitPanelHUD : MonoBehaviour
         AddStat(Affix.CriticalDamage, stats.CriticalDamage);
         AddStat(Affix.ArmorPierce, stats.ArmorPierce);
         AddStat(Affix.AreaOfEffect, stats.AreaOfEffect);
+        AddStat(Affix.Knockback, stats.Knockback);
         AddStat(Affix.LifeOnHit, stats.LifeOnHit);
         AddStat(Affix.ResourceOnHit, stats.ResourceOnHit);
+        AddStat(Affix.ResourceSteal, stats.ResourceSteal);
 
         // For enemies it is a speed, for companions a bonus, as for players
         float speed = entityManager.GetComponentData<MovementSpeed>(unit).Value;

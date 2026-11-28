@@ -66,6 +66,8 @@ namespace Enemies
         public float TurnSpeed = 2f;
         [Tooltip("How much the turn speed grows per second while chasing")]
         public float TurnAcceleration = 1f;
+        [Tooltip("Lives in water: it spawns in water, never leaves it or swims into ice, and the water it is in never freezes (Swimmer)")]
+        public bool Swims;
 
         [Header("Ranged")]
         [Tooltip("Distance it tries to keep from its target: it backs away from a closer one, and walks closer to a farther one or " +
