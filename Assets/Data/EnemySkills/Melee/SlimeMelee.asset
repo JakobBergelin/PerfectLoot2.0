@@ -33,6 +33,6 @@ MonoBehaviour:
     Size: 0
     Width: 0
     OnSelf: 0
-  Damage: 2
+  Damage: 3
   DamageType: 2
   HitForce: 0
