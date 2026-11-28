@@ -11,9 +11,10 @@ using UnityEngine;
 /// no time limit, no extra enemies per difficulty), the Hero Slime boss, and the level on
 /// Scenes/BrightwaterHollow (the biome comes from BiomeTileSets). Set pieces shape it: two rivers across the level (each with a
 /// rope bridge in the middle) and the boss arena at the north end, plus ponds and lakes the
-/// seed scatters. The solver fills the forest around them. Encounters teach one thing at a time, south to north: a lone
-/// Slime, Spitcaps across the first river, Puffshrooms, six mixed encounters (one an ambush), then the boss. Also adds a
-/// portal to the dungeon in the Hub and the scene to the build. Safe to run again.
+/// seed scatters. The solver fills the forest around them. The first half's encounters are hand-placed and teach one thing
+/// at a time, south to north: a lone Slime, Spitcaps across the first river, Puffshrooms, two mixed encounters. The second
+/// half's come from a placement set (mixed groups, from PlacementsFrom meters on), then the boss. Also adds a portal to
+/// the dungeon in the Hub and the scene to the build. Safe to run again.
 /// </summary>
 public static class BrightwaterHollowSetup
 {
@@ -27,6 +28,8 @@ public static class BrightwaterHollowSetup
     const string EnemyPrefabsPath = "Assets/Prefabs/EnemyPrefabs.prefab";
     const string HubSubscene = "Assets/Scenes/Hub/Entities.unity";
     const string TemplateDungeon = "Assets/Data/Dungeons/TestKillBoss.asset";
+    const string PlacementsPath = "Assets/Data/Level/Biomes/BrightwaterHollow/BrightwaterHollowPlacements.asset";
+    const float PlacementsFrom = 140f;      // Meters from the start: just past the last hand-placed encounter (Mixed 2)
 
     public const int Width = 18, Height = 58;
     static readonly Vector2Int Start = new Vector2Int(9, 3);
@@ -42,6 +45,7 @@ public static class BrightwaterHollowSetup
         var boss = BuildBoss();
         var dungeon = BuildDungeon(boss);
         AddToEnemyPrefabs(boss);
+        BuildPlacements();
         AssetDatabase.SaveAssets();
         // Opening scenes unloads unused assets: the scene steps load what they need by path
         PaintLevel(dungeon);
@@ -110,6 +114,45 @@ public static class BrightwaterHollowSetup
         PrefabUtility.UnloadPrefabContents(root);
     }
 
+    // The second half's encounters: spawners at least 22 m apart from PlacementsFrom on, each with one of the mixed groups
+    public static LevelPlacementSet BuildPlacements()
+    {
+        var set = AssetDatabase.LoadAssetAtPath<LevelPlacementSet>(PlacementsPath);
+        if (set == null)
+        {
+            set = ScriptableObject.CreateInstance<LevelPlacementSet>();
+            AssetDatabase.CreateAsset(set, PlacementsPath);
+        }
+        set.Rules = new List<PlacementRule>
+        {
+            new PlacementRule
+            {
+                Name = "Mixed encounters", Kind = PlacementKind.EnemySpawner, Spacing = 22f, ClearRadius = 2f,
+                MinDistanceFromStart = PlacementsFrom, MaxSlope = 20f, TriggerRadius = 14f, SpawnRadius = 3f,
+                Groups = new List<PlacementEnemyGroup>
+                {
+                    Group(("Slime", 2), ("Spitcap", 2)),
+                    Group(("Slime", 1), ("Spitcap", 2)),
+                    Group(("Puffshroom", 2), ("Slime", 2)),
+                    Group(("Puffshroom", 4), ("Spitcap", 1)),
+                    Group(("Slime", 2), ("Spitcap", 2), ("Puffshroom", 2)),
+                    Group(("Slime", 3)),
+                },
+            },
+        };
+        EditorUtility.SetDirty(set);
+        return set;
+    }
+
+    static PlacementEnemyGroup Group(params (string Enemy, int Count)[] enemies) =>
+        new PlacementEnemyGroup { Weight = 1f, Enemies = Entries(enemies) };
+
+    static List<EnemySpawner.Entry> Entries((string Enemy, int Count)[] enemies) =>
+        enemies.Select(g => new EnemySpawner.Entry
+        {
+            Definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"{EnemyFolder}{g.Enemy}.asset"), Count = g.Count,
+        }).ToList();
+
     // ---------- the level ----------
 
     static void PaintLevel(DungeonDefinition dungeon)
@@ -124,8 +167,8 @@ public static class BrightwaterHollowSetup
         layout.Border = WfcCornerRule.NotWalkable;
         layout.Mode = LevelGenerationMode.GenerateAtRuntime;
         layout.RandomSeedEachPlay = true;
-        layout.HillHeight = 0.3f;
-        layout.Placements = null;
+        layout.HillHeight = 3.01f;
+        layout.Placements = AssetDatabase.LoadAssetAtPath<LevelPlacementSet>(PlacementsPath);
         layout.ForcedTiles.Clear();
         layout.Pieces.Clear();
         layout.Landmarks.Clear();
@@ -146,7 +189,7 @@ public static class BrightwaterHollowSetup
         // The start clearing
         Rect(layout, 6, 1, 12, 6, Floor);
 
-        // Encounters, in the order they're met (trigger radius in meters: they wake as the player gets close), each on a
+        // The first half's encounters, in the order they're met (trigger radius in meters: they wake as the player gets close), each on a
         // patch of walkable ground so they never stand in a tree wall
         layout.EnemySpawners.Clear();
         layout.Prefabs.Clear();
@@ -156,12 +199,7 @@ public static class BrightwaterHollowSetup
         Spawner(layout, 9, 19, 14f, 3f, ("Puffshroom", 3));                        // Step out of the puddles
         Spawner(layout, 9, 24, 14f, 3f, ("Slime", 1), ("Spitcap", 2));             // Mixed 1: a Slime in front, Spitcaps behind
         Spawner(layout, 9, 29, 14f, 3.5f, ("Puffshroom", 2), ("Slime", 2));        // Mixed 2: Puffshrooms among Slimes
-        Spawner(layout, 12, 34, 18f, 2f, ("Spitcap", 2));                          // Mixed 3: Spitcaps off to the side...
-        Spawner(layout, 7, 33, 14f, 2.5f, ("Slime", 2));                           // ...and Slimes in the way
-        Spawner(layout, 5, 43, 10f, 2f, ("Slime", 2));                             // Mixed 4: an ambush from both sides
-        Spawner(layout, 13, 43, 10f, 2f, ("Slime", 1), ("Spitcap", 1));
-        Spawner(layout, 9, 46, 14f, 3f, ("Puffshroom", 4), ("Spitcap", 1));        // Mixed 5: Puffshrooms guarding a Spitcap
-        Spawner(layout, 9, 49, 14f, 4f, ("Slime", 2), ("Spitcap", 2), ("Puffshroom", 2));   // Mixed 6: everything at once
+        // The second half: the placement set (BuildPlacements)
         foreach (var spawner in layout.EnemySpawners)
             for (int y = spawner.Cell.y; y <= spawner.Cell.y + 1; y++)
                 for (int x = spawner.Cell.x; x <= spawner.Cell.x + 1; x++)
@@ -197,10 +235,7 @@ public static class BrightwaterHollowSetup
         layout.EnemySpawners.Add(new LevelLayoutAuthoring.SpawnerMarker
         {
             Cell = new Vector2Int(x, y), TriggerRadius = triggerRadius, SpawnRadius = spawnRadius,
-            Group = group.Select(g => new EnemySpawner.Entry
-            {
-                Definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>($"{EnemyFolder}{g.Enemy}.asset"), Count = g.Count,
-            }).ToList(),
+            Group = Entries(group),
         });
     }
 
