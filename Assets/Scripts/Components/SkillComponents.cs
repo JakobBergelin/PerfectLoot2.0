@@ -27,6 +27,7 @@ public struct Skill : IBufferElementData
     [GhostField(SendData = false)] public int3 Requirements;       // Strength, Agility and Intelligence it needs (ActiveSkill.Requirements)
     [GhostField(SendData = false)] public Equipment.GearKinds RequiredGear; // Weapon or offhand kinds it needs, any one of them (ActiveSkill.RequiredGear)
     [GhostField(SendData = false)] public int Priority;            // With several keys held, the highest is cast (ActiveSkill.Priority)
+    [GhostField(SendData = false)] public bool CanWalk;            // Holding its key doesn't stop walking (ActiveSkill.CanWalk, PredictedMoveStateSystem)
     [GhostField(SendData = false)] public double LastPressed;      // When its key was last pressed: between equal priorities the latest press wins
 
     public struct Triggers

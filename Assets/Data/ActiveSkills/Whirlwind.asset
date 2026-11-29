@@ -17,7 +17,9 @@ MonoBehaviour:
   Description: Spin with your weapon out, hitting everything around you. It takes a moment to wind up.
   Tags: 524298
   CritShake: 0
+  HitShake: 0
   Priority: 0
+  CanWalk: 1
   StrengthRequirement: 3
   AgilityRequirement: 1
   IntelligenceRequirement: 0
@@ -29,3 +31,5 @@ MonoBehaviour:
   SpinUpTime: 0.4
   HitForce: 3
   TickInterval: 0.3
+  RampPerSecond: 0.03
+  MaxRamp: 0.25

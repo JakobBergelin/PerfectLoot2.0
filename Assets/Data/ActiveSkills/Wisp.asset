@@ -17,15 +17,18 @@ MonoBehaviour:
   Description: Summons a Wisp that stays close and runs from enemies. It shares its Health regeneration and the heals it receives with the player with the lowest Health. The cooldown starts when it dies.
   Tags: 22528
   CritShake: 0
+  HitShake: 0
+  Priority: 0
+  CanWalk: 1
   StrengthRequirement: 3
   AgilityRequirement: 3
   IntelligenceRequirement: 3
+  RequiredGear: 0
   cooldown: 20
   resourceCost: 20
   Body: {fileID: 7900000000000000001, guid: 45df3b5118ab4ada127e09d0c3d71403, type: 3}
   Scale: 0.6
   Mass: 1
-  Tint: {r: 0.6, g: 1, b: 0.7, a: 1}
   Stats:
     Strength: 0
     Agility: 0
@@ -47,6 +50,8 @@ MonoBehaviour:
     ResourceRegeneration: 0
     ResourceCostReduction: 0
     ResourceOnHit: 0
+    ResourceOnCrit: 0
+    ResourceSteal: 0
     LifeOnHit: 0
     Pierce: 0
     Bounces: 0
@@ -55,8 +60,10 @@ MonoBehaviour:
     ArmorPierce: 0
     MovementSpeed: 0
     AreaOfEffect: 0
+    Knockback: 0
     CooldownReduction: 0
     BuffDuration: 0
+    PickupRange: 0
     ColdResistance: 0
     FireResistance: 0
     PoisonResistance: 0

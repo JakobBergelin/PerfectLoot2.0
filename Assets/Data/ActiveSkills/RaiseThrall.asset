@@ -17,9 +17,13 @@ MonoBehaviour:
   Description: Toggle. While on you have -20% critical chance, and enemies you or your companions hit are marked. A marked enemy that dies rises as your Thrall, up to 5. The oldest dies when a new one rises.
   Tags: 278528
   CritShake: 0
+  HitShake: 0
+  Priority: 0
+  CanWalk: 1
   StrengthRequirement: 6
   AgilityRequirement: 0
   IntelligenceRequirement: 16
+  RequiredGear: 0
   CriticalChancePenalty: 0.2
   MarkDuration: 5
   MaxThralls: 5

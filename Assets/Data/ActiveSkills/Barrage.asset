@@ -17,7 +17,9 @@ MonoBehaviour:
   Description: 'Toggle. While equipped, every 5 resource you spend launches a homing missile into the air. On: they chase the strongest enemy. Off: the weakest.'
   Tags: 786433
   CritShake: 0
+  HitShake: 0
   Priority: 0
+  CanWalk: 1
   StrengthRequirement: 0
   AgilityRequirement: 12
   IntelligenceRequirement: 0

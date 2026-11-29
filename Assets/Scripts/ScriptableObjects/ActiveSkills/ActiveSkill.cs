@@ -19,6 +19,8 @@ namespace ActiveSkills
         [Range(0f, 1f)] public float HitShake;
         [Tooltip("With several skill keys held, the highest priority is cast; between equal ones, the latest pressed. Mobility skills are 1, the rest 0.")]
         public int Priority;
+        [Tooltip("Can be used while walking. Without it, holding its key stops walking while it's ready (off cooldown, affordable, usable).")]
+        public bool CanWalk;
 
         [Header("Requirements: the attributes a character needs to use it (in dungeons; the Hub ignores them)")]
         [Min(0)] public int StrengthRequirement;

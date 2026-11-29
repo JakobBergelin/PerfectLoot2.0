@@ -12,7 +12,7 @@ using Unity.Mathematics;
 /// The aim point (MousePosition) and Hovered come from the mouse, or from the Aim stick when a controller was used
 /// last: the stick's direction (else the movement direction, else the last one), pushed further the more it's tilted,
 /// and pulled onto the enemy closest to that line inside a narrow cone (aim assist). Skills read the point the same way
-/// for both devices.
+/// for both devices. On mouse and keyboard, holding Move to Mouse walks toward the mouse point while no movement key is held.
 /// </summary>
 [UpdateInGroup(typeof(InputSystemGroup))]
 public partial class InputsDataSystem : SystemBase
@@ -24,6 +24,7 @@ public partial class InputsDataSystem : SystemBase
     const float AssistHalfAngle = 20f;      // Degrees each side of the aim line an enemy can be pulled in from
     const float AssistRange = 15f;          // Meters from the player an enemy can be pulled in from
     const float AimHeight = 0.5f;           // Above the ground, as the mouse's point (TODO shared with the mouse's hardcoded 0.5)
+    const float MoveToMouseStop = 0.5f;     // Meters from the mouse point where Move to Mouse stops walking, so it doesn't jitter on it
 
     protected override void OnUpdate()
     {
@@ -98,6 +99,14 @@ public partial class InputsDataSystem : SystemBase
                         data.ValueRW.MousePosition = result.Position + new float3(0.0f, 0.5f, 0.0f);
                     }
                 }
+            }
+
+            // Move to Mouse held (and no movement keys): walk toward the mouse point, stopping once it's right under it
+            if (!menus.IsTyping && math.lengthsq(data.ValueRO.Move) < 1e-6f && inputs.Player.MoveToMouse.IsPressed() &&
+                SystemAPI.HasComponent<LocalTransform>(entity))
+            {
+                var toMouse = data.ValueRO.MousePosition.xz - SystemAPI.GetComponent<LocalTransform>(entity).Position.xz;
+                if (math.length(toMouse) > MoveToMouseStop) data.ValueRW.Move = math.normalize(toMouse);
             }
         }
 

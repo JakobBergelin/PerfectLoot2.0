@@ -14,12 +14,15 @@ public struct PredictedMove : IComponentData
     [GhostField(Quantization = 100)] public float Speed;    // Meters per second at full stick, slows included
     [GhostField] public bool Locked;                        // Can't walk now: frozen, rising, dashing, flying, rooted...
     [GhostField] public bool FreeTurn;                      // Turns toward where it walks (not while DisableTurning)
+    [GhostField] public int LockingSlots;                   // Skill slots whose held key stops walking now: bit per slot (a ready skill without CanWalk)
 }
 
 /// <summary>
 /// On the host, after this tick's stats and effects: each player's PredictedMove. Locked while frozen or otherwise
 /// prevented, rising out of the ground, or while a skill moves or holds the player itself (Dash, Charge, Teleport, Ball
-/// Lightning, Sonic Ball, Hookshot Slash, Phantom Edge, a channeled Tesla Coil).
+/// Lightning, Sonic Ball, Hookshot Slash, Phantom Edge, a channeled Tesla Coil). LockingSlots: the slots whose skill can't be
+/// used while walking (not CanWalk) and is ready now: usable, affordable and off cooldown. Holding one of their keys stops
+/// walking (PlayerMoveSystem), so on cooldown or out of resource the player walks on.
 /// </summary>
 [BurstCompile]
 [UpdateInGroup(typeof(HealthAndResourceSystemGroup), OrderLast = true)]
@@ -44,11 +47,17 @@ public partial struct PredictedMoveStateSystem : ISystem
                        || (SystemAPI.HasComponent<HookshotSlash>(entity) && SystemAPI.GetComponent<HookshotSlash>(entity).State != HookshotState.Idle)
                        || (SystemAPI.HasComponent<PhantomEdgeFlurry>(entity) && SystemAPI.GetComponent<PhantomEdgeFlurry>(entity).Active)
                        || (SystemAPI.HasComponent<TeslaCoil>(entity) && SystemAPI.GetComponent<TeslaCoil>(entity).Channeling);
+            int lockingSlots = 0;
+            if (SystemAPI.HasBuffer<Skill>(entity))
+                foreach (var skill in SystemAPI.GetBuffer<Skill>(entity))
+                    if (!skill.CanWalk && skill.State.Usable && skill.State.HasEnoughResource && skill.State.CooldownRemaining <= 0f)
+                        lockingSlots |= 1 << skill.SlotIndex;
             move.ValueRW = new PredictedMove
             {
                 Speed = config.MovementSpeed * (1f + speed.ValueRO.Value) * modifiers.SpeedMultiplier,
                 Locked = locked,
                 FreeTurn = !SystemAPI.HasComponent<DisableTurning>(entity),
+                LockingSlots = lockingSlots,
             };
         }
     }
@@ -93,7 +102,9 @@ public partial struct PlayerMoveSystem : ISystem
             var m = move.ValueRO;
             var stick = input.ValueRO.Move;
             var velocity = float3.zero;
-            if (!m.Locked && math.lengthsq(stick) > 0f)
+            // Holding a ready skill that can't be used while walking stops it (Held is in the input, so the owner predicts it too)
+            bool locked = m.Locked || (input.ValueRO.Held & m.LockingSlots) != 0;
+            if (!locked && math.lengthsq(stick) > 0f)
             {
                 var direction = math.normalize(new float3(stick.x, 0f, stick.y));
                 float speed = m.Speed;

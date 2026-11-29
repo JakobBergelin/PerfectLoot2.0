@@ -17,9 +17,13 @@ MonoBehaviour:
   Description: For 20 seconds, gain attack speed and your melee skills jump you in front of the enemy you aim at.
   Tags: 2080
   CritShake: 0
+  HitShake: 0
+  Priority: 0
+  CanWalk: 1
   StrengthRequirement: 6
   AgilityRequirement: 24
   IntelligenceRequirement: 0
+  RequiredGear: 0
   cooldown: 60
   Duration: 20
   AttackSpeedBonus: 0.15

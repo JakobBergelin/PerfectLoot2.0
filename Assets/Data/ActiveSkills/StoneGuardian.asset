@@ -17,7 +17,9 @@ MonoBehaviour:
   Description: Summons a Guardian that walks ahead of you and draws enemies to itself. The cooldown starts when it dies.
   Tags: 544768
   CritShake: 0
+  HitShake: 0
   Priority: 0
+  CanWalk: 1
   StrengthRequirement: 5
   AgilityRequirement: 0
   IntelligenceRequirement: 10
@@ -49,6 +51,7 @@ MonoBehaviour:
     ResourceCostReduction: 0
     ResourceOnHit: 0
     ResourceOnCrit: 0
+    ResourceSteal: 0
     LifeOnHit: 0
     Pierce: 0
     Bounces: 0
@@ -57,6 +60,7 @@ MonoBehaviour:
     ArmorPierce: 0
     MovementSpeed: 0
     AreaOfEffect: 0
+    Knockback: 0
     CooldownReduction: 0
     BuffDuration: 0
     PickupRange: 0

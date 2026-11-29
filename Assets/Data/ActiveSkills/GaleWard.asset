@@ -17,10 +17,13 @@ MonoBehaviour:
   Description: Toggle. A band of wind circles you, bending every projectile that flies through it, yours and the enemies', and chilling enemies caught in it. Press again to turn the wind the other way, and a third time to stop. Drains resource while on.
   Tags: 397568
   CritShake: 0
+  HitShake: 0
   Priority: 0
+  CanWalk: 1
   StrengthRequirement: 0
   AgilityRequirement: 12
   IntelligenceRequirement: 8
+  RequiredGear: 0
   resourceCostPerSecond: 3
   InnerRadius: 6
   OuterRadius: 9

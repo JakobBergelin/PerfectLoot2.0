@@ -17,9 +17,13 @@ MonoBehaviour:
   Description: Summons a dark copy of you for 10 seconds that uses your attacks where it stands. It can't be targeted.
   Tags: 16416
   CritShake: 0
+  HitShake: 0
+  Priority: 0
+  CanWalk: 1
   StrengthRequirement: 0
   AgilityRequirement: 16
   IntelligenceRequirement: 8
+  RequiredGear: 0
   cooldown: 80
   resourceCost: 30
   Duration: 10

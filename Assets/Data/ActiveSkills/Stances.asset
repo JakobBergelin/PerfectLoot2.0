@@ -17,9 +17,12 @@ MonoBehaviour:
   Description: 'Shift between three stances: Strength, Agility and Intelligence. Each press moves to the next, and the stance strengthens its attribute.'
   Tags: 2048
   CritShake: 0
+  HitShake: 0
   Priority: 0
+  CanWalk: 1
   StrengthRequirement: 2
   AgilityRequirement: 2
   IntelligenceRequirement: 5
+  RequiredGear: 0
   SwitchCooldown: 0.5
   Bonus: 5

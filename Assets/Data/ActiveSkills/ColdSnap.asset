@@ -18,9 +18,12 @@ MonoBehaviour:
   Tags: 131424
   CritShake: 0.5
   HitShake: 0.15
+  Priority: 0
+  CanWalk: 1
   StrengthRequirement: 0
   AgilityRequirement: 0
   IntelligenceRequirement: 5
+  RequiredGear: 0
   cooldown: 12
   Damage: 5
   Radius: 5

@@ -17,9 +17,13 @@ MonoBehaviour:
   Description: Hold to spray growing flames toward the cursor. You're slowed while you spray, and flames that overlap add up.
   Tags: 65736
   CritShake: 0
+  HitShake: 0
+  Priority: 0
+  CanWalk: 1
   StrengthRequirement: 0
   AgilityRequirement: 0
   IntelligenceRequirement: 6
+  RequiredGear: 0
   resourceCost: 3
   resourceCostPerSecond: 8
   FlamesPerSecond: 15

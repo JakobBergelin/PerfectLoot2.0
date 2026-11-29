@@ -19,6 +19,7 @@ MonoBehaviour:
   CritShake: 0
   HitShake: 0
   Priority: 0
+  CanWalk: 1
   StrengthRequirement: 20
   AgilityRequirement: 8
   IntelligenceRequirement: 0

@@ -92,6 +92,7 @@ public class OptionsHUD : MonoBehaviour
             new Row { Section = "Movement", Name = "Move down", Action = move, Part = "down", HasGamepad = false },
             new Row { Section = "Movement", Name = "Move left", Action = move, Part = "left", HasGamepad = false },
             new Row { Section = "Movement", Name = "Move right", Action = move, Part = "right", HasGamepad = false },
+            new Row { Section = "Movement", Name = "Move to mouse (hold)", Action = () => GameInput.Player.MoveToMouse, HasGamepad = false },
             new Row { Section = "Movement", Name = "Move (stick)", Action = move, HasKeyboard = false },
             new Row { Section = "Movement", Name = "Aim (stick)", Action = () => GameInput.Player.Aim, HasKeyboard = false },
             new Row { Section = "Skills", Name = "Skill 1", Action = () => GameInput.Skill(0) },

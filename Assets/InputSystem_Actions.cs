@@ -241,6 +241,16 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""MoveToMouse"",
+                    ""type"": ""Button"",
+                    ""id"": ""3eb6ae92-a30f-4464-8701-24f4857512e6"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -604,6 +614,17 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": ""Gamepad"",
                     ""action"": ""Panels"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""000f0683-d586-4f63-b8aa-2639f2323a64"",
+                    ""path"": ""<Mouse>/backButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""MoveToMouse"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -1216,6 +1237,7 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         m_Player_ItemReview = m_Player.FindAction("ItemReview", throwIfNotFound: true);
         m_Player_DamageMeter = m_Player.FindAction("DamageMeter", throwIfNotFound: true);
         m_Player_Panels = m_Player.FindAction("Panels", throwIfNotFound: true);
+        m_Player_MoveToMouse = m_Player.FindAction("MoveToMouse", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
         m_UI_Navigate = m_UI.FindAction("Navigate", throwIfNotFound: true);
@@ -1324,6 +1346,7 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_ItemReview;
     private readonly InputAction m_Player_DamageMeter;
     private readonly InputAction m_Player_Panels;
+    private readonly InputAction m_Player_MoveToMouse;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -1396,6 +1419,10 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @Panels => m_Wrapper.m_Player_Panels;
         /// <summary>
+        /// Provides access to the underlying input action "Player/MoveToMouse".
+        /// </summary>
+        public InputAction @MoveToMouse => m_Wrapper.m_Player_MoveToMouse;
+        /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
         public InputActionMap Get() { return m_Wrapper.m_Player; }
@@ -1466,6 +1493,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @Panels.started += instance.OnPanels;
             @Panels.performed += instance.OnPanels;
             @Panels.canceled += instance.OnPanels;
+            @MoveToMouse.started += instance.OnMoveToMouse;
+            @MoveToMouse.performed += instance.OnMoveToMouse;
+            @MoveToMouse.canceled += instance.OnMoveToMouse;
         }
 
         /// <summary>
@@ -1522,6 +1552,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @Panels.started -= instance.OnPanels;
             @Panels.performed -= instance.OnPanels;
             @Panels.canceled -= instance.OnPanels;
+            @MoveToMouse.started -= instance.OnMoveToMouse;
+            @MoveToMouse.performed -= instance.OnMoveToMouse;
+            @MoveToMouse.canceled -= instance.OnMoveToMouse;
         }
 
         /// <summary>
@@ -1927,6 +1960,13 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnPanels(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "MoveToMouse" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnMoveToMouse(InputAction.CallbackContext context);
     }
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "UI" which allows adding and removing callbacks.
