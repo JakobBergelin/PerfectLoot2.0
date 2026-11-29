@@ -47,6 +47,14 @@ MonoBehaviour:
     RollRange:
       Min: 1
       Max: 3
+  - Affix: 44
+    RollRange:
+      Min: 4
+      Max: 8
+  - Affix: 45
+    RollRange:
+      Min: 1
+      Max: 2.5
   HealthRegeneration:
     Min: 1.5
     Max: 2.5

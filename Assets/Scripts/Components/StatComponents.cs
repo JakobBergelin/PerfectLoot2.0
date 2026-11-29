@@ -28,6 +28,8 @@ public struct StatBlock
     public float HealthRegeneration;
     public float Resource;
     public float ResourceRegeneration;
+    public float OutOfCombatHealthRegeneration;     // Per second, added to HealthRegeneration while out of combat (CombatTimer)
+    public float OutOfCombatResourceRegeneration;   // Per second, added to ResourceRegeneration while out of combat (CombatTimer)
     public float ResourceCostReduction;
     public float ResourceOnHit;         // Resource gained on every main hit (OnHitSystem); not taken from the target
     public float ResourceOnCrit;        // Resource gained on every critical main hit (OnHitSystem); not taken from the target
@@ -126,6 +128,8 @@ public struct StatBlock
         HealthRegeneration += other.HealthRegeneration;
         Resource += other.Resource;
         ResourceRegeneration += other.ResourceRegeneration;
+        OutOfCombatHealthRegeneration += other.OutOfCombatHealthRegeneration;
+        OutOfCombatResourceRegeneration += other.OutOfCombatResourceRegeneration;
         ResourceCostReduction = Stack(ResourceCostReduction, other.ResourceCostReduction);
         ResourceOnHit += other.ResourceOnHit;
         ResourceOnCrit += other.ResourceOnCrit;
@@ -183,6 +187,8 @@ public struct StatBlock
         HealthRegeneration -= other.HealthRegeneration;
         Resource -= other.Resource;
         ResourceRegeneration -= other.ResourceRegeneration;
+        OutOfCombatHealthRegeneration -= other.OutOfCombatHealthRegeneration;
+        OutOfCombatResourceRegeneration -= other.OutOfCombatResourceRegeneration;
         ResourceCostReduction = Unstack(ResourceCostReduction, other.ResourceCostReduction);
         ResourceOnHit -= other.ResourceOnHit;
         ResourceOnCrit -= other.ResourceOnCrit;

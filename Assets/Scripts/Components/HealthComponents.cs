@@ -35,6 +35,20 @@ public struct HealthRegeneration : IComponentData
     public float Multiplier;    // Added up each frame, 0.2 = +20%; reset by ResetStatsSystem
 }
 
+/// <summary>
+/// On every unit: when it last lost health to damage (DamagingSystem, DelayedDamageSystem). Hits that end up at 0
+/// (blocked, dodged, Refraction, soaked by a Barrier) don't count, and neither do health costs. Out of combat
+/// OutOfCombatDelay seconds after that, or if it was never hurt: then its out-of-combat regeneration applies.
+/// </summary>
+public struct CombatTimer : IComponentData
+{
+    public const float OutOfCombatDelay = 8f;
+    public double InCombatUntil;    // SystemAPI.Time.ElapsedTime it leaves combat at; 0 = never hurt
+
+    public bool IsOutOfCombat(double now) => now >= InCombatUntil;
+    public void Damaged(double now) => InCombatUntil = now + OutOfCombatDelay;
+}
+
 public struct DamageInstance : IBufferElementData
 {    
     public float Damage;

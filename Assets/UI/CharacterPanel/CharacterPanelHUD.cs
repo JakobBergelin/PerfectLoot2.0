@@ -695,6 +695,10 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
                getName: s => ResourceName(s.ResourceType));
         AddRow(section, Affix.ResourceRegeneration, "", s => s.Resource.Regeneration, Flat, s => $"{Flat(s.Resource.Regeneration)}/s",
                getName: s => $"{ResourceName(s.ResourceType)} Regen");
+        AddRow(section, Affix.OutOfCombatHealthRegeneration, "Out of Combat Health Regen", s => s.Stats.OutOfCombatHealthRegeneration, Flat,
+               s => $"{Flat(s.Stats.OutOfCombatHealthRegeneration)}/s");
+        AddRow(section, Affix.OutOfCombatResourceRegeneration, "", s => s.Stats.OutOfCombatResourceRegeneration, Flat,
+               s => $"{Flat(s.Stats.OutOfCombatResourceRegeneration)}/s", getName: s => $"Out of Combat {ResourceName(s.ResourceType)} Regen");
 
         section = AddSection(list, "Attributes");
         AddRow(section, Affix.Strength, "Strength", s => s.Stats.Strength, Flat);

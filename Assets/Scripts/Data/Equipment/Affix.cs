@@ -50,5 +50,7 @@ namespace Equipment
         ResourceOnCrit = 41,
         Knockback = 42,
         ResourceSteal = 43,
+        OutOfCombatHealthRegeneration = 44,
+        OutOfCombatResourceRegeneration = 45,
     }
 }

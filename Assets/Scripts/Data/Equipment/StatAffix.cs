@@ -48,6 +48,8 @@ namespace Equipment
                 case Affix.HealthRegeneration: block.HealthRegeneration += value; break;
                 case Affix.Resource: block.Resource += value; break;
                 case Affix.ResourceRegeneration: block.ResourceRegeneration += value; break;
+                case Affix.OutOfCombatHealthRegeneration: block.OutOfCombatHealthRegeneration += value; break;
+                case Affix.OutOfCombatResourceRegeneration: block.OutOfCombatResourceRegeneration += value; break;
                 case Affix.PoisonResistance: block.PoisonResistance += value; break;
                 case Affix.WeaponReach: block.WeaponReach += value; break;
                 case Affix.ArmorPierce: block.ArmorPierce += value; break;

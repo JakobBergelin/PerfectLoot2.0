@@ -16,6 +16,7 @@ namespace Equipment
             Affix.Strength, Affix.Agility, Affix.Intelligence,
             // Vitals
             Affix.Health, Affix.HealthRegeneration, Affix.Resource, Affix.ResourceRegeneration,
+            Affix.OutOfCombatHealthRegeneration, Affix.OutOfCombatResourceRegeneration,
             // Offense
             Affix.Damage, Affix.ElementalDamage, Affix.FireDamage, Affix.ColdDamage, Affix.LightningDamage, Affix.PoisonDamage,
             Affix.CriticalChance, Affix.CriticalDamage, Affix.ArmorPierce, Affix.AreaOfEffect, Affix.Knockback, Affix.CooldownReduction,

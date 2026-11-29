@@ -166,6 +166,8 @@ public class UnitPanelHUD : MonoBehaviour
         var stats = entityManager.GetComponentData<CalculatedStats>(unit).Value;
 
         AddStat(Affix.HealthRegeneration, entityManager.GetComponentData<HealthRegeneration>(unit).Value);
+        AddStat(Affix.OutOfCombatHealthRegeneration, stats.OutOfCombatHealthRegeneration);
+        AddStat(Affix.OutOfCombatResourceRegeneration, stats.OutOfCombatResourceRegeneration);
         AddStat(Affix.Armor, entityManager.GetComponentData<Armor>(unit).Value);
         AddStat(Affix.BlockChance, stats.BlockChance);
         AddStat(Affix.DodgeChance, stats.DodgeChance);

@@ -355,6 +355,13 @@ public partial struct EffectDisplaySystem : ISystem
         }
         if (IsActive<PackInstinctBuff>(ref state, entity))
             display.Add(new EffectDisplay { Type = EffectType.PackInstinct, Stacks = 1, Magnitude = SystemAPI.GetComponent<PackInstinctBuff>(entity).CriticalChanceBonus });
+        // Only for units with out-of-combat regeneration (from items)
+        if (SystemAPI.HasComponent<CombatTimer>(entity) && SystemAPI.GetComponent<CombatTimer>(entity).IsOutOfCombat(SystemAPI.Time.ElapsedTime))
+        {
+            var stats = SystemAPI.GetComponent<CalculatedStats>(entity).Value;
+            if (stats.OutOfCombatHealthRegeneration > 0f || stats.OutOfCombatResourceRegeneration > 0f)
+                display.Add(new EffectDisplay { Type = EffectType.OutOfCombat, Stacks = 1 });
+        }
         if (IsActive<LifeLinkBuff>(ref state, entity))
             display.Add(new EffectDisplay { Type = EffectType.LifeLink, Stacks = 1, Magnitude = SystemAPI.GetComponent<LifeLinkBuff>(entity).HealthRegeneration });
         var aura = SystemAPI.GetComponent<ResistanceAuraBuff>(entity);

@@ -39,6 +39,14 @@ MonoBehaviour:
     RollRange:
       Min: 0.5
       Max: 1.5
+  - Affix: 44
+    RollRange:
+      Min: 2
+      Max: 5
+  - Affix: 45
+    RollRange:
+      Min: 1
+      Max: 2.5
   Armor:
     Min: 6
     Max: 9

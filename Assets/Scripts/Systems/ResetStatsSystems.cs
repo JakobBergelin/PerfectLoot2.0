@@ -93,15 +93,22 @@ partial struct FinalizeStatsSystem : ISystem
             health.ValueRW.MaxValue = stats.ValueRO.Value.Health * (1.0f + health.ValueRO.MaxHealthMultiplier);
         }
 
-        foreach (var (healthRegeneration, stats) in SystemAPI.Query<RefRW<HealthRegeneration>, RefRO<CalculatedStats>>())
+        // Out of combat (CombatTimer), the out-of-combat regeneration adds to the regeneration before its multiplier
+        double now = SystemAPI.Time.ElapsedTime;
+        var combatTimers = SystemAPI.GetComponentLookup<CombatTimer>(true);
+        foreach (var (healthRegeneration, stats, entity) in SystemAPI.Query<RefRW<HealthRegeneration>, RefRO<CalculatedStats>>().WithEntityAccess())
         {
-            healthRegeneration.ValueRW.Value = stats.ValueRO.Value.HealthRegeneration * (1.0f + healthRegeneration.ValueRO.Multiplier);
+            float regeneration = stats.ValueRO.Value.HealthRegeneration;
+            if (combatTimers.HasComponent(entity) && combatTimers[entity].IsOutOfCombat(now)) regeneration += stats.ValueRO.Value.OutOfCombatHealthRegeneration;
+            healthRegeneration.ValueRW.Value = regeneration * (1.0f + healthRegeneration.ValueRO.Multiplier);
         }
 
-        foreach (var (resource, stats) in SystemAPI.Query<RefRW<Resource>, RefRO<CalculatedStats>>())
+        foreach (var (resource, stats, entity) in SystemAPI.Query<RefRW<Resource>, RefRO<CalculatedStats>>().WithEntityAccess())
         {
+            float regeneration = stats.ValueRO.Value.ResourceRegeneration;
+            if (combatTimers.HasComponent(entity) && combatTimers[entity].IsOutOfCombat(now)) regeneration += stats.ValueRO.Value.OutOfCombatResourceRegeneration;
             resource.ValueRW.MaxValue = stats.ValueRO.Value.Resource;
-            resource.ValueRW.Regeneration = stats.ValueRO.Value.ResourceRegeneration * (1.0f + resource.ValueRO.RegenerationMultiplier);
+            resource.ValueRW.Regeneration = regeneration * (1.0f + resource.ValueRO.RegenerationMultiplier);
         }
     }
 }

@@ -58,7 +58,7 @@ public partial struct BorrowedTimeSystem : ISystem
 }
 
 /// <summary>
-/// Deals delayed damage straight to health: it has already been through armor and the like, but a Barrier still soaks it.
+/// Deals delayed damage straight to health: it has already been through armor and the like, but a Barrier still soaks it. What gets through puts the unit in combat (CombatTimer).
 /// Doesn't need the power, so taking the item off doesn't clear what's owed. After DamagingSystem and before Last Stand
 /// and CheckDeathSystem.
 /// </summary>
@@ -72,6 +72,8 @@ public partial struct DelayedDamageSystem : ISystem
     {
         float deltaTime = SystemAPI.Time.DeltaTime;
         var meter = new DamageMeterRecorder(ref state, SystemAPI.GetSingleton<DamageMeter>());
+        double elapsedTime = SystemAPI.Time.ElapsedTime;
+        var combatTimers = SystemAPI.GetComponentLookup<CombatTimer>();
         var barriers = SystemAPI.GetComponentLookup<Barrier>();
         foreach (var (health, delayed, entity) in SystemAPI.Query<RefRW<Health>, DynamicBuffer<DelayedDamage>>().WithEntityAccess())
         {
@@ -83,6 +85,7 @@ public partial struct DelayedDamageSystem : ISystem
                 if (barriers.HasComponent(entity)) damage = BarrierUtil.Absorb(ref barriers.GetRefRW(entity).ValueRW, damage);
                 health.ValueRW.CurrentValue -= damage;
                 meter.Damage(entity, Entity.Null, DamageLabel.BorrowedTime, damage);
+                if (damage > 0f && combatTimers.HasComponent(entity)) combatTimers.GetRefRW(entity).ValueRW.Damaged(elapsedTime);
                 entry.TimeRemaining -= time;
                 if (entry.TimeRemaining <= 0f) delayed.RemoveAt(i);
             }

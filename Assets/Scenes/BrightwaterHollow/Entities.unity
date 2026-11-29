@@ -173,7 +173,7 @@ MonoBehaviour:
   WobbleStrength: 0.08
   WobbleScale: 3.33
   BendAngle: 12
-  HillHeight: 3.01
+  HillHeight: 2.01
   HillScale: 0.1
   PlayerStart: {x: 9, y: 3}
   ForcedTiles: []

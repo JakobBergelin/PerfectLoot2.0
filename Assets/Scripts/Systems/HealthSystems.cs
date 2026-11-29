@@ -295,6 +295,7 @@ public partial class DamagingSystem : SystemBase
                     OnDamageTaken?.Invoke(damage, position, instance.IsCrit);
                     health.ValueRW.CurrentValue -= damage;
                     meter.Damage(entity, instance.Source, instance.Origin, damage);
+                    if(SystemAPI.HasComponent<CombatTimer>(entity)) SystemAPI.GetComponentRW<CombatTimer>(entity).ValueRW.Damaged(elapsedTime);
                     if(SystemAPI.HasComponent<LastHit>(entity))
                     {
                         var lastHit = new LastHit{Direction = instance.HitDirection, Source = instance.Source, Time = elapsedTime, Type = instance.Type, HitForce = instance.HitForce};
@@ -380,6 +381,7 @@ public partial class DamagingSystem : SystemBase
                     }
                     health.ValueRW.CurrentValue -= damage;
                     meter.Damage(entity, instance.Source, instance.Origin, damage);
+                    if(SystemAPI.HasComponent<CombatTimer>(entity)) SystemAPI.GetComponentRW<CombatTimer>(entity).ValueRW.Damaged(elapsedTime);
                 }
             }
             instances.Clear();

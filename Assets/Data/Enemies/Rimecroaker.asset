@@ -42,6 +42,7 @@ MonoBehaviour:
     ResourceCostReduction: 0
     ResourceOnHit: 0
     ResourceOnCrit: 0
+    ResourceSteal: 0
     LifeOnHit: 0
     Pierce: 0
     Bounces: 0
@@ -50,6 +51,7 @@ MonoBehaviour:
     ArmorPierce: 0
     MovementSpeed: 1.5
     AreaOfEffect: 0
+    Knockback: 0
     CooldownReduction: 0
     BuffDuration: 0
     PickupRange: 0
@@ -67,12 +69,12 @@ MonoBehaviour:
     AgilityForStrength: 0
   Experience: 8
   HasAI: 1
-  DetectionRadius: 15
+  DetectionRadius: 25
   ProximityRadius: 4
   AlertRadius: 10
   NearMissMargin: 2
   ForgetTime: 5
-  AttackRadius: 10
+  AttackRadius: 15
   TurnSpeed: 2
   TurnAcceleration: 1
   Swims: 1
@@ -107,6 +109,7 @@ MonoBehaviour:
     ResourceCostReduction: 0
     ResourceOnHit: 0
     ResourceOnCrit: 0
+    ResourceSteal: 0
     LifeOnHit: 0
     Pierce: 0
     Bounces: 0
@@ -115,6 +118,7 @@ MonoBehaviour:
     ArmorPierce: 0
     MovementSpeed: 0
     AreaOfEffect: 0
+    Knockback: 0
     CooldownReduction: 0
     BuffDuration: 0
     PickupRange: 0
