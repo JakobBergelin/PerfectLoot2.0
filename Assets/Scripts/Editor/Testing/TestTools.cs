@@ -215,15 +215,77 @@ public static class TestTools
         return "couldn't join: nobody more can join here, or no character is free";
     }
 
+    // Player 1's virtual gamepad (Stick, Press): each call changes only its own control, the rest stays as it was
+    static Gamepad Pad => InputSystem.GetDevice("TestTools Player1 Gamepad") as Gamepad ?? InputSystem.AddDevice<Gamepad>("TestTools Player1 Gamepad");
+
+    // The pad's whole current state with one control changed (buttons are bits, so they can't be sent on their own)
+    static void Send<T>(UnityEngine.InputSystem.InputControl<T> control, T value) where T : struct
+    {
+        using (UnityEngine.InputSystem.LowLevel.StateEvent.From(control.device, out var eventPtr))
+        {
+            control.WriteValueIntoEvent(value, eventPtr);
+            InputSystem.QueueEvent(eventPtr);
+        }
+    }
+
     /// <summary>
     /// Holds player 1's movement stick (a virtual gamepad: keyboard and mouse don't reach a play mode in the background)
     /// toward x (right) and y (up the screen); Stick(0, 0) lets go. Players move relative to the camera.
     /// </summary>
     public static string Stick(float x, float y)
     {
-        var pad = InputSystem.GetDevice("TestTools Player1 Gamepad") as Gamepad ?? InputSystem.AddDevice<Gamepad>("TestTools Player1 Gamepad");
-        InputSystem.QueueStateEvent(pad, new UnityEngine.InputSystem.LowLevel.GamepadState { leftStick = new Vector2(x, y) });
+        Send(Pad.leftStick, new Vector2(x, y));
         return $"stick {x}, {y}";
+    }
+
+    /// <summary>Holds (or lets go of) player 1's skill key for a slot, 1 to 4 (right trigger, right shoulder, left trigger, left shoulder).</summary>
+    public static string Press(int slot, bool held = true)
+    {
+        var pad = Pad;
+        var control = slot switch { 1 => pad.rightTrigger, 2 => pad.rightShoulder, 3 => pad.leftTrigger, 4 => pad.leftShoulder, _ => null };
+        if (control == null) return "slots are 1 to 4";
+        Send(control, held ? 1f : 0f);
+        return $"skill {slot} {(held ? "held" : "let go")}";
+    }
+
+    /// <summary>Equips a skill (its asset name in Assets/Data/ActiveSkills, e.g. "Swipe") in player 1's slot, 1 to 4.</summary>
+    public static string Equip(int slot, string skill)
+    {
+        var manager = ActiveSkillManager.Instance;
+        if (manager == null) return "no skill manager";
+        var asset = AssetDatabase.LoadAssetAtPath<ActiveSkills.ActiveSkill>($"Assets/Data/ActiveSkills/{skill}.asset");
+        if (asset == null) return $"no skill {skill}";
+        var target = slot switch { 1 => manager.Slot1, 2 => manager.Slot2, 3 => manager.Slot3, 4 => manager.Slot4, _ => null };
+        if (target == null) return "slots are 1 to 4";
+        target.EquipSkill(asset);
+        manager.PushSkills();
+        return $"{skill} in slot {slot}";
+    }
+
+    /// <summary>Gives this machine's first player an area of effect bonus on top of its own (0.5 = +50%; 0 takes it away).</summary>
+    public static string Area(float bonus)
+    {
+        var player = Player();
+        if (player == Entity.Null) return "no player";
+        var stats = Entities.GetComponentData<BaseStats>(player);
+        stats.Value.AreaOfEffect = bonus;
+        Entities.SetComponentData(player, stats);
+        return $"area of effect +{bonus * 100f:0}% (base)";
+    }
+
+    /// <summary>Turns all of the first player's skill damage into an element, like an elemental conversion legendary; null stops it.</summary>
+    public static string Convert(DamageType? element)
+    {
+        var player = Player();
+        if (player == Entity.Null) return "no player";
+        if (element is DamageType type)
+        {
+            if (Entities.HasComponent<ElementalConversion>(player)) Entities.SetComponentData(player, new ElementalConversion { Type = type });
+            else Entities.AddComponentData(player, new ElementalConversion { Type = type });
+            return $"skills deal {type}";
+        }
+        if (Entities.HasComponent<ElementalConversion>(player)) Entities.RemoveComponent<ElementalConversion>(player);
+        return "no conversion";
     }
 
     /// <summary>A one-line summary of the enemies near the player and the death pieces, for checking a test's state.</summary>

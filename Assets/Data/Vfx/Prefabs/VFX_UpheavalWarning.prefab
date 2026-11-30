@@ -2376,6 +2376,17 @@ MonoBehaviour:
   - {fileID: 5014590459928041270}
   - {fileID: 5017721929384130983}
   - {fileID: 441787350355397361}
+  Lights: []
+  LightFade: 0.25
+  LightFlash: 0
+  GroundMark: {fileID: 0}
+  GroundMarkSize: 3
+  GroundMarkLife: {x: 6, y: 3}
+  DefaultSize: 1
+  DefaultElement: 2
+  SizeOnly: 0
+  ElementParts: []
+  SizedParts: []
 --- !u!1 &3718178794619925725
 GameObject:
   m_ObjectHideFlags: 0

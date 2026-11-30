@@ -4829,3 +4829,14 @@ MonoBehaviour:
   Linger: 0.05
   HideOnRelease:
   - {fileID: 5863681133905373584}
+  Lights: []
+  LightFade: 0.25
+  LightFlash: 0
+  GroundMark: {fileID: 0}
+  GroundMarkSize: 3
+  GroundMarkLife: {x: 6, y: 3}
+  DefaultSize: 1
+  DefaultElement: 2
+  SizeOnly: 0
+  ElementParts: []
+  SizedParts: []

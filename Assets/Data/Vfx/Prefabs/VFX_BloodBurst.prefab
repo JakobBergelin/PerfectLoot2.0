@@ -9342,6 +9342,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VfxInstance
   Linger: 1.1
   HideOnRelease: []
+  Lights: []
+  LightFade: 0.25
+  LightFlash: 0
+  GroundMark: {fileID: 0}
+  GroundMarkSize: 3
+  GroundMarkLife: {x: 6, y: 3}
+  DefaultSize: 1
+  DefaultElement: 2
+  SizeOnly: 0
+  ElementParts: []
+  SizedParts: []
 --- !u!1 &7775253104361171053
 GameObject:
   m_ObjectHideFlags: 0

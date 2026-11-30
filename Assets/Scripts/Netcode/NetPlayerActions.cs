@@ -33,6 +33,13 @@ public struct NetPlayerActions : IComponentData
     [GhostField] public byte Stance;
     /// <summary>FormBear (Bear Form buff: the model is a bear), FormLightbringer (Lightbringer buff: a sword of light in hand).</summary>
     [GhostField] public byte Forms;
+    /// <summary>
+    /// The element the player's skills' damage is converted to (an elemental conversion legendary: every skill; with
+    /// Lightbringer, Melee Physical skills take ConvertMelee first), as DamageType + 1, or 0 for none. For their
+    /// effects' colors and style (VfxSystem).
+    /// </summary>
+    [GhostField] public byte Convert;
+    [GhostField] public byte ConvertMelee;
     /// <summary>Counts up each time the player uses a skill; CastSkill is the last one used (a SkillType).</summary>
     [GhostField] public byte Casts;
     [GhostField] public byte CastSkill;
@@ -46,6 +53,12 @@ public struct NetPlayerActions : IComponentData
     public bool Has(ushort state) => (States & state) != 0;
     public bool HasAura(byte aura) => (Auras & aura) != 0;
     public bool HasForm(byte form) => (Forms & form) != 0;
+
+    /// <summary>The element a hit of type from one of the player's skills (with these tags) really deals: StatBlock.ConvertedType, on every machine.</summary>
+    public DamageType ConvertedType(DamageType type, SkillTags tags = SkillTags.None) =>
+        ConvertMelee > 0 && type == DamageType.Physical && (tags & (SkillTags.Melee | SkillTags.Physical)) == (SkillTags.Melee | SkillTags.Physical)
+            ? (DamageType)(ConvertMelee - 1)
+            : Convert > 0 ? (DamageType)(Convert - 1) : type;
 }
 
 /// <summary>
@@ -81,6 +94,7 @@ public partial struct NetPlayerActionsWriteSystem : ISystem
         var frenzies = SystemAPI.GetComponentLookup<Frenzy>(true);
         var bears = SystemAPI.GetComponentLookup<BearFormBuff>(true);
         var lightbringers = SystemAPI.GetComponentLookup<LightbringerBuff>(true);
+        var stats = SystemAPI.GetComponentLookup<CalculatedStats>(true);
         var quarries = SystemAPI.GetComponentLookup<Quarry>(true);
         var skills = SystemAPI.GetBufferLookup<Skill>(true);
         foreach (var (actions, entity) in SystemAPI.Query<RefRW<NetPlayerActions>>().WithEntityAccess())
@@ -119,6 +133,10 @@ public partial struct NetPlayerActionsWriteSystem : ISystem
             if (Enabled(bears, entity)) value.Forms |= NetPlayerActions.FormBear;
             if (Enabled(lightbringers, entity)) value.Forms |= NetPlayerActions.FormLightbringer;
 
+            var s = stats.HasComponent(entity) ? stats[entity].Value : default;
+            value.Convert = s.ConvertsDamage ? (byte)((int)s.ConvertDamageTo + 1) : (byte)0;
+            value.ConvertMelee = s.ConvertsMelee ? (byte)((int)s.ConvertMeleeTo + 1) : (byte)0;
+
             value.Stance = 0;
             if (skills.HasBuffer(entity))
                 foreach (var skill in skills[entity])
@@ -133,7 +151,7 @@ public partial struct NetPlayerActionsWriteSystem : ISystem
             value.QuarryTarget = quarries.HasComponent(entity) ? quarries[entity].Target : Entity.Null;
 
             var old = actions.ValueRO;
-            if (value.States != old.States || value.Auras != old.Auras || value.Stance != old.Stance || value.Forms != old.Forms || value.Casts != old.Casts ||
+            if (value.States != old.States || value.Auras != old.Auras || value.Stance != old.Stance || value.Forms != old.Forms || value.Convert != old.Convert || value.ConvertMelee != old.ConvertMelee || value.Casts != old.Casts ||
                 value.CastSkill != old.CastSkill || !value.HookPoint.Equals(old.HookPoint) || value.QuarryTarget != old.QuarryTarget)
                 actions.ValueRW = value;
         }

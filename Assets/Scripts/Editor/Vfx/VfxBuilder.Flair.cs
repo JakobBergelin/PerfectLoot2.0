@@ -32,17 +32,17 @@ public static partial class VfxBuilder
         Ps(mark, "Glow", _additive, ps => Main(ps, 0.3f, 0f, 1.5f, Hex(Ruby, 0.35f), local: true, rate: 8f));
         yield return (VfxType.QuarryMark, Save(mark));
 
+        // The spinning orb in its element's glow, with the ElementOrb graph (SkillGraphBuilder) round it: a spinning ring
+        // at the orb's hit radius (after the area of effect) and puffs left behind. In the element it deals: cold, or a conversion.
         var orb = Root_("VFX_FrozenOrb", 0.8f, out var orbInstance);
-        var orbCore = MeshPart(orb, "Core", Ico("VFX_Ico"), ComicGlow("VFX_FrostCore", FrostPale, Frost, 1.6f, 0.1f), Vector3.zero, Vector3.one * 0.8f);
+        var orbCore = MeshPart(orb, "Core", Ico("VFX_Ico"), null, Vector3.zero, Vector3.one * 0.8f);
         orbCore.gameObject.AddComponent<VfxSpin>().DegreesPerSecond = 180f;
         orbInstance.HideOnRelease = new Renderer[] { orbCore };
-        Ps(orb, "Flakes", _additive, ps =>
-        {
-            Main(ps, new ParticleSystem.MinMaxCurve(0.4f, 0.7f), new ParticleSystem.MinMaxCurve(0.4f, 1.2f), new ParticleSystem.MinMaxCurve(0.1f, 0.2f), Color.white, rate: 20f);
-            Shape(ps, ParticleSystemShapeType.Sphere, 0.45f);
-            Fade(ps, Hex("#FFFFFF"), Hex(FrostPale), Hex(Frost, 0f));
-            Shrink(ps);
-        });
+        orbInstance.ElementParts = new[] { ElementPart(orbCore, ElementGlows("VFX_FrostCore", 1.6f, 0.1f), DamageType.Cold) };
+        Graph(orb, "Orb", "Assets/Data/Vfx/Graphs/ElementOrb.vfx");
+        orbInstance.DefaultSize = 1.5f;
+        orbInstance.DefaultElement = DamageType.Cold;
+        orbInstance.SizeOnly = true;
         yield return (VfxType.FrozenOrb, Save(orb));
 
         var dart = Root_("VFX_PoisonDart", 0.4f, out var dartInstance);

@@ -310,36 +310,15 @@ public static partial class VfxBuilder
 
         // ---------- Plague Arrow, Poison Dart ----------
 
-        // A glowing green arrow dragging a cloud of hard-edged poison blobs (its 1.5 m poison area) and dripping
+        // The ElementOrb graph (SkillGraphBuilder): a core, a spinning ring at the arrow's hit radius (after the area of
+        // effect) and the cloud it leaves, in the element it deals (poison, or a conversion)
         public static GameObject PlagueArrow()
         {
             var root = Root_("VFX_PlagueArrow", 1.3f, out var instance);
-            var arrow = MeshPart(root, "Arrow", ArrowMesh("VFX_SpellArrow"), ComicGlow("VFX_PlagueArrowCore", "#7ACC3A", Acid, 2.2f, 0.4f), Vector3.zero, Vector3.one * 1.6f);
-            instance.HideOnRelease = new Renderer[] { arrow };
-            Ps(root, "Glow", _additive, ps => Main(ps, 0.25f, 0f, 1.8f, Hex(Acid, 0.4f), rate: 10f, local: true));
-            Ps(root, "Cloud", _flame, ps =>
-            {
-                Main(ps, new Curve(0.9f, 1.3f), new Curve(0.1f, 0.3f), new Curve(1.1f, 1.7f), Color.white);
-                var e = ps.emission; e.rateOverDistance = 5f;
-                Shape(ps, ParticleSystemShapeType.Sphere, 0.6f);
-                Spinning(ps, 30f);
-                Colors(ps, (0f, Hex("#D8FF9A", 0.75f)), (0.4f, Hex(Acid, 0.6f)), (1f, Hex(AcidDark, 0f)));
-                Sizes(ps, (0f, 0.6f), (1f, 1.3f));
-                Order(ps, 10f);
-            });
-            Ps(root, "Bubbles", _additive, ps =>
-            {
-                Main(ps, new Curve(0.5f, 0.8f), new Curve(0.1f, 0.4f), new Curve(0.1f, 0.18f), Color.white, rate: 10f);
-                Shape(ps, ParticleSystemShapeType.Sphere, 0.5f);
-                var m = ps.main; m.gravityModifier = -0.3f;
-                Fade(ps, Hex(AcidPale), Hex(Acid), Hex("#5E7C46", 0f));
-            });
-            Ps(root, "Drips", _alpha, ps =>
-            {
-                Main(ps, 0.4f, 0f, new Curve(0.1f, 0.15f), Hex(Acid, 0.9f));
-                var e = ps.emission; e.rateOverDistance = 2f;
-                var m = ps.main; m.gravityModifier = 1.4f;
-            });
+            Graph(root, "Cloud", "Assets/Data/Vfx/Graphs/ElementOrb.vfx");
+            instance.DefaultSize = 1.5f;
+            instance.DefaultElement = DamageType.Poison;
+            instance.SizeOnly = true;
             return Save(root);
         }
 
@@ -362,32 +341,15 @@ public static partial class VfxBuilder
 
         // ---------- Auras and bodies (tracked at the player's root) ----------
 
-        // Flames licking up the body and a burning ring at Immolation's 4 m radius (the default; an area bonus isn't shown)
+        // The ElementAura graph: a ring of dots at Immolation's real radius (VfxSystem sizes it to the skill's radius times
+        // the area of effect), its element rising inside the edge and off the body; fire, or what a conversion makes it
         public static GameObject ImmolationAura()
         {
             var root = Root_("VFX_ImmolationAura", 0.6f, out var instance);
-            var ring = MeshPart(root, "Ring", Crescent("VFX_ImmolationRing", 3.8f, 4f, 360f), Glow("VFX_ImmolationRing", Orange, 0.45f), new Vector3(0f, Ground + 0.02f, 0f), Vector3.one);
-            instance.HideOnRelease = new Renderer[] { ring };
-            Ps(root, "Body", _flame, ps =>
-            {
-                Main(ps, new Curve(0.35f, 0.55f), new Curve(0.2f, 0.5f), new Curve(0.45f, 0.8f), Color.white, rate: 40f);
-                Shape(ps, ParticleSystemShapeType.Sphere, 0.45f);
-                var shape = ps.shape; shape.scale = new Vector3(1f, 2f, 1f);
-                var m = ps.main; m.gravityModifier = -1.6f;
-                Spinning(ps, 60f);
-                Colors(ps, (0f, Hex(Yellow, 0.95f)), (0.35f, Hex(Orange, 0.9f)), (1f, Hex(Red, 0f)));
-                Sizes(ps, (0f, 0.7f), (0.3f, 1f), (1f, 0.3f));
-            });
-            Ps(root, "Heart", _additive, ps => Main(ps, 0.3f, 0f, 1.8f, Hex(Orange, 0.22f), rate: 8f, local: true));
-            Ps(root, "RingFlames", _flame, ps =>
-            {
-                Main(ps, new Curve(0.3f, 0.5f), new Curve(0.1f, 0.3f), new Curve(0.4f, 0.7f), Color.white, rate: 70f);
-                Shape(ps, ParticleSystemShapeType.Circle, 4f, Flat, new Vector3(0f, Ground + 0.1f, 0f));
-                var shape = ps.shape; shape.radiusThickness = 0f;
-                var m = ps.main; m.gravityModifier = -1.5f;
-                Spinning(ps, 60f);
-                Colors(ps, (0f, Hex(Yellow, 0.9f)), (0.4f, Hex(Orange, 0.85f)), (1f, Hex(Red, 0f)));
-            });
+            Graph(root, "Aura", "Assets/Data/Vfx/Graphs/ElementAura.vfx");
+            instance.DefaultSize = 4f;
+            instance.DefaultElement = DamageType.Fire;
+            instance.SizeOnly = true;
             return Save(root);
         }
 

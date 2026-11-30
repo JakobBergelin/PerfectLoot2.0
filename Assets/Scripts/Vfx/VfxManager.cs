@@ -121,13 +121,32 @@ public class VfxManager : MonoBehaviour
     /// <summary>Sizes an effect sideways only, such as a ground ring to its field's radius, so its heights stay in meters.</summary>
     public void Scale(int handle, float scale)
     {
-        if (_active.TryGetValue(handle, out var active)) active.Instance.transform.localScale = new Vector3(scale, 1f, scale);
+        if (!_active.TryGetValue(handle, out var active)) return;
+        if (!active.Instance.SizeOnly) active.Instance.transform.localScale = new Vector3(scale, 1f, scale);
+        active.Instance.Size = scale;
     }
 
     /// <summary>Sizes an effect evenly in all directions, such as an ice block to the unit inside it.</summary>
     public void ScaleUniform(int handle, float scale)
     {
-        if (_active.TryGetValue(handle, out var active)) active.Instance.transform.localScale = Vector3.one * scale;
+        if (!_active.TryGetValue(handle, out var active)) return;
+        if (!active.Instance.SizeOnly) active.Instance.transform.localScale = Vector3.one * scale;
+        active.Instance.Size = scale;
+    }
+
+    /// <summary>
+    /// Sizes a skill graph to a radius in meters (its Size input) and leaves its transform alone: the graph draws the
+    /// whole effect at that radius, particle sizes and all.
+    /// </summary>
+    public void SetSize(int handle, float radius)
+    {
+        if (_active.TryGetValue(handle, out var active)) active.Instance.Size = radius;
+    }
+
+    /// <summary>The element a skill graph draws (its Element input): the damage type its hits really deal.</summary>
+    public void SetElement(int handle, DamageType element)
+    {
+        if (_active.TryGetValue(handle, out var active)) active.Instance.Element = element;
     }
 
     /// <summary>A lightning bolt from one point to the other (VfxType.LightningArc), gone after its Linger.</summary>

@@ -28,12 +28,40 @@ public class VfxInstance : MonoBehaviour
     [Min(0f)] public float GroundMarkSize = 3f;
     [Tooltip("Seconds the mark stays, then the seconds it takes to fade")]
     public Vector2 GroundMarkLife = new Vector2(6f, 3f);
+    [Header("Skill graphs (SkillGraphBuilder)")]
+    [Tooltip("The radius in meters its graphs draw (Size) until VfxManager sizes it")]
+    [Min(0f)] public float DefaultSize = 1f;
+    [Tooltip("The element its graphs draw (Element) until VfxManager sets the one its hits really deal")]
+    public DamageType DefaultElement = DamageType.Physical;
+    [Tooltip("VfxManager.Scale and ScaleUniform only set Size (its graphs and Sized Parts follow it), never this transform")]
+    public bool SizeOnly;
+    [Tooltip("Meshes recolored to its element: their material for each DamageType (Cold, Fire, Physical, Poison, Lightning)")]
+    public ElementPart[] ElementParts = new ElementPart[0];
+    [Tooltip("Parts sized to Size: sideways by Size / DefaultSize, upward by its square root (a tornado's funnel)")]
+    public Transform[] SizedParts = new Transform[0];
+
+    /// <summary>A mesh recolored to the effect's element (VfxInstance.ElementParts).</summary>
+    [System.Serializable]
+    public class ElementPart
+    {
+        public Renderer Renderer;
+        [Tooltip("Indexed by DamageType")]
+        public Material[] Materials = new Material[5];
+    }
+
+    /// <summary>The radius in meters its graphs draw (their Size input); VfxManager.Scale and ScaleUniform set it.</summary>
+    [System.NonSerialized] public float Size;
+    /// <summary>The element its graphs draw (their Element input); VfxManager.SetElement sets it.</summary>
+    [System.NonSerialized] public DamageType Element;
 
     ParticleSystem[] _systems;
     VisualEffect[] _graphs;
     float[] _intensities;
+    Vector3[] _sizedScales;
     float _startedAt, _fadeFrom = -1f;
     bool _lightsAllowed = true;
+    int _shownElement = -1;
+    float _shownSize = -1f;
 
     public bool HasLights => Lights.Length > 0;
 
@@ -46,11 +74,20 @@ public class VfxInstance : MonoBehaviour
             _intensities = new float[Lights.Length];
             for (int i = 0; i < Lights.Length; i++) _intensities[i] = Lights[i].intensity;
         }
+        if (_sizedScales == null)
+        {
+            _sizedScales = new Vector3[SizedParts.Length];
+            for (int i = 0; i < SizedParts.Length; i++) _sizedScales[i] = SizedParts[i] != null ? SizedParts[i].localScale : Vector3.one;
+        }
     }
 
     public void Begin()
     {
         Find();
+        Size = DefaultSize;
+        Element = DefaultElement;
+        _shownElement = -1;
+        _shownSize = -1f;
         foreach (var r in HideOnRelease) if (r != null) r.enabled = true;
         foreach (var ps in _systems)
         {
@@ -84,16 +121,41 @@ public class VfxInstance : MonoBehaviour
     public void AllowLights(bool allowed) => _lightsAllowed = allowed;
 
     static readonly int OriginId = Shader.PropertyToID("Origin"), GroundYId = Shader.PropertyToID("GroundY"),
-                        LevelGroundId = Shader.PropertyToID("_PL_GroundY");
+                        LevelGroundId = Shader.PropertyToID("_PL_GroundY"), SizeId = Shader.PropertyToID("Size"),
+                        ForwardId = Shader.PropertyToID("Forward"), ElementId = Shader.PropertyToID("Element");
 
-    // Graphs simulate in world space: they're told where the effect is (Origin) and where the level's ground is (GroundY)
+    // Graphs simulate in world space: they're told where the effect is (Origin), where the level's ground is (GroundY),
+    // and the skill graphs how big it is (Size), the way it faces (Forward) and its element (Element)
     void LateUpdate()
     {
         if (_graphs == null) return;
+        ShowElementAndSize();
         foreach (var graph in _graphs)
         {
             if (graph.HasVector3(OriginId)) graph.SetVector3(OriginId, graph.transform.position);
             if (graph.HasFloat(GroundYId)) graph.SetFloat(GroundYId, Shader.GetGlobalFloat(LevelGroundId));
+            if (graph.HasFloat(SizeId)) graph.SetFloat(SizeId, Size);
+            if (graph.HasVector3(ForwardId)) graph.SetVector3(ForwardId, graph.transform.forward);
+            if (graph.HasFloat(ElementId)) graph.SetFloat(ElementId, (int)Element);
+        }
+    }
+
+    // Its meshes in its element's material and its sized parts at its size, when either changed
+    void ShowElementAndSize()
+    {
+        if ((int)Element != _shownElement)
+        {
+            _shownElement = (int)Element;
+            foreach (var part in ElementParts)
+                if (part.Renderer != null && _shownElement < part.Materials.Length && part.Materials[_shownElement] != null)
+                    part.Renderer.sharedMaterial = part.Materials[_shownElement];
+        }
+        if (!Mathf.Approximately(Size, _shownSize) && DefaultSize > 0f)
+        {
+            _shownSize = Size;
+            float sideways = Size / DefaultSize, up = Mathf.Sqrt(sideways);
+            for (int i = 0; i < SizedParts.Length; i++)
+                if (SizedParts[i] != null) SizedParts[i].localScale = Vector3.Scale(_sizedScales[i], new Vector3(sideways, up, sideways));
         }
     }
 

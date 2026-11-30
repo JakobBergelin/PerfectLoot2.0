@@ -55,6 +55,11 @@ MonoBehaviour:
   GroundMark: {fileID: 2100000, guid: d1071d3f82f8b2d4dbebaa7da6ab225f, type: 2}
   GroundMarkSize: 2.6
   GroundMarkLife: {x: 6, y: 3}
+  DefaultSize: 1
+  DefaultElement: 2
+  SizeOnly: 0
+  ElementParts: []
+  SizedParts: []
 --- !u!1 &5553682174441880971
 GameObject:
   m_ObjectHideFlags: 0

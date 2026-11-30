@@ -102,34 +102,15 @@ public static partial class VfxBuilder
 
         // ---------- Swipe ----------
 
-        // A heavy steel crescent over the whole swept arc, a ghost of it a beat later, a white cutting edge, sparks off the
-        // edge and dust kicked up under it
+        // Follows Swipe's hit circle as it sweeps (VfxSystem binds it like a projectile): the SwipeBlade graph's cutting
+        // ribbon, puffs across the circle's width and sparks, sized to its radius and in the element it deals
         public static GameObject SwipeArc()
         {
-            var root = Root_("VFX_SwipeArc", 0.55f, out _);
-            var blade = Crescent("VFX_SwipeBlade", 0.55f, 1.35f, 170f);
-            var main = MeshBurst(root, "Blade", _add, blade, -0.45f, 0.22f, Hex(Steel));
-            Size(main, (0f, 0.8f), (0.35f, 1f), (1f, 1.06f));
-            Alpha(main, (0f, 0.95f), (0.4f, 0.7f), (1f, 0f));
-            var ghost = MeshBurst(root, "Ghost", _add, blade, -0.5f, 0.28f, Hex(SteelBlue), delay: 0.05f);
-            Size(ghost, (0f, 0.95f), (1f, 1.12f));
-            Alpha(ghost, (0f, 0.4f), (1f, 0f));
-            var edge = MeshBurst(root, "Edge", _add, Crescent("VFX_SwipeEdge", 1.22f, 1.38f, 160f), -0.42f, 0.15f, Color.white);
-            Alpha(edge, (0f, 1f), (0.5f, 0.85f), (1f, 0f));
-            Ps(root, "Sparks", _additive, ps =>
-            {
-                Main(ps, new ParticleSystem.MinMaxCurve(0.15f, 0.3f), new ParticleSystem.MinMaxCurve(3f, 6.5f), new ParticleSystem.MinMaxCurve(0.07f, 0.12f), Color.white, burst: 18);
-                Arc(ps, 1.3f, 170f, -0.45f);
-                Fade(ps, Hex("#FFFFFF"), Hex(Steel), Hex(SteelDark, 0f));
-                Stretch(ps, 2.5f);
-            });
-            Ps(root, "Dust", _alpha, ps =>
-            {
-                Main(ps, new ParticleSystem.MinMaxCurve(0.4f, 0.7f), new ParticleSystem.MinMaxCurve(0.6f, 1.6f), new ParticleSystem.MinMaxCurve(0.3f, 0.55f), Color.white, burst: 10);
-                Arc(ps, 1f, 170f, Ground + 0.08f);
-                Fade(ps, Hex("#A89C8C", 0.5f), Hex("#7A6E62", 0.3f), Hex("#4A4440", 0f));
-                Grow(ps, 1.7f);
-            });
+            var root = Root_("VFX_SwipeArc", 0.45f, out var instance);
+            Graph(root, "Blade", "Assets/Data/Vfx/Graphs/SwipeBlade.vfx");
+            instance.DefaultSize = 0.8f;
+            instance.DefaultElement = DamageType.Physical;
+            instance.SizeOnly = true;
             return Save(root);
         }
 

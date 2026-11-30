@@ -173,30 +173,22 @@ public static partial class VfxBuilder
         return Save(root);
     }
 
+    // The spinning funnel mesh at its old size for the default radius, growing with the area of effect (SizedParts), in its
+    // element's glow, with the ElementFunnel graph (SkillGraphBuilder) swirling round it and a ring of dots at its foot at
+    // the real hit radius. In the element it deals: lightning, or a conversion.
     static GameObject TornadoFunnel()
     {
+        const float radius = 2f;
         var root = Root_("VFX_Tornado", 1.2f, out var instance);
-        var funnel = MeshPart(root, "Funnel", Funnel("VFX_Funnel"), ComicGlow("VFX_StormFunnel", "#8EBBFF", Sapphire, 1.4f, 0.5f), new Vector3(0f, -0.9f, 0f), Vector3.one);
+        var funnel = MeshPart(root, "Funnel", Funnel("VFX_Funnel"), null, new Vector3(0f, -0.9f, 0f), Vector3.one);
         funnel.gameObject.AddComponent<VfxSpin>().DegreesPerSecond = 540f;
         instance.HideOnRelease = new Renderer[] { funnel };
-        Ps(root, "Dust", _alpha, ps =>
-        {
-            Main(ps, new ParticleSystem.MinMaxCurve(0.8f, 1.2f), 0f, new ParticleSystem.MinMaxCurve(0.4f, 0.8f), Color.white, rate: 30f, local: true);
-            Shape(ps, ParticleSystemShapeType.Circle, 0.9f, new Vector3(-90f, 0f, 0f), new Vector3(0f, -0.9f, 0f));
-            var v = ps.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.Local;
-            v.orbitalY = 4f; v.radial = -0.3f; v.y = 1.5f;
-            v.x = v.z = 0f; v.orbitalX = v.orbitalZ = 0f;
-            Fade(ps, Hex("#5A6688", 0.5f), Hex("#3E4866", 0.4f), Hex("#2C3348", 0f));   // Storm cloud
-            Grow(ps, 1.5f);
-        });
-        Ps(root, "Sparks", _additive, ps =>
-        {
-            Main(ps, new ParticleSystem.MinMaxCurve(0.4f, 0.7f), new ParticleSystem.MinMaxCurve(0.5f, 1.5f), new ParticleSystem.MinMaxCurve(0.08f, 0.15f), Color.white, rate: 18f);
-            Shape(ps, ParticleSystemShapeType.Circle, 0.6f, new Vector3(-90f, 0f, 0f), new Vector3(0f, -0.6f, 0f));
-            var m = ps.main; m.gravityModifier = -0.4f;
-            Fade(ps, Hex("#FFFFFF"), Hex("#9CC4FF"), Hex(Sapphire, 0f));
-            Stretch(ps, 2f);
-        });
+        instance.ElementParts = new[] { ElementPart(funnel, ElementGlows("VFX_StormFunnel", 1.4f, 0.5f), DamageType.Lightning) };
+        instance.SizedParts = new[] { funnel.transform };
+        Graph(root, "Swirl", "Assets/Data/Vfx/Graphs/ElementFunnel.vfx");
+        instance.DefaultSize = radius;
+        instance.DefaultElement = DamageType.Lightning;
+        instance.SizeOnly = true;
         return Save(root);
     }
 
@@ -469,6 +461,27 @@ public static partial class VfxBuilder
         material.SetFloat("_UseSmoothNormals", 0f);
         EditorUtility.SetDirty(material);
         return material;
+    }
+
+    /// <summary>
+    /// A comic glow material for each element, in DamageType order (Cold, Fire, Physical, Poison, Lightning), for a mesh
+    /// that takes its effect's element (VfxInstance.ElementParts): the trait colors, lightning in sapphire, physical in
+    /// dusty brown and steel.
+    /// </summary>
+    static Material[] ElementGlows(string name, float emission, float pulse) => new[]
+    {
+        ComicGlow($"{name}_Cold", "#BFF3FF", "#7FE6FF", emission, pulse),
+        ComicGlow($"{name}_Fire", "#FF8A2A", "#FF7A1A", emission, pulse),
+        ComicGlow($"{name}_Physical", "#B49A78", "#C8CED8", emission * 0.35f, pulse),
+        ComicGlow($"{name}_Poison", "#9CFF4A", "#8CFF3A", emission, pulse),
+        ComicGlow($"{name}_Lightning", "#8EBBFF", "#4A7CFF", emission, pulse),
+    };
+
+    /// <summary>A mesh part recolored to its effect's element (VfxInstance.ElementParts), starting in the default element's material.</summary>
+    static VfxInstance.ElementPart ElementPart(Renderer renderer, Material[] materials, DamageType start)
+    {
+        renderer.sharedMaterial = materials[(int)start];
+        return new VfxInstance.ElementPart { Renderer = renderer, Materials = materials };
     }
 
     static void EnsureFolder(string path)

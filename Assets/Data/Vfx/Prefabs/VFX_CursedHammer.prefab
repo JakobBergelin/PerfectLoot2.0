@@ -6991,6 +6991,17 @@ MonoBehaviour:
   Linger: 0.45
   HideOnRelease:
   - {fileID: 5054837264453645231}
+  Lights: []
+  LightFade: 0.25
+  LightFlash: 0
+  GroundMark: {fileID: 0}
+  GroundMarkSize: 3
+  GroundMarkLife: {x: 6, y: 3}
+  DefaultSize: 1
+  DefaultElement: 2
+  SizeOnly: 0
+  ElementParts: []
+  SizedParts: []
 --- !u!1 &8102493797460804112
 GameObject:
   m_ObjectHideFlags: 0

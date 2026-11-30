@@ -11610,3 +11610,14 @@ MonoBehaviour:
   - {fileID: 7982791680313978256}
   - {fileID: 4758517548261692421}
   - {fileID: 5199638444912937299}
+  Lights: []
+  LightFade: 0.25
+  LightFlash: 0
+  GroundMark: {fileID: 0}
+  GroundMarkSize: 3
+  GroundMarkLife: {x: 6, y: 3}
+  DefaultSize: 1
+  DefaultElement: 2
+  SizeOnly: 0
+  ElementParts: []
+  SizedParts: []

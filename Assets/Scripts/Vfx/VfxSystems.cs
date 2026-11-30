@@ -94,7 +94,7 @@ public partial class VfxSystem : SystemBase
     };
 
     EntityQuery _newProjectiles, _newPeriodic, _newAttacks, _newSouls, _newBodies, _newPortals, _newMirrors, _newSplits, _newStandIns, _bound, _gone, _unwatched, _charged;
-    EntityQuery _newDelayed, _newMeteors, _fallingMeteors, _newHazards, _newWalls, _newCompanions;
+    EntityQuery _newDelayed, _newMeteors, _fallingMeteors, _newHazards, _newWalls, _newCompanions, _newSweeps;
     readonly List<Entity> _spawned = new List<Entity>();    // From CharacterManager.PlayerSpawned
     readonly List<Vector3> _crits = new List<Vector3>(), _dodges = new List<Vector3>(), _blocks = new List<Vector3>();   // From the damage systems' events
     readonly Dictionary<Entity, float3> _lastSteps = new Dictionary<Entity, float3>();
@@ -150,6 +150,7 @@ public partial class VfxSystem : SystemBase
         _fallingMeteors = SystemAPI.QueryBuilder().WithAll<MeteorStrike, LocalTransform>().WithNone<VfxMeteorRock>().Build();
         _newHazards = SystemAPI.QueryBuilder().WithAll<Hazard, LocalTransform>().WithNone<VfxBinding>().Build();
         _newWalls = SystemAPI.QueryBuilder().WithAll<EarthWall, LocalTransform>().WithNone<VfxBinding>().Build();
+        _newSweeps = SystemAPI.QueryBuilder().WithAll<SweepingAttack, Attack, LocalTransform>().WithNone<VfxBinding>().Build();
         // Companion: every machine's (NetUnitSourceSystem adds it on the others)
         _newCompanions = SystemAPI.QueryBuilder().WithAll<Companion, LocalTransform>().WithNone<VfxArrivalSeen, MirrorImageUnit>().Build();
         CharacterManager.PlayerSpawned += OnPlayerSpawned;
@@ -265,14 +266,15 @@ public partial class VfxSystem : SystemBase
                 {
                     var attack = EntityManager.GetComponentData<PeriodicAttack>(e);
                     var t = EntityManager.GetComponentData<LocalTransform>(e);
+                    // Graphs sized to the hit radius (after the area of effect) and in the element they really deal
                     var look = attack.Skill switch
                     {
-                        SkillType.Tornado => new NetVfx { Type = VfxType.Tornado, Impact = VfxType.TornadoEnd },
-                        SkillType.FrozenOrb => new NetVfx { Type = VfxType.FrozenOrb, Impact = VfxType.FrozenOrbEnd },
+                        SkillType.Tornado => new NetVfx { Type = VfxType.Tornado, Impact = VfxType.TornadoEnd, Scale = attack.Radius, Tinted = true, Tint = attack.Type },
+                        SkillType.FrozenOrb => new NetVfx { Type = VfxType.FrozenOrb, Impact = VfxType.FrozenOrbEnd, Scale = attack.Radius, Tinted = true, Tint = attack.Type },
                         // Drawn at radius 1, sized every frame to the flame's growing radius; embers where it dies
                         SkillType.Flamethrower => new NetVfx { Type = VfxType.Flame, Impact = VfxType.FlameEmbers, Scale = attack.Radius, Uniform = true },
                         SkillType.TeslaCoil => new NetVfx { Type = VfxType.TeslaField, Scale = attack.Radius },
-                        SkillType.PlagueArrow => new NetVfx { Type = VfxType.PlagueArrow },
+                        SkillType.PlagueArrow => new NetVfx { Type = VfxType.PlagueArrow, Scale = attack.Radius, Tinted = true, Tint = attack.Type },
                         _ => default,
                     };
                     bindings.Add((e, Bind(vfx, look, t)));
@@ -322,6 +324,18 @@ public partial class VfxSystem : SystemBase
                     var t = EntityManager.GetComponentData<LocalTransform>(e);
                     var look = new NetVfx { Type = VfxType.EarthWall, Impact = VfxType.EarthWallBreak, Scale = t.Scale, Uniform = true, Oriented = true };
                     bindings.Add((e, Bind(vfx, look, t)));
+                    standIns.Add((e, look));
+                }
+            // Swipe: the blade follows the hit circle as it sweeps, as wide as its radius (after the area of effect bonus)
+            // and in the element it really deals, so what shows is what's hit
+            using (var entities = _newSweeps.ToEntityArray(Allocator.Temp))
+                foreach (var e in entities)
+                {
+                    var attack = EntityManager.GetComponentData<Attack>(e);
+                    var look = attack.Origin.Label == DamageLabel.Swipe
+                        ? new NetVfx { Type = VfxType.SwipeArc, Scale = attack.Radius, Tinted = true, Tint = attack.Type }
+                        : default;
+                    bindings.Add((e, Bind(vfx, look, EntityManager.GetComponentData<LocalTransform>(e))));
                     standIns.Add((e, look));
                 }
             // A pop when the soul goes, taken or faded
@@ -570,8 +584,8 @@ public partial class VfxSystem : SystemBase
     bool TargetsEnemies(Entity e) => EntityManager.HasComponent<AttackTarget>(e) && EntityManager.GetComponentData<AttackTarget>(e).TargetType == TargetType.Enemy;
 
     /// <summary>
-    /// Skills whose hits have a look of their own: true when it replaces the generic Strike. Swipe's arc at the swinger,
-    /// over the swept angle and sized to its reach; Upheaval's slam and quake and Trample's stomps (as the quake) sized to
+    /// Skills whose hits have a look of their own: true when it replaces the generic Strike. Swipe's blade follows its hit
+    /// circle instead (bound like a projectile); Upheaval's slam and quake and Trample's stomps (as the quake) sized to
     /// their radius; Phantom Edge's slash
     /// and the afterimage where its caster blinked to; Riposte's flash plays with its cast (CastLook); Meteor's impact
     /// adds a fireball burst to the generic shockwave.
@@ -581,11 +595,7 @@ public partial class VfxSystem : SystemBase
         switch (attack.Origin.Label)
         {
             case DamageLabel.Swipe:
-                if (!EntityManager.HasComponent<SweepingAttack>(e)) return true;
-                var sweep = EntityManager.GetComponentData<SweepingAttack>(e);
-                if (!EntityManager.HasComponent<LocalTransform>(sweep.Center)) return true;
-                // Drawn over the whole swept arc, the same for both swing directions
-                SharedBurst(vfx, VfxType.SwipeArc, EntityManager.GetComponentData<LocalTransform>(sweep.Center).Position, quaternion.LookRotationSafe(sweep.Forward, math.up()), sweep.Distance);
+                // Its blade follows the hit circle (bound above, _newSweeps)
                 return true;
             case DamageLabel.Upheaval:
                 // The quake turned like its warning (identity), so their cracks line up; the slam like its caster
@@ -650,7 +660,9 @@ public partial class VfxSystem : SystemBase
     {
         int handle = vfx.Burst(type, position, rotation);
         if (scale > 0f) vfx.Scale(handle, scale);
-        if (tinted) vfx.Tint(handle, StrikeColor(tint));
+        if (!tinted) return;
+        vfx.Tint(handle, StrikeColor(tint));
+        vfx.SetElement(handle, tint);
     }
 
     // Someone else's game: the host's one-shots and chains since the last update
@@ -788,7 +800,11 @@ public partial class VfxSystem : SystemBase
             if (look.Uniform) vfx.ScaleUniform(binding.Handle, look.Scale);
             else vfx.Scale(binding.Handle, look.Scale);
         }
-        if (look.Tinted) vfx.Tint(binding.Handle, StrikeColor(look.Tint));
+        if (look.Tinted)
+        {
+            vfx.Tint(binding.Handle, StrikeColor(look.Tint));
+            vfx.SetElement(binding.Handle, look.Tint);
+        }
         return binding;
     }
 
@@ -833,6 +849,7 @@ public partial class VfxSystem : SystemBase
                 var at = t;
                 if (look.Spin != 0f) at.Rotation = quaternion.RotateY(math.radians(look.Spin * time * (a.HasAura(NetPlayerActions.GaleWardReversed) ? -1f : 1f)));
                 Track(vfx, _playerLooks[i], entity, on, look.Effect, look.Start, at);
+                if (on && _playerLooks[i].TryGetValue(entity, out int handle)) SizeLook(vfx, handle, look.Effect, entity, a);
             }
             UpdateStance(vfx, entity, a.Stance, t);
             UpdateHook(vfx, entity, a, t);
@@ -850,6 +867,40 @@ public partial class VfxSystem : SystemBase
         foreach (var entity in _players.Keys)
             if (!EntityManager.HasComponent<NetPlayerActions>(entity)) _stale.Add(entity);
         foreach (var entity in _stale) _players.Remove(entity);
+    }
+
+    /// <summary>
+    /// Sizes a player look to the area its skill really covers, every frame (the area of effect stat comes with the
+    /// player's CalculatedStats on every machine), and sets its element: Immolation's aura graph to its radius in meters
+    /// and fire, or what the player's conversion turns fire into; Gale Ward's band, Shield Wall's arc and Whirlwind's arc,
+    /// drawn for their skills' default sizes, scaled by the area of effect.
+    /// </summary>
+    void SizeLook(VfxManager vfx, int handle, VfxType effect, Entity player, in NetPlayerActions actions)
+    {
+        float area = EntityManager.HasComponent<CalculatedStats>(player) ? math.max(0f, EntityManager.GetComponentData<CalculatedStats>(player).Value.AreaMultiplier) : 1f;
+        switch (effect)
+        {
+            case VfxType.ImmolationAura:
+                var immolation = SkillAsset<ActiveSkills.ImmolationSkill>(SkillType.Immolation);
+                vfx.SetSize(handle, (immolation != null ? immolation.Radius : 4f) * area);
+                vfx.SetElement(handle, actions.ConvertedType(DamageType.Fire));
+                break;
+            case VfxType.GaleWardBand:
+            case VfxType.ShieldWallArc:
+            case VfxType.WhirlwindArc:
+                vfx.Scale(handle, area);
+                break;
+        }
+    }
+
+    // A skill's asset (its tuning, the same on every machine), or null
+    static T SkillAsset<T>(SkillType type) where T : ActiveSkills.ActiveSkill
+    {
+        var manager = ActiveSkillManager.Instance;
+        if (manager == null) return null;
+        foreach (var skill in manager.AllSkills)
+            if (skill != null && skill.Type == type) return skill as T;
+        return null;
     }
 
     // The stance's aura in its colour: Strength ruby, Agility teal, Intelligence sapphire; made again when it changes
@@ -897,6 +948,8 @@ public partial class VfxSystem : SystemBase
             {
                 var skill = (SkillType)a.CastSkill;
                 var (effect, tint) = CastLook(skill);
+                // Elemental spells flash in the element their hits really deal (after the player's conversion)
+                if (SpellElement(skill) is DamageType element) tint = CastColor(a.ConvertedType(element));
                 int handle = vfx.Burst(effect, t.Position, t.Rotation);
                 if (tint.a > 0f) vfx.Tint(handle, tint);
                 if (skill == SkillType.Teleport)
@@ -935,6 +988,26 @@ public partial class VfxSystem : SystemBase
         SkillType.MirrorImage or SkillType.Invulnerability => (VfxType.CastFlash, new Color(0.71f, 0.48f, 1f)),                        // Magic violet #B57BFF
         SkillType.EarthBending => (VfxType.CastFlash, new Color(0.89f, 0.91f, 0.94f)),                                                 // Physical steel #E2E8F0
         _ => (VfxType.None, default),
+    };
+
+    /// <summary>The element of a spell whose cast flash is in its element's color (CastLook), or null.</summary>
+    static DamageType? SpellElement(SkillType skill) => skill switch
+    {
+        SkillType.Meteor or SkillType.Immolation => DamageType.Fire,
+        SkillType.FrozenOrb or SkillType.ColdSnap or SkillType.FrostLance or SkillType.Timezone => DamageType.Cold,
+        SkillType.TeslaCoil or SkillType.CursedHammer or SkillType.Tornado => DamageType.Lightning,
+        SkillType.PlagueArrow => DamageType.Poison,
+        _ => null,
+    };
+
+    // A cast flash in an element's color: the trait colors (art guide section 4), lightning in its sapphire
+    static Color CastColor(DamageType element) => element switch
+    {
+        DamageType.Fire => new Color(1f, 0.48f, 0.1f),          // #FF7A1A
+        DamageType.Cold => new Color(0.5f, 0.9f, 1f),           // #7FE6FF
+        DamageType.Lightning => new Color(0.29f, 0.49f, 1f),    // #4A7CFF
+        DamageType.Poison => new Color(0.55f, 1f, 0.23f),       // #8CFF3A
+        _ => new Color(0.89f, 0.91f, 0.94f),                     // Steel #E2E8F0
     };
 
     // Releases the effects of entities that no longer have T (gone, or the component taken off)

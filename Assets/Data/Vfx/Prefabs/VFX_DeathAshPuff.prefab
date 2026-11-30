@@ -7015,3 +7015,8 @@ MonoBehaviour:
   GroundMark: {fileID: 2100000, guid: d1071d3f82f8b2d4dbebaa7da6ab225f, type: 2}
   GroundMarkSize: 1.8
   GroundMarkLife: {x: 5, y: 3}
+  DefaultSize: 1
+  DefaultElement: 2
+  SizeOnly: 0
+  ElementParts: []
+  SizedParts: []

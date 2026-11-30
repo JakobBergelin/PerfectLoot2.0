@@ -35,6 +35,9 @@ Material:
     m_Ints: []
     m_Floats:
     - _AmbientStrength: 0.42
+    - _Bend: 0
+    - _BendHeight: 1
+    - _DecalReceive: 0
     - _DeepThreshold: 0.38
     - _EmissionPulse: 0.3
     - _EmissionPulseSpeed: 2.5
@@ -53,6 +56,7 @@ Material:
     - _UseSmoothNormals: 0
     m_Colors:
     - _BaseColor: {r: 1, g: 0.5411765, b: 0.16470589, a: 1}
+    - _DeathLook: {r: 0, g: 0, b: 0, a: 0}
     - _EmissionColor: {r: 2.2, g: 1.052549, b: 0.22431374, a: 2.2}
     - _InkColor: {r: 0.07058824, g: 0.047058824, b: 0.08627451, a: 1}
     - _OutlineColor: {r: 0.043137256, g: 0.03137255, b: 0.050980393, a: 1}
