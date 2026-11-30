@@ -17,6 +17,12 @@ public static class GameSceneLoader
     public static event System.Action Loading;
 
     /// <summary>
+    /// From replacing the world until Unity has loaded the new scene. In between the new world has none of the scene's
+    /// subscenes yet, so it would look like a finished level without a layout (a town): LevelState.IsReady waits for this.
+    /// </summary>
+    public static bool IsLoading { get; private set; }
+
+    /// <summary>
     /// Resets the ECS world and loads the scene (next frame). False when the scene isn't in Build Settings, or on a
     /// client for anything but the main menu (the host changes scenes for everyone). A host with clients sends them the
     /// scene and its level seed first, and loads a few frames later.
@@ -67,13 +73,28 @@ public static class GameSceneLoader
     {
         PreviousScene = SceneManager.GetActiveScene().name;
         Loading?.Invoke();
+        // Cleared once the scene is in: its objects (the subscenes too) are enabled before sceneLoaded is raised
+        IsLoading = true;
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
         ResetWorld(keepConnections);
         SceneManager.LoadScene(sceneName);
     }
 
+    static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        IsLoading = false;
+    }
+
     // Statics survive entering Play mode when domain reload is off
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() => PreviousScene = null;
+    static void ResetStatics()
+    {
+        PreviousScene = null;
+        IsLoading = false;
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
 
     // Systems of the disposed world that are still in this frame's player loop skip their update (Entities checks)
     static void ResetWorld(bool keepConnections)

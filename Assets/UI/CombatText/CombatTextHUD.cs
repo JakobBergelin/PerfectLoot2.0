@@ -73,6 +73,7 @@ public class CombatTextHUD : MonoBehaviour
     EffectDamageTextSystem _effectDamageTextSystem;
     ApplyHealingSystem _healingSystem;
     NetFeedbackReceiveSystem _receiveSystem;   // In someone else's game: the host's numbers
+    World _world;                               // The world the systems above are from: each scene load makes a new one (GameSceneLoader)
     GroundLootManager _groundLoot;             // "+5 gold" where a drop gave the account gold
 
     void Awake() => _random = Unity.Mathematics.Random.CreateFromIndex((uint)System.Environment.TickCount);
@@ -117,6 +118,7 @@ public class CombatTextHUD : MonoBehaviour
     void SubscribeToSystems()
     {
         var world = World.DefaultGameObjectInjectionWorld;
+        _world = world;
         if (world == null) return;
 
         _damagingSystem = world.GetExistingSystemManaged<DamagingSystem>();
@@ -205,6 +207,13 @@ public class CombatTextHUD : MonoBehaviour
 
     void LateUpdate()
     {
+        // Kept between scenes (on GameBootstrap's rig), but every scene load replaces the world: listen to the new one's systems
+        if (World.DefaultGameObjectInjectionWorld != _world)
+        {
+            UnsubscribeFromSystems();
+            SubscribeToSystems();
+        }
+
         // Kept between scenes, but may come after this
         if (_groundLoot != GroundLootManager.Instance)
         {
