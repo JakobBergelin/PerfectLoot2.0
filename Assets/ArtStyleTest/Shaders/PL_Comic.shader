@@ -48,6 +48,8 @@ Shader "PerfectLoot/Comic"
         _SwaySpeed ("Sway Speed", Range(0,4)) = 1
         _Bend ("Bend Around Players and Skills (0 = stiff)", Range(0,1)) = 0
         _BendHeight ("Bend Height (m above the ground at full lean)", Range(0.1,4)) = 1
+
+        [HideInInspector] _DeathLook ("Death Look (set per entity: ice, char, -, flash)", Vector) = (0,0,0,0)
     }
 
     SubShader
@@ -88,13 +90,17 @@ Shader "PerfectLoot/Comic"
             half _SwaySpeed;
             half _Bend;
             half _BendHeight;
+            float4 _DeathLook;
         CBUFFER_END
-        // Per-entity color for Entities Graphics (URPMaterialPropertyBaseColor: hit flash, unit tints)
+        // Per-entity values for Entities Graphics: color (URPMaterialPropertyBaseColor: hit flash, unit tints) and how a
+        // dying enemy looks (DeathLook: ice, char, flash)
         #ifdef UNITY_DOTS_INSTANCING_ENABLED
             UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
                 UNITY_DOTS_INSTANCED_PROP(float4, _BaseColor)
+                UNITY_DOTS_INSTANCED_PROP(float4, _DeathLook)
             UNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)
             #define _BaseColor UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _BaseColor)
+            #define _DeathLook UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4, _DeathLook)
         #endif
 
 
@@ -216,6 +222,7 @@ Shader "PerfectLoot/Comic"
                 float3 positionWS : TEXCOORD1;
                 float3 normalWS   : TEXCOORD2;
                 float  fogFactor  : TEXCOORD3;
+                float3 positionOS : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -226,6 +233,7 @@ Shader "PerfectLoot/Comic"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, o);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+                o.positionOS = input.positionOS.xyz;
                 o.positionWS = PL_Sway(TransformObjectToWorld(input.positionOS.xyz), input.rise.x);
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
@@ -277,6 +285,18 @@ Shader "PerfectLoot/Comic"
                 ApplyDecalToBaseColor(input.positionCS, decal);
                 albedo.rgb = lerp(albedo.rgb, decal, _DecalReceive);
             #endif
+                // A dying enemy (DeathLook): frost over its colour (#BFF3FF); char spreading in blotches that stick to
+                // the mesh, with a glowing ember edge in front of it (#FF7A1A)
+                float4 deathLook = _DeathLook;
+                half ember = 0.0h;
+                if (deathLook.y > 0.0)
+                {
+                    float grain = PL_Noise(input.positionOS * 4.0) * 0.75 + PL_Noise(input.positionOS * 11.0) * 0.25;
+                    half charred = step(grain, deathLook.y - 0.12);
+                    ember = step(grain, deathLook.y) - charred;
+                    albedo.rgb = lerp(albedo.rgb, half3(0.023h, 0.013h, 0.019h), charred);
+                }
+                albedo.rgb = lerp(albedo.rgb, lerp(albedo.rgb * half3(0.35h, 0.75h, 1.0h), half3(0.30h, 0.82h, 1.0h), 0.6h), (half)deathLook.x);
 
                 InputData inputData = (InputData)0;
                 inputData.positionWS = input.positionWS;
@@ -326,6 +346,11 @@ Shader "PerfectLoot/Comic"
                 half3 emission = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, input.uv).rgb * _EmissionColor.rgb;
                 half pulse = 1.0h - _EmissionPulse * (0.5h + 0.5h * sin(_Time.y * _EmissionPulseSpeed));
                 color += emission * pulse;
+
+                // Death: glowing ember edges, a frosty sheen at grazing angles, and the white death flash
+                color += half3(1.0h, 0.195h, 0.01h) * 2.2h * ember;
+                color += half3(0.5h, 0.9h, 1.0h) * (half)deathLook.x * (0.12h + 0.5h * step(0.55h, 1.0h - saturate(dot(n, v))));
+                color = lerp(color, half3(1.0h, 1.0h, 1.0h), saturate((half)deathLook.w));
 
                 color = MixFog(color, input.fogFactor);
                 color = PL_ApplyAbyss(color, input.positionWS.y);

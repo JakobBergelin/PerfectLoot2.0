@@ -61,6 +61,8 @@ public static class DecalBuilder
     {
         Mark("Assets/Data/Vfx/Prefabs/VFX_FireballImpact.prefab", $"{Root}/DEC_Scorch.mat", 2.6f, new Vector2(6f, 3f));
         Mark("Assets/Data/Vfx/Prefabs/VFX_ColdNova.prefab", $"{Root}/DEC_Frost.mat", 6f, new Vector2(4f, 3f));
+        Mark("Assets/Data/Vfx/Prefabs/VFX_DeathIceBurst.prefab", $"{Root}/DEC_Frost.mat", 2.4f, new Vector2(4f, 3f));
+        Mark("Assets/Data/Vfx/Prefabs/VFX_DeathAshPuff.prefab", $"{Root}/DEC_Scorch.mat", 1.8f, new Vector2(5f, 3f));
     }
 
     static void Mark(string prefabPath, string materialPath, float size, Vector2 life)

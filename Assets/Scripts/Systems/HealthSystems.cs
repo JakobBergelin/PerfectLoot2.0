@@ -82,13 +82,32 @@ partial struct CheckDeathSystem : ISystem
     {
         var toDestroy = new NativeList<Entity>(Allocator.Temp);
         var toAnimate = new NativeList<Entity>(Allocator.Temp);
+        var effects = new NativeList<DeathEffect>(Allocator.Temp);
         var animators = SystemAPI.GetComponentLookup<RigidAnimator>(true);
+        var enemies = SystemAPI.GetComponentLookup<Enemy>(true);
+        var lastHits = SystemAPI.GetComponentLookup<LastHit>(true);
+        var frozen = SystemAPI.GetComponentLookup<Frozen>(true);
+        var burning = SystemAPI.GetComponentLookup<Burning>(true);
+        bool styled = SystemAPI.TryGetSingleton<DeathConfig>(out var deathConfig);
+        double now = SystemAPI.Time.ElapsedTime;
         foreach (var (health, entity) in SystemAPI.Query<RefRO<Health>>().WithEntityAccess())
         {
             if(health.ValueRO.CurrentValue <= 0.0f)
             {
-                // Rigid models with a Death clip play it first (RigidDeathSystem destroys them afterwards)
-                if (animators.HasComponent(entity) && RigidDeathUtility.HasDeathClip(animators[entity])) toAnimate.Add(entity);
+                // Enemies with a rigid model die the way they were killed (DeathStyles); other rigid models with a Death
+                // clip play it. Both are destroyed by RigidDeathSystem afterwards
+                bool rigid = animators.HasComponent(entity) && animators[entity].Animation.IsCreated;
+                if (rigid && styled && enemies.HasComponent(entity))
+                {
+                    toAnimate.Add(entity);
+                    effects.Add(DeathStyles.Choose(deathConfig, health.ValueRO, lastHits.HasComponent(entity) ? lastHits[entity] : default, now,
+                        Enabled(frozen, entity), Enabled(burning, entity), RigidDeathUtility.DeathClipLength(animators[entity])));
+                }
+                else if (rigid && RigidDeathUtility.HasDeathClip(animators[entity]))
+                {
+                    toAnimate.Add(entity);
+                    effects.Add(default);
+                }
                 else toDestroy.Add(entity);
             }
         }
@@ -99,9 +118,59 @@ partial struct CheckDeathSystem : ISystem
         }
         if (!toAnimate.IsEmpty)
         {
-            RigidDeathUtility.StartDying(state.EntityManager, toAnimate.AsArray());
+            RigidDeathUtility.StartDying(state.EntityManager, toAnimate.AsArray(), effects.AsArray());
         }
     }
+
+    static bool Enabled<T>(in ComponentLookup<T> lookup, Entity entity) where T : unmanaged, IComponentData, IEnableableComponent =>
+        lookup.HasComponent(entity) && lookup.IsComponentEnabled(entity);
+}
+
+/// <summary>Picks an enemy's DeathStyle from how it was killed, on the host (CheckDeathSystem).</summary>
+public static class DeathStyles
+{
+    // A main hit this long before dying killed it; later than that it died to damage over time
+    const double KillingHitAge = 0.1;
+
+    /// <summary>
+    /// Frozen or a Cold kill shatters, a Fire kill (or burning to death) burns, anything else breaks apart. A hit's force,
+    /// its overkill (damage past zero) and crits fling the parts further along the hit, and make it a hard kill.
+    /// </summary>
+    public static DeathEffect Choose(in DeathConfig config, in Health health, in LastHit hit, double now, bool frozen, bool burning, float clipLength)
+    {
+        bool byHit = hit.Time > 0.0 && now - hit.Time <= KillingHitAge;
+        var type = byHit ? hit.Type : burning ? DamageType.Fire : DamageType.Physical;
+        var style = frozen || type == DamageType.Cold ? DeathStyle.Shatter : type == DamageType.Fire ? DeathStyle.Burn : DeathStyle.BreakApart;
+
+        float overkill = math.saturate(-health.CurrentValue / math.max(health.MaxValue, 1f));
+        float force = byHit ? math.abs(hit.HitForce) : 0f;
+        bool strong = byHit && (force >= config.StrongForce || overkill >= config.StrongOverkill || hit.IsCrit);
+        float speed = byHit ? math.min(config.MaxSpeed, force * config.ForceSpeed + overkill * config.OverkillSpeed + (hit.IsCrit ? config.CritSpeed : 0f)) : 0f;
+        // Pulls (Undertow) fling the parts toward the attacker
+        var direction = byHit ? math.normalizesafe(hit.Direction.xz) * (hit.HitForce < 0f ? -1f : 1f) : float2.zero;
+
+        return new DeathEffect
+        {
+            Style = style,
+            Strong = strong,
+            Direction = direction,
+            Speed = speed,
+            Killer = byHit ? hit.Source : Entity.Null,
+            BreakAt = BreakTime(config, style, strong, clipLength),
+        };
+    }
+
+    /// <summary>
+    /// Seconds after dying the body breaks: a hard kill breaks at once, a weak one plays its Death clip first; a shatter
+    /// stands frozen for ShatterHold; a burn chars through its Death clip, for BurnTime at least. Every machine works it
+    /// out from the style it was sent (NetUnitFeedbackApplySystem).
+    /// </summary>
+    public static float BreakTime(in DeathConfig config, DeathStyle style, bool strong, float clipLength) => style switch
+    {
+        DeathStyle.Shatter => config.ShatterHold,
+        DeathStyle.Burn => math.max(clipLength, config.BurnTime),
+        _ => strong ? 0f : clipLength,
+    };
 }
 
 
@@ -300,7 +369,7 @@ public partial class DamagingSystem : SystemBase
                     if(SystemAPI.HasComponent<CombatTimer>(entity)) SystemAPI.GetComponentRW<CombatTimer>(entity).ValueRW.Damaged(elapsedTime);
                     if(SystemAPI.HasComponent<LastHit>(entity))
                     {
-                        var lastHit = new LastHit{Direction = instance.HitDirection, Source = instance.Source, Time = elapsedTime, Type = instance.Type, HitForce = instance.HitForce};
+                        var lastHit = new LastHit{Direction = instance.HitDirection, Source = instance.Source, Time = elapsedTime, Type = instance.Type, HitForce = instance.HitForce, IsCrit = instance.IsCrit};
                         SystemAPI.SetComponent(entity, lastHit);
                     }
 

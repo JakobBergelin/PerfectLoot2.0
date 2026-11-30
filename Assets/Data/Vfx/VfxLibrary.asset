@@ -389,3 +389,15 @@ MonoBehaviour:
     Prefab: {fileID: 3272427551480843887, guid: 23e73fb0c461b2942aede91f909049af, type: 3}
     Prewarm: 4
     Shake: 0.45
+  - Type: 97
+    Prefab: {fileID: 41754216821547972, guid: 9b8607280d3dd4e4bbaf21d4a20e1f55, type: 3}
+    Prewarm: 6
+    Shake: 0
+  - Type: 95
+    Prefab: {fileID: 673667863759745329, guid: ed7fcc34092f603469f87f937c365c9a, type: 3}
+    Prewarm: 6
+    Shake: 0
+  - Type: 96
+    Prefab: {fileID: 6365778484880252181, guid: 4ce1f937f3c52a04fb3d2277d0a681da, type: 3}
+    Prewarm: 6
+    Shake: 0

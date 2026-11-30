@@ -73,6 +73,7 @@ public static partial class VfxBuilder
         Prewarms.Clear();
         foreach (var (type, prefab) in SpellEffects()) prefabs[type] = prefab;      // VfxBuilder.Spells.cs
         foreach (var (type, prefab) in MeleeEffects()) prefabs[type] = prefab;      // VfxBuilder.Melee.cs
+        foreach (var (type, prefab) in DeathEffects()) prefabs[type] = prefab;      // VfxBuilder.Deaths.cs
         prefabs[VfxType.MeteorImpact] = prefabs[VfxType.FireballImpact];           // Same look, its own pool and shake
 
         string libraryPath = $"{Root}/VfxLibrary.asset";

@@ -32,11 +32,12 @@ public static class EnemySetup
     {
         public string Definition, Model, Template;
         public VfxType Hit = VfxType.UnitHit, Death = VfxType.UndeadDeath;
+        public DeathMaterial Material = DeathMaterial.Flesh;
     }
 
     static readonly Enemy[] Enemies =
     {
-        new Enemy { Definition = "Assets/Data/Enemies/Skeleton.asset", Model = "EN_Skeleton", Template = "Assets/Prefabs/EnemyVisuals.prefab" },
+        new Enemy { Definition = "Assets/Data/Enemies/Skeleton.asset", Model = "EN_Skeleton", Template = "Assets/Prefabs/EnemyVisuals.prefab", Material = DeathMaterial.Bone },
         new Enemy { Definition = "Assets/Data/Enemies/Zombie.asset", Model = "EN_Zombie", Template = "Assets/Prefabs/EnemyVisuals.prefab" },
         new Enemy { Definition = "Assets/Data/Enemies/Spider.asset", Model = "EN_Spider", Template = "Assets/Prefabs/EnemySwarmVisuals.prefab", Death = VfxType.UnitDeath },
         new Enemy { Definition = "Assets/Data/Enemies/Dummy.asset", Model = "EN_Dummy", Template = "Assets/Prefabs/EnemyVisuals.prefab", Death = VfxType.UnitDeath },
@@ -72,6 +73,7 @@ public static class EnemySetup
             if (vfx == null) vfx = root.AddComponent<UnitVfxAuthoring>();
             vfx.Hit = enemy.Hit;
             vfx.Death = enemy.Death;
+            vfx.Material = enemy.Material;
             PrefabUtility.SaveAsPrefabAsset(root, path);
             PrefabUtility.UnloadPrefabContents(root);
 

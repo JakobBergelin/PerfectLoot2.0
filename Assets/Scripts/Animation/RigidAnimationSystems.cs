@@ -34,6 +34,7 @@ public partial struct RigidAnimationSystem : ISystem
         var feedbacks = SystemAPI.GetComponentLookup<NetUnitFeedback>(true);
         var flashes = SystemAPI.GetComponentLookup<HitFlash>(true);
         var deaths = SystemAPI.GetComponentLookup<RigidDeath>(true);
+        var deathEffects = SystemAPI.GetComponentLookup<DeathEffect>(true);
         var motions = SystemAPI.GetComponentLookup<UnitMotion>(true);
         var playerActions = SystemAPI.GetComponentLookup<NetPlayerActions>(true);
 
@@ -41,6 +42,8 @@ public partial struct RigidAnimationSystem : ISystem
         {
             ref var animator = ref animatorRef.ValueRW;
             if (!animator.Animation.IsCreated || !transforms.HasComponent(entity)) continue;
+            // A shattering body stands frozen in the pose it died in
+            if (deathEffects.HasComponent(entity) && deathEffects[entity].Style == DeathStyle.Shatter) continue;
             ref var animation = ref animator.Animation.Value;
 
             var position = transforms[entity].Position;
@@ -181,14 +184,18 @@ public static class RigidDeathUtility
     public static bool HasDeathClip(in RigidAnimator animator) =>
         animator.Animation.IsCreated && animator.Animation.Value.Has(RigidClip.Death);
 
-    public static void StartDying(EntityManager entityManager, NativeArray<Entity> entities)
+    /// <summary>Seconds its Death clip lasts, 0 without one.</summary>
+    public static float DeathClipLength(in RigidAnimator animator) =>
+        HasDeathClip(animator) ? animator.Animation.Value.Clips[(int)RigidClip.Death].Length : 0f;
+
+    /// <summary>The host: starts each unit's death, with its death effect (Style None: the plain death).</summary>
+    public static void StartDying(EntityManager entityManager, NativeArray<Entity> entities, NativeArray<DeathEffect> effects)
     {
         for (int i = 0; i < entities.Length; i++)
         {
             var entity = entities[i];
-            var animator = entityManager.GetComponentData<RigidAnimator>(entity);
-            float length = animator.Animation.Value.Clips[(int)RigidClip.Death].Length;
-            ShowDying(entityManager, entity, length + Linger);
+            float length = DeathClipLength(entityManager.GetComponentData<RigidAnimator>(entity));
+            ShowDying(entityManager, entity, math.max(length, effects[i].BreakAt) + Linger, effects[i]);
         }
 
         entityManager.RemoveComponent(entities, new ComponentTypeSet(new FixedList128Bytes<ComponentType>
@@ -216,12 +223,14 @@ public static class RigidDeathUtility
     }
 
     /// <summary>
-    /// The look of dying: its Death clip (RigidDeath, sinking and destroyed after timer) and no bars. All another machine
-    /// shows of a host's dying unit, with a timer that doesn't end (NetUnitFeedbackApplySystem).
+    /// The look of dying: its Death clip (RigidDeath, sinking and destroyed after timer), its death effect if it has a
+    /// style (DeathEffectSystem) and no bars. All another machine shows of a host's dying unit, with a timer that doesn't
+    /// end (NetUnitFeedbackApplySystem).
     /// </summary>
-    public static void ShowDying(EntityManager entityManager, Entity entity, float timer)
+    public static void ShowDying(EntityManager entityManager, Entity entity, float timer, DeathEffect effect)
     {
         entityManager.AddComponentData(entity, new RigidDeath { Timer = timer });
+        if (effect.Style != DeathStyle.None) entityManager.AddComponentData(entity, effect);
         if (!entityManager.HasComponent<HealthBarUI>(entity)) return;
         var bars = entityManager.GetComponentData<HealthBarUI>(entity);
         HideHierarchy(entityManager, bars.BarEntity);

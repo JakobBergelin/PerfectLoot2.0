@@ -17,6 +17,12 @@ public struct NetUnitFeedback : IComponentData
     [GhostField] public DamageType HitType;
     [GhostField] public byte Attacks;
     [GhostField] public bool Dying;
+    // How it dies (DeathEffect): every machine plays the same death. The killer is a ghost, so each machine knows if it was its own player
+    [GhostField] public DeathStyle DeathStyle;
+    [GhostField] public bool DeathStrong;
+    [GhostField(Quantization = 100)] public Unity.Mathematics.float2 DeathDirection;
+    [GhostField(Quantization = 10)] public float DeathSpeed;
+    [GhostField] public Entity Killer;
     [GhostField] public byte Statuses;
 }
 
@@ -32,6 +38,7 @@ public partial struct NetUnitFeedbackWriteSystem : ISystem
         var behaviors = SystemAPI.GetComponentLookup<NpcBehavior>(true);
         var deaths = SystemAPI.GetComponentLookup<RigidDeath>(true);
         var burning = SystemAPI.GetComponentLookup<Burning>(true);
+        var deathEffects = SystemAPI.GetComponentLookup<DeathEffect>(true);
         var poisoned = SystemAPI.GetComponentLookup<Poisoned>(true);
         var chilled = SystemAPI.GetComponentLookup<Chilled>(true);
         var bleeding = SystemAPI.GetComponentLookup<Bleeding>(true);
@@ -43,11 +50,20 @@ public partial struct NetUnitFeedbackWriteSystem : ISystem
             var value = feedback.ValueRO;
             if (behaviors.HasComponent(entity)) value.Attacks = (byte)behaviors[entity].AttackCount;
             value.Dying = deaths.HasComponent(entity);
+            if (deathEffects.HasComponent(entity))
+            {
+                var effect = deathEffects[entity];
+                value.DeathStyle = effect.Style;
+                value.DeathStrong = effect.Strong;
+                value.DeathDirection = effect.Direction;
+                value.DeathSpeed = effect.Speed;
+                value.Killer = effect.Killer;
+            }
             value.Statuses = (byte)(Bit(burning, entity, NetUnitFeedback.Burning) | Bit(poisoned, entity, NetUnitFeedback.Poisoned)
                 | Bit(chilled, entity, NetUnitFeedback.Chilled) | Bit(bleeding, entity, NetUnitFeedback.Bleeding) | Bit(frozen, entity, NetUnitFeedback.Frozen)
                 | Bit(poisonMarks, entity, NetUnitFeedback.PoisonMarked)
                 | (charged.HasBuffer(entity) && charged[entity].Length > 0 ? NetUnitFeedback.Charged : 0));
-            if (value.Attacks != feedback.ValueRO.Attacks || value.Dying != feedback.ValueRO.Dying || value.Statuses != feedback.ValueRO.Statuses)
+            if (value.Attacks != feedback.ValueRO.Attacks || value.Dying != feedback.ValueRO.Dying || value.DeathStyle != feedback.ValueRO.DeathStyle || value.Statuses != feedback.ValueRO.Statuses)
                 feedback.ValueRW = value;
         }
     }
@@ -65,7 +81,8 @@ public struct NetUnitFeedbackSeen : IComponentData
 /// <summary>
 /// In someone else's game: turns each unit's NetUnitFeedback into what the feedback systems read on the host. A new hit
 /// starts its HitFlash (the flash, its hit effect and Hit clip follow); Attacks plays the Attack clip (RigidAnimationSystem
-/// reads it); Dying plays the death (RigidDeath, which never ends here: the host removes the ghost); the status bits
+/// reads it); Dying plays the death (RigidDeath, which never ends here: the host removes the ghost), the way the host
+/// chose (DeathEffect); the status bits
 /// switch the status components, for their puffs and ice block.
 /// </summary>
 [UpdateInGroup(typeof(FeedbackSystemGroup), OrderFirst = true)]
@@ -111,7 +128,25 @@ public partial class NetUnitFeedbackApplySystem : SystemBase
             bleeding.SetComponentEnabled(entity, (value.Statuses & NetUnitFeedback.Bleeding) != 0);
             frozen.SetComponentEnabled(entity, (value.Statuses & NetUnitFeedback.Frozen) != 0);
         }
-        foreach (var entity in dying) RigidDeathUtility.ShowDying(EntityManager, entity, float.MaxValue);
+        bool styled = SystemAPI.TryGetSingleton<DeathConfig>(out var deathConfig);
+        foreach (var entity in dying) RigidDeathUtility.ShowDying(EntityManager, entity, float.MaxValue, styled ? Effect(deathConfig, entity) : default);
+    }
+
+    // The host's death effect, from what it sent: the break time comes from this machine's clip length (the same model)
+    DeathEffect Effect(in DeathConfig config, Entity entity)
+    {
+        var value = EntityManager.GetComponentData<NetUnitFeedback>(entity);
+        if (value.DeathStyle == DeathStyle.None) return default;
+        float clip = EntityManager.HasComponent<RigidAnimator>(entity) ? RigidDeathUtility.DeathClipLength(EntityManager.GetComponentData<RigidAnimator>(entity)) : 0f;
+        return new DeathEffect
+        {
+            Style = value.DeathStyle,
+            Strong = value.DeathStrong,
+            Direction = value.DeathDirection,
+            Speed = value.DeathSpeed,
+            Killer = value.Killer,
+            BreakAt = DeathStyles.BreakTime(config, value.DeathStyle, value.DeathStrong, clip),
+        };
     }
 
     // New ghosts: their hits so far count as shown, and the status components to switch, all off

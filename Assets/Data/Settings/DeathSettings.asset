@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aed2211b4037b0a4fa24dbf13ac03583, type: 3}
+  m_Name: DeathSettings
+  m_EditorClassIdentifier: Assembly-CSharp::DeathSettings
+  BaseSpeed: 2
+  ForceSpeed: 0.6
+  OverkillSpeed: 6
+  CritSpeed: 2
+  MaxSpeed: 12
+  Lift: 2.5
+  LiftShare: 0.35
+  Spin: 9
+  StrongForce: 3
+  StrongOverkill: 0.3
+  ShatterHold: 0.3
+  IceTime: 0.12
+  BurnTime: 0.9
+  PieceLife: 2.2
+  ShrinkTime: 0.35
+  AshLife: 0.7
+  MaxPieces: 300
+  KillPause: 0.07
+  FlashStrength: 0.85
+  FlashTime: 0.25
+  KillShake: 0.08
+  StrongKillShake: 0.18
+  BossKillShake: 0.6

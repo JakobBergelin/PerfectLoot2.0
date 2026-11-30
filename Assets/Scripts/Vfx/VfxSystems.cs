@@ -19,11 +19,12 @@ public struct VfxBinding : ICleanupComponentData
     public bool Hostile;        // The host: a projectile aimed at players, to see it turned or blocked
 }
 
-/// <summary>Last frame's hit flash timer and whether the death effect has played, for units' hit and death effects.</summary>
+/// <summary>Last frame's hit flash timer and whether the death effects have played, for units' hit and death effects.</summary>
 public struct VfxHitWatch : IComponentData
 {
     public float LastFlash;
     public bool Died;
+    public bool Broke;          // Its DeathEffect broke the body
 }
 
 /// <summary>A split projectile (Slingshot) whose spark has played.</summary>
@@ -742,6 +743,7 @@ public partial class VfxSystem : SystemBase
         EntityManager.AddComponent<VfxHitWatch>(_unwatched);
         var profiles = SystemAPI.GetComponentLookup<UnitVfx>(true);
         var deaths = SystemAPI.GetComponentLookup<RigidDeath>(true);
+        var deathEffects = SystemAPI.GetComponentLookup<DeathEffect>(true);
         foreach (var (flash, transform, watch, entity) in SystemAPI.Query<RefRO<HitFlash>, RefRO<LocalTransform>, RefRW<VfxHitWatch>>().WithEntityAccess())
         {
             var profile = profiles.HasComponent(entity) ? profiles[entity] : new UnitVfx { Hit = VfxType.UnitHit, Death = VfxType.UndeadDeath };
@@ -751,10 +753,20 @@ public partial class VfxSystem : SystemBase
             if (flash.ValueRO.Timer > watch.ValueRO.LastFlash + 0.001f && !watch.ValueRO.Died)
                 vfx.Burst(profile.Hit, position + Vector3.up * 0.8f * scale, Quaternion.identity);
             watch.ValueRW.LastFlash = flash.ValueRO.Timer;
+            // How it dies (DeathEffect): a shatter flashes frost and bursts into ice when it breaks, a burn gives off
+            // embers and puffs into ash, breaking apart is the unit's own death effect
+            var style = deathEffects.HasComponent(entity) ? deathEffects[entity].Style : DeathStyle.None;
+            var middle = position + Vector3.up * 0.6f * scale;
             if (!watch.ValueRO.Died && deaths.HasComponent(entity))
             {
                 watch.ValueRW.Died = true;
-                vfx.Burst(profile.Death, position + Vector3.up * 0.6f * scale, Quaternion.identity);
+                vfx.Burst(style switch { DeathStyle.Shatter => VfxType.IceShardImpact, DeathStyle.Burn => VfxType.DeathEmbers, _ => profile.Death }, middle, Quaternion.identity);
+            }
+            if (!watch.ValueRO.Broke && style != DeathStyle.None && deathEffects[entity].Broken)
+            {
+                watch.ValueRW.Broke = true;
+                if (style == DeathStyle.Shatter) vfx.Burst(VfxType.DeathIceBurst, middle, Quaternion.identity);
+                else if (style == DeathStyle.Burn) vfx.Burst(VfxType.DeathAshPuff, middle, Quaternion.identity);
             }
         }
     }

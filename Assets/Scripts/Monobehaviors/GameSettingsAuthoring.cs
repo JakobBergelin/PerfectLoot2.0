@@ -11,6 +11,8 @@ public class GameSettingsAuthoring : MonoBehaviour
     public CombatSettings CombatSettings;
     public StatusEffectSettings StatusEffectSettings;
     public HitFlashSettings HitFlashSettings;
+    [Tooltip("Optional: without it enemies die the plain way (Death clip, then they sink)")]
+    public DeathSettings DeathSettings;
 
     public class Baker : Baker<GameSettingsAuthoring>
     {
@@ -20,6 +22,7 @@ public class GameSettingsAuthoring : MonoBehaviour
             DependsOn(authoring.CombatSettings);
             DependsOn(authoring.StatusEffectSettings);
             DependsOn(authoring.HitFlashSettings);
+            DependsOn(authoring.DeathSettings);
 
             if (authoring.MovementSettings == null || authoring.CombatSettings == null || authoring.StatusEffectSettings == null || authoring.HitFlashSettings == null)
             {
@@ -32,6 +35,7 @@ public class GameSettingsAuthoring : MonoBehaviour
             AddComponent(entity, authoring.CombatSettings.Values);
             AddComponent(entity, authoring.StatusEffectSettings.Values);
             AddComponent(entity, authoring.HitFlashSettings.ToConfig());
+            if (authoring.DeathSettings != null) AddComponent(entity, authoring.DeathSettings.ToConfig());
         }
     }
 }

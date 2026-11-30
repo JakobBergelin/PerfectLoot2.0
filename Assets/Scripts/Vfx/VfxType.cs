@@ -100,4 +100,8 @@ public enum VfxType
     PoisonPuddle = 93,
     // The fireball's impact for meteors, its own entry so it can shake harder (VfxLibrary's Shake)
     MeteorImpact = 94,
+    // Deaths (DeathStyle): embers while a body burns, its ash when it crumbles, ice when it shatters
+    DeathEmbers = 95,
+    DeathAshPuff = 96,
+    DeathIceBurst = 97,
 }

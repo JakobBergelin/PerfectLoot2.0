@@ -48,3 +48,4 @@ MonoBehaviour:
   CombatSettings: {fileID: 11400000, guid: 4dc9c084c64d75b59df882cc3a6eb625, type: 2}
   StatusEffectSettings: {fileID: 11400000, guid: b08aa1ca84562d6c35a6d8f799b7eb26, type: 2}
   HitFlashSettings: {fileID: 11400000, guid: 099a64eba00f847d5a6a59af77b3a134, type: 2}
+  DeathSettings: {fileID: 11400000, guid: 1fdc4a9996a445940918517f2c24f570, type: 2}
