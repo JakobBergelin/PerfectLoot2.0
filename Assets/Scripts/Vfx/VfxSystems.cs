@@ -81,7 +81,6 @@ public partial class VfxSystem : SystemBase
     // way while GaleWardReversed).
     static readonly (ushort States, byte Auras, VfxType Effect, VfxType Start, float Spin)[] PlayerLooks =
     {
-        (NetPlayerActions.Spinning, 0, VfxType.WhirlwindArc, VfxType.None, 0f),
         (NetPlayerActions.Dashing, 0, VfxType.DashTrail, VfxType.DashBurst, 0f),
         (NetPlayerActions.Flying, 0, VfxType.BallLightningBody, VfxType.LightningHit, 0f),
         (NetPlayerActions.Rolling, 0, VfxType.SonicBallBody, VfxType.None, 0f),
@@ -407,6 +406,15 @@ public partial class VfxSystem : SystemBase
                     // Single-frame lightning attacks are Fists of Thunder punches landing
                     var t = EntityManager.GetComponentData<LocalTransform>(e);
                     var attack = EntityManager.GetComponentData<Attack>(e);
+                    // Whirlwind's hit circle, held at the weapon's reach round the spinning player: the blade follows it like
+                    // Swipe's, so its ring is what the spin hits, as wide as the circle and in the element it deals
+                    if (attack.Origin.Label == DamageLabel.Whirlwind && !EntityManager.HasComponent<VfxBinding>(e))
+                    {
+                        var look = new NetVfx { Type = VfxType.SwipeArc, Scale = attack.Radius, Tinted = true, Tint = attack.Type };
+                        bindings.Add((e, Bind(vfx, look, t)));
+                        standIns.Add((e, look));
+                        continue;
+                    }
                     if (attack.Origin.Label == DamageLabel.Consecration)
                         SharedBurst(vfx, VfxType.Consecration, t.Position, quaternion.identity, math.max(attack.Radius, 0f));
                     else if (attack.Type == DamageType.Lightning) SharedBurst(vfx, VfxType.LightningHit, t.Position, quaternion.identity);
@@ -872,7 +880,7 @@ public partial class VfxSystem : SystemBase
     /// <summary>
     /// Sizes a player look to the area its skill really covers, every frame (the area of effect stat comes with the
     /// player's CalculatedStats on every machine), and sets its element: Immolation's aura graph to its radius in meters
-    /// and fire, or what the player's conversion turns fire into; Gale Ward's band, Shield Wall's arc and Whirlwind's arc,
+    /// and fire, or what the player's conversion turns fire into; Gale Ward's band and Shield Wall's arc,
     /// drawn for their skills' default sizes, scaled by the area of effect.
     /// </summary>
     void SizeLook(VfxManager vfx, int handle, VfxType effect, Entity player, in NetPlayerActions actions)
@@ -887,7 +895,6 @@ public partial class VfxSystem : SystemBase
                 break;
             case VfxType.GaleWardBand:
             case VfxType.ShieldWallArc:
-            case VfxType.WhirlwindArc:
                 vfx.Scale(handle, area);
                 break;
         }

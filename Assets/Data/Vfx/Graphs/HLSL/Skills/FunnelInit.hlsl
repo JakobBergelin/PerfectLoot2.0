@@ -13,5 +13,5 @@ void FunnelInit(inout VFXAttributes attributes, in float3 origin, in float radiu
     attributes.lifetime = 0.45 + VFXRAND * 0.25;
     attributes.size = 0.2 + max(radius, 0.3) * 0.05 + VFXRAND * 0.1;
     attributes.angleZ = VFXRAND * 360.0;
-    ElementInit(element, VFXRAND, VFXRAND, attributes.velocity, attributes.lifetime, attributes.angleZ);
+    ElementInit(element, VFXRAND, VFXRAND, attributes.velocity, attributes.lifetime, attributes.angleZ, attributes.alive);
 }

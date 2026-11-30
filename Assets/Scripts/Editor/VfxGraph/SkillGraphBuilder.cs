@@ -9,18 +9,23 @@ using static VfxGraphKit;
 /// Size (the real radius of what it shows, in meters: the hit area after the area of effect bonus), Forward (the way it
 /// faces) and Element (the damage type its hits really deal, after conversions), so it always covers what the skill hits,
 /// in its element's colors and particle style (HLSL/Skills/Element.hlsl). VfxBuilder puts them in the skills' prefabs.
-/// - SwipeBlade.vfx: follows Swipe's moving hit circle; a cutting ribbon along its path, puffs across its width, sparks.
+/// - SwipeBlade.vfx: follows Swipe's moving hit circle; a wide crescent ribbon along its path that tapers as it fades, a
+///   thin line along each edge, puffs across its width (not for physical: its crescent carries it) and a few sparks.
 /// - ElementAura.vfx: a ring of dots on the ground at the aura's radius, the element rising inside its edge and off the
 ///   unit's body (Immolation).
 /// - ElementFunnel.vfx: a spinning column over the ground as wide as the hit radius, with a ring of dots at its foot
 ///   (Tornado). Follows its moving entity exactly.
 /// - ElementOrb.vfx: a core, a spinning ring at the hit radius and puffs left behind (Frozen Orb, Plague Arrow).
+/// - ElementShock.vfx: a one-shot for a round hit: a ring racing out to its radius and the element thrown up across it
+///   (the generic StrikeShock).
+/// SwipeBlade also follows Whirlwind's hit circle round the spinning player.
 /// Graphs that stand on the ground also take GroundY, the level's ground height.
 /// </summary>
 static class SkillGraphBuilder
 {
     public const string SwipeBlade = Root + "/SwipeBlade.vfx", ElementAura = Root + "/ElementAura.vfx",
-                        ElementFunnel = Root + "/ElementFunnel.vfx", ElementOrb = Root + "/ElementOrb.vfx";
+                        ElementFunnel = Root + "/ElementFunnel.vfx", ElementOrb = Root + "/ElementOrb.vfx",
+                        ElementShock = Root + "/ElementShock.vfx";
     const string Hlsl = Root + "/HLSL/Skills";
     // Element values (the game's DamageType, which this editor-only assembly can't see)
     const float Cold = 0f, Fire = 1f, Physical = 2f, Lightning = 4f;
@@ -35,8 +40,12 @@ static class SkillGraphBuilder
         // Swipe: follows the hit circle as it sweeps
         var (resource, graph) = New(SwipeBlade);
         var inputs = Inputs(graph, 0.8f, Physical);
-        var streak = Particles(graph, Hlsl, "SwipeStreakInit", "SwipeStreakUpdate", 48, 160f, dot, additive: true, strip: true);
-        Link(inputs, streak.InitBlock, streak.UpdateBlock);
+        // The main crescent and a thin line along each edge of the path (ribbons through the particles in spawn order)
+        foreach (var init in new[] { "SwipeStreakInit", "SwipeOuterEdgeInit", "SwipeInnerEdgeInit" })
+        {
+            var streak = Particles(graph, Hlsl, init, "SwipeStreakUpdate", 64, 200f, dot, additive: true, strip: true);
+            Link(inputs, streak.InitBlock, streak.UpdateBlock);
+        }
         var band = Particles(graph, Hlsl, "SwipeBandInit", "SkillUpdate", 192, 420f, puff, additive: false, alphaClip: true);
         Link(inputs, band.InitBlock, band.UpdateBlock);
         var sparks = Particles(graph, Hlsl, "SwipeSparkInit", "SkillGlowUpdate", 64, 70f, mote, additive: true);
@@ -78,6 +87,15 @@ static class SkillGraphBuilder
         var trail = Particles(graph, Hlsl, "OrbTrailInit", "SkillUpdate", 128, 120f, puff, additive: false, alphaClip: true);
         Link(inputs, trail.InitBlock, trail.UpdateBlock);
         Save(resource, ElementOrb);
+
+        // A round hit landing (the generic StrikeShock): a ring racing out to its radius, the element across its area
+        (resource, graph) = New(ElementShock);
+        inputs = Inputs(graph, 2.5f, Physical);
+        var shock = Particles(graph, Hlsl, "ShockRingInit", "ShockRingUpdate", 160, 0f, dot, additive: true, burst: 150);
+        Link(inputs, shock.InitBlock, shock.UpdateBlock);
+        var thrown = Particles(graph, Hlsl, "ShockPuffInit", "SkillUpdate", 64, 0f, puff, additive: false, alphaClip: true, burst: 48);
+        Link(inputs, thrown.InitBlock, thrown.UpdateBlock);
+        Save(resource, ElementShock);
         Debug.Log("Skill graphs built");
     }
 

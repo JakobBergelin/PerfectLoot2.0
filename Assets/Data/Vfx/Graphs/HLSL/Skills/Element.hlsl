@@ -32,10 +32,12 @@ float3 ElementBand(float element, float t)
     return t < 0.18 ? c0 : t < 0.42 ? c1 : t < 0.72 ? c2 : c3;
 }
 
-// A particle's start in its element, on top of the effect's own: r1, r2 random 0..1
-void ElementInit(float element, float r1, float r2, inout float3 vel, inout float span, inout float spin)
+// A particle's start in its element, on top of the effect's own: r1, r2 random 0..1. keep: false drops the particle (physical
+// keeps about a third: its streaks read best when there are few)
+void ElementInit(float element, float r1, float r2, inout float3 vel, inout float span, inout float spin, inout bool keep)
 {
     int e = ElementId(element);
+    if (e == EL_PHYSICAL && r2 > 0.35) keep = false;
     if (e == EL_FIRE) vel.y += 0.6 + r1 * 0.8;
     else if (e == EL_COLD) { vel *= 0.5; span *= 1.3; spin = 45.0 + (r2 > 0.5 ? 90.0 : 0.0); }    // Diamonds
     else if (e == EL_POISON) { vel *= 0.6; vel.y += 0.4; span *= 1.2; }

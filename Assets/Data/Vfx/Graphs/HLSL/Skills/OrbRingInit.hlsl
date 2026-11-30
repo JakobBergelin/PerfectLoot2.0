@@ -10,5 +10,5 @@ void OrbRingInit(inout VFXAttributes attributes, in float3 origin, in float radi
     attributes.lifetime = 0.3 + VFXRAND * 0.15;
     attributes.size = 0.16 + max(radius, 0.2) * 0.05;
     attributes.angleZ = VFXRAND * 360.0;
-    ElementInit(element, VFXRAND, VFXRAND, attributes.velocity, attributes.lifetime, attributes.angleZ);
+    ElementInit(element, VFXRAND, VFXRAND, attributes.velocity, attributes.lifetime, attributes.angleZ, attributes.alive);
 }

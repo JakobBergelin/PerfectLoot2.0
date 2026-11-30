@@ -218,7 +218,8 @@ public static class TestTools
     // Player 1's virtual gamepad (Stick, Press): each call changes only its own control, the rest stays as it was
     static Gamepad Pad => InputSystem.GetDevice("TestTools Player1 Gamepad") as Gamepad ?? InputSystem.AddDevice<Gamepad>("TestTools Player1 Gamepad");
 
-    // The pad's whole current state with one control changed (buttons are bits, so they can't be sent on their own)
+    // The pad's whole current state with one control changed (buttons are bits, so they can't be sent on their own),
+    // processed at once: with the editor in the background its own input updates don't pick queued events up
     static void Send<T>(UnityEngine.InputSystem.InputControl<T> control, T value) where T : struct
     {
         using (UnityEngine.InputSystem.LowLevel.StateEvent.From(control.device, out var eventPtr))
@@ -226,6 +227,7 @@ public static class TestTools
             control.WriteValueIntoEvent(value, eventPtr);
             InputSystem.QueueEvent(eventPtr);
         }
+        InputSystem.Update();
     }
 
     /// <summary>
@@ -238,14 +240,24 @@ public static class TestTools
         return $"stick {x}, {y}";
     }
 
-    /// <summary>Holds (or lets go of) player 1's skill key for a slot, 1 to 4 (right trigger, right shoulder, left trigger, left shoulder).</summary>
+    /// <summary>
+    /// Holds (or lets go of) player 1's key for a skill slot, 1 to 4: the gamepad control its Skill action is bound to
+    /// (players can rebind them, Controls window).
+    /// </summary>
     public static string Press(int slot, bool held = true)
     {
+        if (slot < 1 || slot > 4) return "slots are 1 to 4";
         var pad = Pad;
-        var control = slot switch { 1 => pad.rightTrigger, 2 => pad.rightShoulder, 3 => pad.leftTrigger, 4 => pad.leftShoulder, _ => null };
-        if (control == null) return "slots are 1 to 4";
+        UnityEngine.InputSystem.InputControl<float> control = null;
+        foreach (var binding in GameInput.Skill(slot - 1).bindings)
+        {
+            if (binding.groups == null || !binding.groups.Contains(GameInput.Gamepad)) continue;
+            control = InputControlPath.TryFindControl(pad, binding.effectivePath) as UnityEngine.InputSystem.InputControl<float>;
+            if (control != null) break;
+        }
+        if (control == null) return $"skill {slot} has no gamepad button";
         Send(control, held ? 1f : 0f);
-        return $"skill {slot} {(held ? "held" : "let go")}";
+        return $"skill {slot} ({control.name}) {(held ? "held" : "let go")}";
     }
 
     /// <summary>Equips a skill (its asset name in Assets/Data/ActiveSkills, e.g. "Swipe") in player 1's slot, 1 to 4.</summary>

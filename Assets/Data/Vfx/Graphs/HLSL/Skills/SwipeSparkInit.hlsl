@@ -11,5 +11,5 @@ void SwipeSparkInit(inout VFXAttributes attributes, in float3 origin, in float r
     attributes.velocity = across * sign(side) * (1.5 + VFXRAND * 2.0) + float3(0.0, 1.0 + VFXRAND, 0.0) + along * VFXRAND;
     attributes.lifetime = 0.3 + VFXRAND * 0.2;
     attributes.size = 0.1 + VFXRAND * 0.06;
-    ElementInit(element, VFXRAND, VFXRAND, attributes.velocity, attributes.lifetime, attributes.angleZ);
+    ElementInit(element, VFXRAND, VFXRAND, attributes.velocity, attributes.lifetime, attributes.angleZ, attributes.alive);
 }

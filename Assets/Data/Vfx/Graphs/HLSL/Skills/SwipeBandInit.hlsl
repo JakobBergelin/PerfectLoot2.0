@@ -12,5 +12,7 @@ void SwipeBandInit(inout VFXAttributes attributes, in float3 origin, in float ra
     attributes.lifetime = 0.2 + VFXRAND * 0.12;
     attributes.size = 0.18 + r * 0.22;
     attributes.angleZ = VFXRAND * 360.0;
-    ElementInit(element, VFXRAND, VFXRAND, attributes.velocity, attributes.lifetime, attributes.angleZ);
+    ElementInit(element, VFXRAND, VFXRAND, attributes.velocity, attributes.lifetime, attributes.angleZ, attributes.alive);
+    // Physical: the crescent ribbons alone carry it (SwipeStreakInit)
+    if (ElementId(element) == EL_PHYSICAL) attributes.alive = false;
 }

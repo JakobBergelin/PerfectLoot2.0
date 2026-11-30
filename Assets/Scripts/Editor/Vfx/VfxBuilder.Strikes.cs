@@ -54,10 +54,14 @@ public static partial class VfxBuilder
         return Save(root);
     }
 
-    // A ring racing outward along the ground, a puff of dust at its edge and chips thrown up
+    // A ring racing outward along the ground (tinted, sized to the hit's radius), and the ElementShock graph: dots racing
+    // out to the radius and the element thrown up across the area, in the element the hit deals
     static GameObject StrikeShock(Material strike)
     {
-        var root = Root_("VFX_StrikeShock", 0.9f, out _);
+        var root = Root_("VFX_StrikeShock", 0.9f, out var instance);
+        Graph(root, "Element", "Assets/Data/Vfx/Graphs/ElementShock.vfx");
+        instance.DefaultSize = 2.5f;
+        instance.DefaultElement = DamageType.Physical;
         var ring = Crescent("VFX_StrikeRing", 0.86f, 1f, 360f);
         Ps(root, "Ring", strike, ps =>
         {
@@ -74,21 +78,6 @@ public static partial class VfxBuilder
             MeshParticle(ps, Crescent("VFX_StrikeDisc", 0f, 0.45f, 360f));
             ps.transform.localPosition = new Vector3(0f, -0.93f, 0f);
             Fade(ps, Hex("#FFFFFF", 0.7f), Hex("#FFFFFF", 0.3f), Hex("#FFFFFF", 0f));
-        });
-        Ps(root, "Dust", _alpha, ps =>
-        {
-            Main(ps, new ParticleSystem.MinMaxCurve(0.45f, 0.8f), new ParticleSystem.MinMaxCurve(0.5f, 1.5f), new ParticleSystem.MinMaxCurve(0.35f, 0.7f), Color.white, burst: 18);
-            Shape(ps, ParticleSystemShapeType.Circle, 0.9f, new Vector3(-90f, 0f, 0f), new Vector3(0f, -0.85f, 0f));
-            Fade(ps, Hex("#9A90A8", 0.55f), Hex("#6A6278", 0.3f), Hex("#2E2C42", 0f));
-            Grow(ps, 1.8f);
-        });
-        Ps(root, "Chips", _alpha, ps =>
-        {
-            Main(ps, new ParticleSystem.MinMaxCurve(0.4f, 0.65f), new ParticleSystem.MinMaxCurve(2f, 5f), new ParticleSystem.MinMaxCurve(0.07f, 0.14f), Hex("#4A4458"), burst: 10);
-            Shape(ps, ParticleSystemShapeType.Cone, 0.5f, new Vector3(-90f, 0f, 0f), new Vector3(0f, -0.9f, 0f));
-            var shape = ps.shape; shape.angle = 40f;
-            var main = ps.main; main.gravityModifier = 2.2f;
-            Fade(ps, Hex("#5A5468"), Hex("#4A4458"), Hex("#2E2C42", 0f));
         });
         return Save(root);
     }

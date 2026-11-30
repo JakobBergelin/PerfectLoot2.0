@@ -8,5 +8,5 @@ void OrbCoreInit(inout VFXAttributes attributes, in float3 origin, in float elem
     attributes.lifetime = 0.25 + VFXRAND * 0.15;
     attributes.size = 0.35 + VFXRAND * 0.2;
     attributes.angleZ = VFXRAND * 360.0;
-    ElementInit(element, VFXRAND, VFXRAND, attributes.velocity, attributes.lifetime, attributes.angleZ);
+    ElementInit(element, VFXRAND, VFXRAND, attributes.velocity, attributes.lifetime, attributes.angleZ, attributes.alive);
 }

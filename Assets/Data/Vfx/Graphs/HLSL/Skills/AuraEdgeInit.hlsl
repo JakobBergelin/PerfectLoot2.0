@@ -10,5 +10,5 @@ void AuraEdgeInit(inout VFXAttributes attributes, in float3 origin, in float rad
     attributes.lifetime = 0.4 + VFXRAND * 0.25;
     attributes.size = 0.35 + VFXRAND * 0.25;
     attributes.angleZ = VFXRAND * 360.0;
-    ElementInit(element, VFXRAND, VFXRAND, attributes.velocity, attributes.lifetime, attributes.angleZ);
+    ElementInit(element, VFXRAND, VFXRAND, attributes.velocity, attributes.lifetime, attributes.angleZ, attributes.alive);
 }
