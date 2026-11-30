@@ -18,6 +18,10 @@ using static VfxGraphKit;
 /// - ElementOrb.vfx: a core, a spinning ring at the hit radius and puffs left behind (Frozen Orb, Plague Arrow).
 /// - ElementShock.vfx: a one-shot for a round hit: a ring racing out to its radius and the element thrown up across it
 ///   (the generic StrikeShock).
+/// - ElementGround.vfx: a field on the ground: a ring of dots at its radius and the element rising across it (Meteor's
+///   burning ground).
+/// - ElementArc.vfx, ElementLine.vfx: one-shots for a cone or a line hit: the element along its arc or its length (the
+///   generic StrikeSlash and StrikeThrust).
 /// SwipeBlade also follows Whirlwind's hit circle round the spinning player.
 /// Graphs that stand on the ground also take GroundY, the level's ground height.
 /// </summary>
@@ -25,7 +29,8 @@ static class SkillGraphBuilder
 {
     public const string SwipeBlade = Root + "/SwipeBlade.vfx", ElementAura = Root + "/ElementAura.vfx",
                         ElementFunnel = Root + "/ElementFunnel.vfx", ElementOrb = Root + "/ElementOrb.vfx",
-                        ElementShock = Root + "/ElementShock.vfx";
+                        ElementShock = Root + "/ElementShock.vfx", ElementGround = Root + "/ElementGround.vfx",
+                        ElementArc = Root + "/ElementArc.vfx", ElementLine = Root + "/ElementLine.vfx";
     const string Hlsl = Root + "/HLSL/Skills";
     // Element values (the game's DamageType, which this editor-only assembly can't see)
     const float Cold = 0f, Fire = 1f, Physical = 2f, Lightning = 4f;
@@ -43,7 +48,7 @@ static class SkillGraphBuilder
         // The main crescent and a thin line along each edge of the path (ribbons through the particles in spawn order)
         foreach (var init in new[] { "SwipeStreakInit", "SwipeOuterEdgeInit", "SwipeInnerEdgeInit" })
         {
-            var streak = Particles(graph, Hlsl, init, "SwipeStreakUpdate", 64, 200f, dot, additive: true, strip: true);
+            var streak = Particles(graph, Hlsl, init, "SwipeStreakUpdate", 128, 420f, dot, additive: true, strip: true);
             Link(inputs, streak.InitBlock, streak.UpdateBlock);
         }
         var band = Particles(graph, Hlsl, "SwipeBandInit", "SkillUpdate", 192, 420f, puff, additive: false, alphaClip: true);
@@ -96,6 +101,25 @@ static class SkillGraphBuilder
         var thrown = Particles(graph, Hlsl, "ShockPuffInit", "SkillUpdate", 64, 0f, puff, additive: false, alphaClip: true, burst: 48);
         Link(inputs, thrown.InitBlock, thrown.UpdateBlock);
         Save(resource, ElementShock);
+
+        // A field on the ground (Meteor's burning ground and other hazards): a ring at its radius, the element across it
+        (resource, graph) = New(ElementGround);
+        inputs = Inputs(graph, 3f, Fire);
+        var edge2 = Particles(graph, Hlsl, "GroundRingInit", "AuraRingUpdate", 320, 700f, dot, additive: true);
+        Link(inputs, edge2.InitBlock, edge2.UpdateBlock);
+        var field = Particles(graph, Hlsl, "ShockPuffInit", "SkillUpdate", 128, 90f, puff, additive: false, alphaClip: true);
+        Link(inputs, field.InitBlock, field.UpdateBlock);
+        Save(resource, ElementGround);
+
+        // Cone and line hits landing (the generic StrikeSlash and StrikeThrust): the element along the arc or the line
+        foreach (var (path, init) in new[] { (ElementArc, "ArcPuffInit"), (ElementLine, "LinePuffInit") })
+        {
+            (resource, graph) = New(path);
+            inputs = Inputs(graph, 2f, Physical);
+            var puffs = Particles(graph, Hlsl, init, "SkillUpdate", 48, 0f, puff, additive: false, alphaClip: true, burst: 36);
+            Link(inputs, puffs.InitBlock, puffs.UpdateBlock);
+            Save(resource, path);
+        }
         Debug.Log("Skill graphs built");
     }
 

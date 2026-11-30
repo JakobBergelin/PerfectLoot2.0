@@ -23,7 +23,11 @@ public static partial class VfxBuilder
     // A crescent sweeping across the front, with sparks flying off its edge
     static GameObject StrikeSlash(Material strike)
     {
-        var root = Root_("VFX_StrikeSlash", 0.5f, out _);
+        var root = Root_("VFX_StrikeSlash", 0.5f, out var instance);
+        // The element along the arc (ElementArc graph), sized to the cone's reach
+        Graph(root, "Element", "Assets/Data/Vfx/Graphs/ElementArc.vfx");
+        instance.DefaultSize = 1f;
+        instance.DefaultElement = DamageType.Physical;
         var crescent = Crescent("VFX_StrikeCrescent", 0.62f, 1f, 150f);
         Ps(root, "Blade", strike, ps =>
         {
@@ -85,7 +89,11 @@ public static partial class VfxBuilder
     // A thin bright streak along the attack's length, with sparks shed along it
     static GameObject StrikeThrust(Material strike)
     {
-        var root = Root_("VFX_StrikeThrust", 0.45f, out _);
+        var root = Root_("VFX_StrikeThrust", 0.45f, out var instance);
+        // The element along the line (ElementLine graph), sized to its half length
+        Graph(root, "Element", "Assets/Data/Vfx/Graphs/ElementLine.vfx");
+        instance.DefaultSize = 1f;
+        instance.DefaultElement = DamageType.Physical;
         Ps(root, "Streak", strike, ps =>
         {
             Main(ps, 0.18f, 0f, 1f, Color.white, burst: 1, local: true);

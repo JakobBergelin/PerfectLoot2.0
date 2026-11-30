@@ -256,30 +256,25 @@ public static partial class VfxBuilder
             return Save(root);
         }
 
-        // The burning ground a meteor leaves, radius 1: a dark red glow with a hot rim, hard flame licks all over it, embers
+        // The ground a meteor leaves burning, radius 1 (scaled to the hazard's radius): a dark glow with a bright rim in its
+        // element's colors (fire, or a conversion), and the ElementGround graph: a ring at the radius and the element across it
         public static GameObject BurningGround()
         {
             var root = Root_("VFX_BurningGround", 0.6f, out var instance);
-            var glow = MeshPart(root, "Glow", _disc, Glow("VFX_BurnGlow", Red, 0.22f), new Vector3(0f, Ground + 0.01f, 0f), Vector3.one);
-            var rim = MeshPart(root, "Rim", _ringThick, Glow("VFX_BurnRim", Orange, 0.5f), new Vector3(0f, Ground + 0.02f, 0f), Vector3.one);
+            var glow = MeshPart(root, "Glow", _disc, null, new Vector3(0f, Ground + 0.01f, 0f), Vector3.one);
+            var rim = MeshPart(root, "Rim", _ringThick, null, new Vector3(0f, Ground + 0.02f, 0f), Vector3.one);
             instance.HideOnRelease = new Renderer[] { glow, rim };
-            Ps(root, "Flames", _flame, ps =>
+            // DamageType order: Cold, Fire, Physical, Poison, Lightning
+            instance.ElementParts = new[]
             {
-                Main(ps, new Curve(0.35f, 0.6f), new Curve(0.2f, 0.6f), new Curve(0.45f, 0.85f), Color.white, rate: 60f);
-                var m = ps.main; m.scalingMode = ParticleSystemScalingMode.Shape; m.gravityModifier = -1.2f;
-                Shape(ps, ParticleSystemShapeType.Circle, 1f, Flat, new Vector3(0f, Ground + 0.1f, 0f));
-                Spinning(ps, 60f);
-                Colors(ps, (0f, Hex(Yellow, 0.95f)), (0.4f, Hex(Orange, 0.9f)), (1f, Hex(Red, 0f)));
-                Sizes(ps, (0f, 0.6f), (0.3f, 1f), (1f, 0.3f));
-            });
-            Ps(root, "Embers", _additive, ps =>
-            {
-                Main(ps, new Curve(0.5f, 0.9f), new Curve(0.5f, 1.5f), new Curve(0.06f, 0.11f), Color.white, rate: 10f);
-                var m = ps.main; m.scalingMode = ParticleSystemScalingMode.Shape; m.gravityModifier = -0.4f;
-                Shape(ps, ParticleSystemShapeType.Circle, 1f, Flat, new Vector3(0f, Ground + 0.1f, 0f));
-                Fade(ps, Hex(White), Hex(Yellow), Hex(Orange, 0f));
-                Stretch(ps, 2f);
-            });
+                ElementPart(glow, new[] { Glow("VFX_BurnGlow_Cold", "#3A93C8", 0.22f), Glow("VFX_BurnGlow", Red, 0.22f), Glow("VFX_BurnGlow_Physical", "#6E5038", 0.3f),
+                                          Glow("VFX_BurnGlow_Poison", "#46A82E", 0.22f), Glow("VFX_BurnGlow_Lightning", "#4A7CFF", 0.22f) }, DamageType.Fire),
+                ElementPart(rim, new[] { Glow("VFX_BurnRim_Cold", "#7FE6FF", 0.5f), Glow("VFX_BurnRim", Orange, 0.5f), Glow("VFX_BurnRim_Physical", "#B08A5E", 0.5f),
+                                         Glow("VFX_BurnRim_Poison", "#8CFF3A", 0.5f), Glow("VFX_BurnRim_Lightning", "#8EBBFF", 0.5f) }, DamageType.Fire),
+            };
+            Graph(root, "Element", "Assets/Data/Vfx/Graphs/ElementGround.vfx");
+            instance.DefaultSize = 1f;
+            instance.DefaultElement = DamageType.Fire;
             return Save(root);
         }
 

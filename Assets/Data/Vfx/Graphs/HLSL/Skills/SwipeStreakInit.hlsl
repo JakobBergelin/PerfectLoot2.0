@@ -6,5 +6,5 @@ void SwipeStreakInit(inout VFXAttributes attributes, in float3 origin, in float 
 {
     attributes.position = origin;
     attributes.lifetime = 0.3;
-    attributes.size = max(radius, 0.2) * 1.5;
+    attributes.size = max(radius, 0.2) * 1.15;
 }

@@ -294,7 +294,7 @@ public partial class VfxSystem : SystemBase
             using (var entities = _newMeteors.ToEntityArray(Allocator.Temp))
                 foreach (var e in entities)
                 {
-                    var look = new NetVfx { Type = VfxType.MeteorWarning, Scale = EntityManager.GetComponentData<MeteorStrike>(e).Radius * AreaOf(e) };
+                    var look = new NetVfx { Type = VfxType.MeteorWarning, Scale = EntityManager.GetComponentData<MeteorStrike>(e).Radius * AreaOf(e), Tinted = true, Tint = ConvertedOf(e, DamageType.Fire) };
                     bindings.Add((e, Bind(vfx, look, EntityManager.GetComponentData<LocalTransform>(e))));
                     standIns.Add((e, look));
                 }
@@ -311,7 +311,7 @@ public partial class VfxSystem : SystemBase
                 foreach (var e in entities)
                 {
                     var hazard = EntityManager.GetComponentData<Hazard>(e);
-                    var look = hazard.Origin == DamageLabel.Meteor ? new NetVfx { Type = VfxType.BurningGround, Scale = hazard.Radius }
+                    var look = hazard.Origin == DamageLabel.Meteor ? new NetVfx { Type = VfxType.BurningGround, Scale = hazard.Radius, Tinted = true, Tint = hazard.Type }
                         : hazard.HitsPlayers ? new NetVfx { Type = VfxType.PoisonPuddle, Scale = hazard.Radius } : default;
                     bindings.Add((e, Bind(vfx, look, EntityManager.GetComponentData<LocalTransform>(e))));
                     standIns.Add((e, look));
@@ -534,6 +534,14 @@ public partial class VfxSystem : SystemBase
         _blocks.Clear();
     }
 
+    // The element a hit of type from an entity's source really deals (its conversions), for effects shown before the hit exists
+    DamageType ConvertedOf(Entity e, DamageType type)
+    {
+        if (!EntityManager.HasComponent<Source>(e)) return type;
+        var source = EntityManager.GetComponentData<Source>(e).Entity;
+        return EntityManager.HasComponent<CalculatedStats>(source) ? EntityManager.GetComponentData<CalculatedStats>(source).Value.ConvertedType(type) : type;
+    }
+
     // The area of effect of an entity's source (1 without one), for effects sized before the attack's own radius is
     float AreaOf(Entity e)
     {
@@ -630,7 +638,8 @@ public partial class VfxSystem : SystemBase
             case DamageLabel.Riposte:
                 return true;
             case DamageLabel.Meteor:
-                SharedBurst(vfx, VfxType.MeteorImpact, t.Position, quaternion.identity);
+                // Its fireball only when it really deals fire; converted, the element's own burst carries it
+                if (attack.Type == DamageType.Fire) SharedBurst(vfx, VfxType.MeteorImpact, t.Position, quaternion.identity);
                 return false;
             default:
                 return false;
