@@ -19,6 +19,11 @@ public class CameraMonoBehavior : MonoBehaviour
 
     Camera cam;
 
+#if UNITY_EDITOR
+    /// <summary>Above 0: the field of view instead of Settings', for test close-ups (TestTools.CloseUp) that leave the asset alone.</summary>
+    public static float TestFieldOfView;
+#endif
+
     void Awake()
     {
         cam = GetComponent<Camera>();
@@ -42,7 +47,7 @@ public class CameraMonoBehavior : MonoBehaviour
             var follow = world.EntityManager.GetComponentData<CameraFollow>(cameraEntity);
             Settings.ApplyTo(ref follow);
             world.EntityManager.SetComponentData(cameraEntity, follow);
-            cam.fieldOfView = Settings.FieldOfView;
+            cam.fieldOfView = TestFieldOfView > 0f ? TestFieldOfView : Settings.FieldOfView;
         }
 #endif
 
