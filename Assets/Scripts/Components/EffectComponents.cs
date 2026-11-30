@@ -38,6 +38,8 @@ public enum EffectType
     Risen,
     Charge,
     OutOfCombat,
+    BearForm,
+    Lightbringer,
 }
 
 public enum EffectKind
@@ -195,6 +197,31 @@ public struct BloodRiteBuff : IComponentData, IEnableableComponent, ITimedEffect
 public struct FrostLanceBuff : IComponentData, IEnableableComponent, ITimedEffect
 {
     public float ProjectileDamageReduction;
+    public float TimeRemaining;
+    public float Duration;
+    float ITimedEffect.TimeRemaining { get => TimeRemaining; set => TimeRemaining = value; }
+    float ITimedEffect.Duration { get => Duration; set => Duration = value; }
+}
+
+/// <summary>Bear Form skill's buff: the bear's stats (BearFormStatsSystem); it can't be knocked back (BearFormKnockbackSystem).</summary>
+public struct BearFormBuff : IComponentData, IEnableableComponent, ITimedEffect
+{
+    public float Health;
+    public int Armor;
+    public float MovementSpeed;
+    public float Knockback;
+    public float TimeRemaining;
+    public float Duration;
+    float ITimedEffect.TimeRemaining { get => TimeRemaining; set => TimeRemaining = value; }
+    float ITimedEffect.Duration { get => Duration; set => Duration = value; }
+}
+
+/// <summary>Lightbringer skill's buff: the sword of light's weapon damage, and Melee Physical skills deal Lightning (LightbringerStatsSystem).</summary>
+public struct LightbringerBuff : IComponentData, IEnableableComponent, ITimedEffect
+{
+    public float WeaponDamage;
+    public float WeaponDamagePerIntelligence;
+    public float WeaponDamageRange;
     public float TimeRemaining;
     public float Duration;
     float ITimedEffect.TimeRemaining { get => TimeRemaining; set => TimeRemaining = value; }

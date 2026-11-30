@@ -20,6 +20,8 @@ public struct NetPlayerActions : IComponentData
         Shadowed = 64, Frenzied = 128;
     // Stance values (Stances skill); 0 is none
     public const byte StanceStrength = 1, StanceAgility = 2, StanceIntelligence = 3;
+    // Forms: what the player is turned into or holds (FormVisualSystem)
+    public const byte FormBear = 1, FormLightbringer = 2;
 
     /// <summary>Dashing (Dash, Charge), Spinning (Whirlwind), Winding (Fireball held), Channeling (Flamethrower, Tesla Coil),
     /// Guarding (Shield Wall raised), Rolling (Sonic Ball), Flying (Ball Lightning), Phasing (Phantom Edge flurry),
@@ -29,6 +31,8 @@ public struct NetPlayerActions : IComponentData
     /// Empowered (Blood Rite buff), Shadowed (Shadowstep buff), Frenzied (Frenzy buff).</summary>
     [GhostField] public byte Auras;
     [GhostField] public byte Stance;
+    /// <summary>FormBear (Bear Form buff: the model is a bear), FormLightbringer (Lightbringer buff: a sword of light in hand).</summary>
+    [GhostField] public byte Forms;
     /// <summary>Counts up each time the player uses a skill; CastSkill is the last one used (a SkillType).</summary>
     [GhostField] public byte Casts;
     [GhostField] public byte CastSkill;
@@ -41,6 +45,7 @@ public struct NetPlayerActions : IComponentData
 
     public bool Has(ushort state) => (States & state) != 0;
     public bool HasAura(byte aura) => (Auras & aura) != 0;
+    public bool HasForm(byte form) => (Forms & form) != 0;
 }
 
 /// <summary>
@@ -74,6 +79,8 @@ public partial struct NetPlayerActionsWriteSystem : ISystem
         var bloodRites = SystemAPI.GetComponentLookup<BloodRiteBuff>(true);
         var shadowsteps = SystemAPI.GetComponentLookup<ShadowstepBuff>(true);
         var frenzies = SystemAPI.GetComponentLookup<Frenzy>(true);
+        var bears = SystemAPI.GetComponentLookup<BearFormBuff>(true);
+        var lightbringers = SystemAPI.GetComponentLookup<LightbringerBuff>(true);
         var quarries = SystemAPI.GetComponentLookup<Quarry>(true);
         var skills = SystemAPI.GetBufferLookup<Skill>(true);
         foreach (var (actions, entity) in SystemAPI.Query<RefRW<NetPlayerActions>>().WithEntityAccess())
@@ -108,6 +115,10 @@ public partial struct NetPlayerActionsWriteSystem : ISystem
             if (Enabled(shadowsteps, entity)) value.Auras |= NetPlayerActions.Shadowed;
             if (frenzies.HasComponent(entity) && frenzies[entity].Active) value.Auras |= NetPlayerActions.Frenzied;
 
+            value.Forms = 0;
+            if (Enabled(bears, entity)) value.Forms |= NetPlayerActions.FormBear;
+            if (Enabled(lightbringers, entity)) value.Forms |= NetPlayerActions.FormLightbringer;
+
             value.Stance = 0;
             if (skills.HasBuffer(entity))
                 foreach (var skill in skills[entity])
@@ -122,7 +133,7 @@ public partial struct NetPlayerActionsWriteSystem : ISystem
             value.QuarryTarget = quarries.HasComponent(entity) ? quarries[entity].Target : Entity.Null;
 
             var old = actions.ValueRO;
-            if (value.States != old.States || value.Auras != old.Auras || value.Stance != old.Stance || value.Casts != old.Casts ||
+            if (value.States != old.States || value.Auras != old.Auras || value.Stance != old.Stance || value.Forms != old.Forms || value.Casts != old.Casts ||
                 value.CastSkill != old.CastSkill || !value.HookPoint.Equals(old.HookPoint) || value.QuarryTarget != old.QuarryTarget)
                 actions.ValueRW = value;
         }

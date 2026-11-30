@@ -63,15 +63,15 @@ namespace ActiveSkills
 
         protected static string RangeText(float min, float max) => Mathf.Approximately(min, max) ? Num(min) : $"{Num(min)}–{Num(max)}";
 
-        /// <summary>"[fire] label: " to continue with the amount. The icon is the element the caster's conversion turns type into.</summary>
-        protected static SkillLine DamageLine(DamageType type, string label, StatBlock? stats) =>
-            new SkillLine().Icon(GameIcons.DamageType(stats is StatBlock s ? s.ConvertedType(type) : type)).Text(label + ": ");
+        /// <summary>"[fire] label: " to continue with the amount. The icon is the element the caster's conversions turn type into (Lightbringer by this skill's tags).</summary>
+        protected SkillLine DamageLine(DamageType type, string label, StatBlock? stats) =>
+            new SkillLine().Icon(GameIcons.DamageType(stats is StatBlock s ? s.ConvertedType(type, Tags) : type)).Text(label + ": ");
 
         /// <summary>
         /// Flat damage (flatMin to flatMax) plus weapon damage × weaponMultiplier: "14 (5 + 20% [sword])", a range when
         /// the weapon has one (WeaponDamage ± WeaponDamageRange).
         /// </summary>
-        protected static SkillLine WeaponDamageLine(DamageType type, string label, float flatMin, float flatMax, float weaponMultiplier, StatBlock? stats)
+        protected SkillLine WeaponDamageLine(DamageType type, string label, float flatMin, float flatMax, float weaponMultiplier, StatBlock? stats)
         {
             var line = DamageLine(type, label, stats);
             if (stats is StatBlock s)

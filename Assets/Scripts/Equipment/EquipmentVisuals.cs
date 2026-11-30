@@ -37,8 +37,8 @@ public struct EquipmentPartPrefab : IBufferElementData
 }
 
 /// <summary>
-/// Rebuilds a unit's equipment parts when its EquippedVisual list changes: every registered part of every equipped
-/// visual is instantiated and parented to its socket bone (the parts are modelled around that bone's rest position, so
+/// Rebuilds a unit's equipment parts when its EquippedVisual list changes (or its Lightbringer sword comes or goes,
+/// FormVisualSystem): every registered part of every equipped visual is instantiated and parented to its socket bone (the parts are modelled around that bone's rest position, so
 /// they sit at its origin and follow its animation). The parts are in the unit's LinkedEntityGroup too, so they go
 /// with it when it's destroyed (dying, a player leaving). Before transforms are calculated, like the other visual
 /// feedback.
@@ -46,6 +46,10 @@ public struct EquipmentPartPrefab : IBufferElementData
 [UpdateInGroup(typeof(FeedbackSystemGroup))]
 public partial class EquipmentVisualSystem : SystemBase
 {
+    /// <summary>The visual of Lightbringer's sword of light (an EquipmentVisual with this Key), shown in WeaponSocket instead of the weapon.</summary>
+    public const string LightbringerKey = "Lightbringer";
+    const string WeaponSocket = "hand_R";
+
     EntityQuery _changed;
 
     protected override void OnCreate()
@@ -70,7 +74,11 @@ public partial class EquipmentVisualSystem : SystemBase
                 if (EntityManager.Exists(part.Value)) EntityManager.DestroyEntity(part.Value);
             EntityManager.GetBuffer<EquipmentPartInstance>(unit).Clear();
 
-            var keys = EntityManager.GetBuffer<EquippedVisual>(unit).ToNativeArray(Allocator.Temp);
+            var keys = new NativeList<EquippedVisual>(Allocator.Temp);
+            keys.AddRange(EntityManager.GetBuffer<EquippedVisual>(unit).AsNativeArray());
+            // Lightbringer: the sword of light takes the place of what's in the weapon hand
+            bool sword = EntityManager.HasComponent<NetPlayerActions>(unit) && EntityManager.GetComponentData<NetPlayerActions>(unit).HasForm(NetPlayerActions.FormLightbringer);
+            if (sword) keys.Add(new EquippedVisual { Key = LightbringerKey });
             var sockets = EntityManager.GetBuffer<EquipmentSocket>(unit).ToNativeArray(Allocator.Temp);
             var created = new NativeList<Entity>(Allocator.Temp);
             foreach (var key in keys)
@@ -78,6 +86,7 @@ public partial class EquipmentVisualSystem : SystemBase
                 foreach (var entry in registry)
                 {
                     if (entry.Key != key.Key) continue;
+                    if (sword && entry.Socket == WeaponSocket && entry.Key != LightbringerKey) continue;
                     var bone = Entity.Null;
                     foreach (var socket in sockets)
                         if (socket.Name == entry.Socket) bone = socket.Bone;

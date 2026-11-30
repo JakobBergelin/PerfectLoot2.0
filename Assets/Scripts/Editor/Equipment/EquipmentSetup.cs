@@ -167,7 +167,8 @@ public static class EquipmentSetup
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, scene);
             registry = go.AddComponent<EquipmentVisualsAuthoring>();
         }
-        registry.Visuals = visuals;
+        // Visuals that come from skills (no item, e.g. Lightbringer's sword) aren't built here: they stay
+        registry.Visuals = visuals.Concat(registry.Visuals.Where(v => v != null && v.Item == null)).ToList();
         EditorUtility.SetDirty(registry);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);

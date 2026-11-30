@@ -100,6 +100,8 @@ public enum SkillType
     Frenzy,
     Trample,
     Charge,
+    BearForm,
+    Lightbringer,
 }
 
 /// <summary>
@@ -951,6 +953,35 @@ public struct BloodRite : IComponentData, IEnableableComponent
     public float StrengthBonus;
     public float AgilityBonus;
     public float Elapsed;       // Seconds since the last use
+}
+
+/// <summary>
+/// Bear Form: when off cooldown, turns the caster into a bear (BearFormBuff) for Duration, scaled by BuffDuration:
+/// more health and armor, slower, harder knockback, and it can't be knocked back.
+/// </summary>
+public struct BearForm : IComponentData, IEnableableComponent
+{
+    public float Cooldown;
+    public float Duration;
+    public float Health;
+    public int Armor;
+    public float MovementSpeed;     // Added to the stat: -0.15 = 15% slower
+    public float Knockback;         // Added to the stat: 0.5 = its hits push 50% further
+    public float Elapsed;           // Seconds since the last use
+}
+
+/// <summary>
+/// Lightbringer: when off cooldown, conjures a sword of light (LightbringerBuff) for Duration, scaled by BuffDuration.
+/// Its weapon damage replaces the equipped weapon's, and hits of the caster's Melee Physical skills deal Lightning.
+/// </summary>
+public struct Lightbringer : IComponentData, IEnableableComponent
+{
+    public float Cooldown;
+    public float Duration;
+    public float WeaponDamage;              // The sword's weapon damage before Intelligence
+    public float WeaponDamagePerIntelligence;
+    public float WeaponDamageRange;         // Share of its weapon damage rolls vary by: 0.25 = ±25%
+    public float Elapsed;                   // Seconds since the last use
 }
 
 /// <summary>

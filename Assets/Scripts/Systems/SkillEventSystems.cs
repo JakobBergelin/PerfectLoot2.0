@@ -15,16 +15,23 @@ public partial struct SkillTagEventSystem : ISystem
     {
         var melee = SystemAPI.GetComponentLookup<MeleeAttackUsed>();
         var mobility = SystemAPI.GetComponentLookup<MobilitySkillUsed>();
+        var stats = SystemAPI.GetComponentLookup<CalculatedStats>(true);
 
         foreach (var (skills, entity) in SystemAPI.Query<DynamicBuffer<Skill>>().WithEntityAccess())
         {
             var used = SkillTags.None;
             var meleeType = DamageType.Physical;
+            // Lightbringer: Melee Physical skills strike with Lightning, and so do reactions to them (Frenzy's extra strike)
+            bool convertsMelee = stats.HasComponent(entity) && stats[entity].Value.ConvertsMelee;
             foreach (var skill in skills)
             {
                 if (!skill.events.OnUsed) continue;
                 var tags = skill.Tags & skill.events.UsedAs;
-                if ((tags & SkillTags.Melee) != 0 && (used & SkillTags.Melee) == 0) meleeType = SkillUtil.ElementOf(skill.Tags);
+                if ((tags & SkillTags.Melee) != 0 && (used & SkillTags.Melee) == 0)
+                {
+                    meleeType = SkillUtil.ElementOf(skill.Tags);
+                    if (convertsMelee) meleeType = stats[entity].Value.ConvertedType(meleeType, skill.Tags);
+                }
                 used |= tags;
             }
 

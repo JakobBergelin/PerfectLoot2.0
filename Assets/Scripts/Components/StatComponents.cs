@@ -72,8 +72,19 @@ public struct StatBlock
     // Set each frame by AfterburnerStatsSystem, not by items' stats (Add leaves it alone).
     [System.NonSerialized] public float ChannelCostChange;
 
+    // Lightbringer: hits of this unit's Melee Physical skills deal ConvertMeleeTo, ahead of the conversion above.
+    // Set each frame by LightbringerStatsSystem (Add leaves them alone).
+    [System.NonSerialized] public bool ConvertsMelee;
+    [System.NonSerialized] public DamageType ConvertMeleeTo;
+
     /// <summary>The damage type this unit's skills deal instead of type (type itself without a conversion).</summary>
     public DamageType ConvertedType(DamageType type) => ConvertsDamage ? ConvertDamageTo : type;
+
+    /// <summary>The damage type a hit of type from a skill with these tags deals: Melee Physical skills' first take ConvertMeleeTo.</summary>
+    public DamageType ConvertedType(DamageType type, SkillTags tags) =>
+        ConvertsMelee && type == DamageType.Physical && (tags & MeleePhysical) == MeleePhysical ? ConvertMeleeTo : ConvertedType(type);
+
+    const SkillTags MeleePhysical = SkillTags.Melee | SkillTags.Physical;
 
     /// <summary>What the radius of this unit's attacks and areas is multiplied by: 1 + AreaOfEffect, never below 0.</summary>
     public float AreaMultiplier => math.max(0f, 1f + AreaOfEffect);

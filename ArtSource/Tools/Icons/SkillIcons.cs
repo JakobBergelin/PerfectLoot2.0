@@ -41,6 +41,53 @@ public static class SkillIcons
         IconRegistry.Reg(Dir, "Wolf", Wolf);
         IconRegistry.Reg(Dir, "Frenzy", Frenzy);
         IconRegistry.Reg(Dir, "Trample", Trample);
+        IconRegistry.Reg(Dir, "BearForm", BearForm);
+        IconRegistry.Reg(Dir, "Lightbringer", Lightbringer);
+    }
+
+    // A roaring bear's head, front on: round ears, a broad brow, a pale muzzle with the jaw open
+    static void BearForm(Ic c)
+    {
+        Tiles.Candle(c);
+        c.Glow(128, 124, 116, Pal.Hex("#FFB060"), 120);
+        var fur = new Pal("#B07C52", "#7E5638", "#4A3020");
+        var muzzle = new Pal("#F0D4AC", "#C89A6C", "#86603E");
+        c.Add(G.Circle(70, 72, 30), fur).Then(() => c.Fill(G.Circle(72, 74, 14), Pal.Hex("#5A3C28")));
+        c.Add(G.Circle(186, 72, 30), fur).Then(() => c.Fill(G.Circle(184, 74, 14), Pal.Hex("#5A3C28")));
+        c.Flush();
+        c.Add(G.Soft(128, 52, 192, 62, 226, 116, 218, 174, 180, 214, 128, 228, 76, 214, 38, 174, 30, 116, 64, 62), fur)
+            .Then(() => c.Gloss(98, 86, 22, 10, -25, 120));
+        c.Flush();
+        c.Add(G.Soft(128, 132, 172, 142, 188, 186, 160, 222, 128, 230, 96, 222, 68, 186, 84, 142), muzzle);
+        c.Flush();
+        // Brows slanting down, small fierce eyes, a big nose, the open mouth with fangs
+        c.Fill(G.Poly(70, 104, 118, 122, 116, 134, 68, 116), Ic.Ink);
+        c.Fill(G.Poly(186, 104, 138, 122, 140, 134, 188, 116), Ic.Ink);
+        c.Fill(G.Ell(96, 132, 9, 7), Pal.Hex("#FFE0A0"));
+        c.Fill(G.Ell(160, 132, 9, 7), Pal.Hex("#FFE0A0"));
+        c.Fill(G.Ell(128, 156, 22, 14), Pal.Hex("#2A1E1C"));
+        c.Fill(G.Soft(98, 184, 158, 184, 150, 214, 128, 220, 106, 214), Pal.Hex("#6E1A24"));
+        c.Fill(G.Poly(104, 184, 114, 184, 109, 202), Pal.Hex("#FFF8E4"));
+        c.Fill(G.Poly(142, 184, 152, 184, 147, 202), Pal.Hex("#FFF8E4"));
+        c.Ink2(5, 98, 184, 158, 184);
+    }
+
+    // A sword of light pointing up and right, crackling with lightning
+    static void Lightbringer(Ic c)
+    {
+        Tiles.Lightning(c);
+        c.Glow(128, 120, 118, Pal.Hex("#BFD8FF"), 190);
+        c.Add(G.Bolt(58, 70, 44, 80), Pal.Lightning);
+        c.Add(G.Bolt(196, 150, 40, 72), Pal.Lightning);
+        c.Flush();
+        c.Xf(40, 128, 128, 1f);
+        c.Add(G.Poly(112, 46, 128, 18, 144, 46, 142, 168, 114, 168), new Pal("#FFFFFF", "#D8E6FF", "#7FA0E0")).Then(() => c.Gloss(122, 90, 4, 40, 0, 220));
+        c.Add(G.RR(88, 166, 80, 18, 8), Pal.Silver);
+        c.Add(G.RR(118, 184, 20, 40, 6), Pal.Linen);
+        c.Add(G.Circle(128, 230, 13), Pal.Silver);
+        c.NoXf();
+        c.Spark(190, 60, 18, Color.White);
+        c.Spark(76, 196, 12, Color.White);
     }
 
     // A furious face, eyes burning, with flames rising off it like hair

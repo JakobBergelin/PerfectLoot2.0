@@ -49,6 +49,8 @@ public static class UnitEntitySetup
         AddDisabled(entityManager, entity, new ChargeBuff());
         AddDisabled(entityManager, entity, new FrostLanceBuff());
         AddDisabled(entityManager, entity, new BloodRiteBuff());
+        AddDisabled(entityManager, entity, new BearFormBuff());
+        AddDisabled(entityManager, entity, new LightbringerBuff());
         AddDisabled(entityManager, entity, new Risen());
         AddDisabled(entityManager, entity, new BloodrushBuff());
         AddDisabled(entityManager, entity, new PrismBuff());

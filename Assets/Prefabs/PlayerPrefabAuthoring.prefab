@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 639969504211523825}
   - component: {fileID: 5120486733190428761}
   - component: {fileID: 6284019375520147731}
+  - component: {fileID: 3174840918199757831}
   m_Layer: 0
   m_Name: PlayerPrefabAuthoring
   m_TagString: Untagged
@@ -95,3 +96,17 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f6f4985b4bade914b839dce51ef0cc17, type: 2}
   - {fileID: 11400000, guid: abf3bf55e61209946a8a4295a824613c, type: 2}
   - {fileID: 11400000, guid: 2dd828d03ccdd014ca1d1103488992eb, type: 2}
+  - {fileID: 11400000, guid: 42b01b16723afc94fb80e7ef40193630, type: 2}
+--- !u!114 &3174840918199757831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4957478499090252075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86f039004888b7a4f999ec2e03c92935, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FormModelsAuthoring
+  Bear: {fileID: 919296620249633110, guid: b8eb76b848ca72d4dbfe5e1b1762864e, type: 3}

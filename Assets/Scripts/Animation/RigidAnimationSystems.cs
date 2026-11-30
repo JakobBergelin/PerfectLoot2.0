@@ -11,7 +11,8 @@ using Unity.Transforms;
 /// starts, Attack when a melee attack fires (both play once), otherwise Move or Idle from how fast it moves.
 /// A player's skills come from its NetPlayerActions, on every machine: a held state's loop first (Dash, Spin, Tuck while
 /// rolling or flying, Guard, Channel while channeling or hooking), then the clip of a skill just used (SkillClips, once),
-/// and Cast while Fireball is held once nothing else plays. Clip changes cross-fade. Before transforms are calculated,
+/// and Cast while Fireball is held once nothing else plays; a model without a skill's clip plays Attack. A form's model
+/// (FormOf: Bear Form's bear) plays from its player's state. Clip changes cross-fade. Before transforms are calculated,
 /// like the other visual feedback.
 /// </summary>
 [UpdateInGroup(typeof(FeedbackSystemGroup))]
@@ -37,20 +38,23 @@ public partial struct RigidAnimationSystem : ISystem
         var deathEffects = SystemAPI.GetComponentLookup<DeathEffect>(true);
         var motions = SystemAPI.GetComponentLookup<UnitMotion>(true);
         var playerActions = SystemAPI.GetComponentLookup<NetPlayerActions>(true);
+        var formsOf = SystemAPI.GetComponentLookup<FormOf>(true);
 
         foreach (var (animatorRef, bones, entity) in SystemAPI.Query<RefRW<RigidAnimator>, DynamicBuffer<RigidBone>>().WithEntityAccess())
         {
             ref var animator = ref animatorRef.ValueRW;
-            if (!animator.Animation.IsCreated || !transforms.HasComponent(entity)) continue;
+            // Whose state it plays: its own, or a form's player's
+            var unit = formsOf.HasComponent(entity) ? formsOf[entity].Player : entity;
+            if (!animator.Animation.IsCreated || !transforms.HasComponent(unit)) continue;
             // A shattering body stands frozen in the pose it died in
-            if (deathEffects.HasComponent(entity) && deathEffects[entity].Style == DeathStyle.Shatter) continue;
+            if (deathEffects.HasComponent(unit) && deathEffects[unit].Style == DeathStyle.Shatter) continue;
             ref var animation = ref animator.Animation.Value;
 
-            var position = transforms[entity].Position;
+            var position = transforms[unit].Position;
             // In someone else's game the host's count comes with the ghost
-            int attackCount = behaviors.HasComponent(entity) ? behaviors[entity].AttackCount : feedbacks.HasComponent(entity) ? feedbacks[entity].Attacks : 0;
-            float flashTimer = flashes.HasComponent(entity) ? flashes[entity].Timer : 0f;
-            var actions = playerActions.HasComponent(entity) ? playerActions[entity] : default;
+            int attackCount = behaviors.HasComponent(unit) ? behaviors[unit].AttackCount : feedbacks.HasComponent(unit) ? feedbacks[unit].Attacks : 0;
+            float flashTimer = flashes.HasComponent(unit) ? flashes[unit].Timer : 0f;
+            var actions = playerActions.HasComponent(unit) ? playerActions[unit] : default;
             if (!animator.Started)
             {
                 animator.Started = true;
@@ -61,8 +65,8 @@ public partial struct RigidAnimationSystem : ISystem
             }
 
             // Units: how fast UnitMoverSystem actually moved them; anything else from its position change
-            float speed = motions.HasComponent(entity)
-                ? math.length(motions[entity].Actual.xz)
+            float speed = motions.HasComponent(unit)
+                ? math.length(motions[unit].Actual.xz)
                 : math.length((position - animator.LastPosition).xz) / deltaTime;
             bool attacked = attackCount != animator.LastAttackCount;
             bool hit = flashTimer > animator.LastFlashTimer + 0.001f;
@@ -73,6 +77,8 @@ public partial struct RigidAnimationSystem : ISystem
             // A skill used since last frame: its clip (SkillClips), Fists of Thunder alternating hands
             var cast = actions.Casts != animator.LastCasts ? SkillClips.For((SkillType)actions.CastSkill) : RigidClip.Idle;
             if (cast == RigidClip.PunchL && actions.Casts % 2 == 0) cast = RigidClip.PunchR;
+            // A model without the skill's clip (a bear) attacks instead
+            if (cast != RigidClip.Idle && !animation.Has(cast)) cast = RigidClip.Attack;
             // Barrage bolts keep coming while it's on: they don't cut another clip (or the last bolt's) short
             if (cast == RigidClip.Shoot && PlayingOnce(ref animation, animator.Clip, animator.Time)) cast = RigidClip.Idle;
             animator.LastCasts = actions.Casts;
@@ -87,7 +93,7 @@ public partial struct RigidAnimationSystem : ISystem
 
             var wanted = animator.Clip;
             bool restart = false;
-            if (deaths.HasComponent(entity) && animation.Has(RigidClip.Death))
+            if (deaths.HasComponent(unit) && animation.Has(RigidClip.Death))
             {
                 wanted = RigidClip.Death;
             }

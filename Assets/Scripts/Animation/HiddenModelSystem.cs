@@ -12,7 +12,8 @@ public struct HiddenModelPart : IComponentData {}
 
 /// <summary>
 /// Hides a player's model, on every machine, while its NetPlayerActions say it's Phasing (Phantom Edge), Rolling (Sonic
-/// Ball) or Flying (Ball Lightning): those skills' effects take its place. The model is everything under its top bone
+/// Ball) or Flying (Ball Lightning): those skills' effects take its place. Also while a form's model stands in for it
+/// (Bear Form, FormVisualSystem). The model is everything under its top bone
 /// (body parts and the equipment on the bones), not its bars. Parts that show up meanwhile (new equipment) are hidden too,
 /// and only parts it hid come back. Mirror Image copies have NetPlayerActions too. Structural changes, so on the main thread.
 /// </summary>
@@ -30,7 +31,8 @@ public partial class HiddenModelSystem : SystemBase
         var commandBuffer = new EntityCommandBuffer(Allocator.Temp);
         foreach (var (actions, bones, entity) in SystemAPI.Query<RefRO<NetPlayerActions>, DynamicBuffer<RigidBone>>().WithEntityAccess())
         {
-            bool hide = actions.ValueRO.Has(Hiding);
+            bool hide = actions.ValueRO.Has(Hiding)
+                        || (SystemAPI.HasComponent<FormsShown>(entity) && SystemAPI.GetComponent<FormsShown>(entity).Model != Entity.Null);
             bool hidden = EntityManager.HasComponent<ModelHidden>(entity);
             if ((!hide && !hidden) || bones.Length == 0) continue;
 

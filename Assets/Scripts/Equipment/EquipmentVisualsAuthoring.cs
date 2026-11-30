@@ -18,13 +18,13 @@ public class EquipmentVisualsAuthoring : MonoBehaviour
             foreach (var visual in authoring.Visuals)
             {
                 DependsOn(visual);
-                if (visual == null || visual.Item == null) continue;
+                if (visual == null || string.IsNullOrEmpty(visual.VisualKey)) continue;
                 foreach (var part in visual.Parts)
                 {
                     if (part == null || part.Prefab == null || string.IsNullOrEmpty(part.Socket)) continue;
                     prefabs.Add(new EquipmentPartPrefab
                     {
-                        Key = visual.Item.name,
+                        Key = visual.VisualKey,
                         Socket = part.Socket,
                         Prefab = GetEntity(part.Prefab, TransformUsageFlags.Dynamic),
                     });

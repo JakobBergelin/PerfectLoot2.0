@@ -7,7 +7,8 @@ using UnityEngine;
 using Key = RigidClipWriter.Key;
 
 /// <summary>
-/// Builds the companion bodies (Stone Guardian, Wolf, Wisp) in code, as there is no Blender source for them: chunky
+/// Builds the companion bodies (Stone Guardian, Wolf, Wisp) and the forms players turn into (Bear Form's bear, BuildForms)
+/// in code, as there is no Blender source for them: chunky
 /// flat-shaded parts with smoothed outline normals in UV3 (PerfectLoot/Comic's ink outline), one mesh per bone like
 /// RigidModelBuilder's, a RigidAnimationSet with Idle, Move, Attack, Hit and Death (RigidClipWriter) and Comic materials.
 /// Rewrites each visuals prefab in place, keeping its GUID: the primitive mesh goes; the collider, rigidbody, bars, ghost
@@ -34,6 +35,140 @@ public static class CompanionModelBuilder
         foreach (var model in models) Save(model);
         AssetDatabase.SaveAssets();
         Debug.Log($"Companion models built: {string.Join(", ", models.Select(m => m.Name))}.");
+    }
+
+    /// <summary>
+    /// The forms players turn into: plain visual prefabs (a rigid model on the Player layer, so it keeps the player's
+    /// see-through outline; no collider, bars or effects), made if missing. Returns Bear Form's.
+    /// </summary>
+    public static GameObject BuildForms()
+    {
+        EnsureFolder(MaterialsFolder);
+        var model = Bear(new Palette());
+        Save(model);
+        AssetDatabase.SaveAssets();
+        return AssetDatabase.LoadAssetAtPath<GameObject>(model.Prefab);
+    }
+
+    // ---------------------------------------------------------------- Bear Form
+
+    /// <summary>A big, heavy bear on all fours: a shoulder hump, a broad head with small round ears, chunky legs with
+    /// bone-white claws and a pale crescent on its chest, so it reads from above. Brown fur, kept brighter than the floor.</summary>
+    static Model Bear(Palette m)
+    {
+        var rig = new Rig();
+        rig.Bone("Body", null, V(0, 0.95f, 0));
+        rig.Bone("Head", "Body", V(0, 1.2f, 0.82f));
+        rig.Bone("Jaw", "Head", V(0, 1.02f, 1.16f));
+        rig.Bone("Leg_FL", "Body", V(-0.32f, 0.92f, 0.52f));
+        rig.Bone("Leg_FR", "Body", V(0.32f, 0.92f, 0.52f));
+        rig.Bone("Leg_BL", "Body", V(-0.3f, 0.9f, -0.56f));
+        rig.Bone("Leg_BR", "Body", V(0.3f, 0.9f, -0.56f));
+
+        rig.Box("Body", m.BearFur, V(0, 1f, 0.28f), V(0.96f, 0.84f, 0.98f), bevel: 0.12f);                       // chest
+        rig.Box("Body", m.BearFur, V(0, 0.96f, -0.5f), V(0.9f, 0.78f, 0.84f), bevel: 0.12f, taper: 0.9f);        // hindquarters
+        rig.Blob("Body", m.BearFur, V(0, 1.4f, 0.22f), V(0.86f, 0.5f, 0.78f), 0.06f, 41);                         // shoulder hump
+        rig.Box("Body", m.BearFurLight, V(0, 0.6f, -0.08f), V(0.7f, 0.14f, 1.2f), bevel: 0.05f);                  // belly
+        rig.Box("Body", m.Bone, V(0, 1.08f, 0.78f), V(0.42f, 0.12f, 0.06f), V(0, 0, 0), bevel: 0.02f);             // chest crescent
+        rig.Box("Body", m.Bone, V(-0.18f, 1.18f, 0.775f), V(0.1f, 0.24f, 0.06f), V(0, 0, -35), bevel: 0.02f);
+        rig.Box("Body", m.Bone, V(0.18f, 1.18f, 0.775f), V(0.1f, 0.24f, 0.06f), V(0, 0, 35), bevel: 0.02f);
+        rig.Blob("Body", m.BearFurDark, V(0, 1.12f, -0.94f), V(0.22f, 0.2f, 0.18f), 0.08f, 42);                  // tail
+
+        rig.Box("Head", m.BearFur, V(0, 1.22f, 1f), V(0.64f, 0.56f, 0.54f), bevel: 0.1f);                         // skull
+        rig.Box("Head", m.BearFurLight, V(0, 1.1f, 1.34f), V(0.38f, 0.28f, 0.34f), bevel: 0.06f, taper: 0.85f);    // muzzle
+        rig.Box("Head", m.Dark, V(0, 1.2f, 1.52f), V(0.18f, 0.1f, 0.07f), bevel: 0.02f);                           // nose
+        rig.Box("Head", m.BearFurDark, V(0, 1.42f, 1.2f), V(0.56f, 0.08f, 0.14f), V(12, 0, 0), bevel: 0.03f);      // brow
+        foreach (float s in Sides)
+        {
+            rig.Box("Head", m.Dark, V(0.16f * s, 1.3f, 1.26f), V(0.09f, 0.06f, 0.04f), bevel: 0f);                  // eyes
+            rig.Blob("Head", m.BearFurDark, V(0.27f * s, 1.52f, 0.92f), V(0.2f, 0.2f, 0.12f), 0.05f, s < 0 ? 43 : 44);  // ears
+            rig.Cone("Head", m.Bone, V(0.1f * s, 1f, 1.38f), V(0.1f * s, 0.9f, 1.39f), 0.04f, 4);                  // fangs
+        }
+        rig.Box("Jaw", m.BearFurLight, V(0, 0.95f, 1.3f), V(0.32f, 0.1f, 0.32f), bevel: 0.03f);
+
+        foreach (float s in Sides)
+        {
+            string front = s < 0 ? "Leg_FL" : "Leg_FR", back = s < 0 ? "Leg_BL" : "Leg_BR";
+            float x = 0.32f * s;
+            rig.Segment(front, m.BearFur, V(x, 0.14f, 0.58f), V(x, 0.96f, 0.52f), 0.34f, 0.38f, 1.25f);
+            rig.Box(front, m.BearFurDark, V(x, 0.09f, 0.64f), V(0.36f, 0.18f, 0.42f), bevel: 0.05f);              // paw
+            x = 0.3f * s;
+            rig.Segment(back, m.BearFur, V(x, 0.14f, -0.64f), V(x, 0.94f, -0.5f), 0.36f, 0.42f, 1.3f);
+            rig.Box(back, m.BearFurDark, V(x, 0.09f, -0.58f), V(0.36f, 0.18f, 0.42f), bevel: 0.05f);
+            for (int c = -1; c <= 1; c++)
+            {
+                rig.Cone(front, m.Bone, V(0.32f * s + c * 0.1f, 0.06f, 0.84f), V(0.32f * s + c * 0.1f, 0.03f, 0.95f), 0.035f, 4);   // claws
+                rig.Cone(back, m.Bone, V(0.3f * s + c * 0.1f, 0.06f, -0.38f), V(0.3f * s + c * 0.1f, 0.03f, -0.29f), 0.03f, 4);
+            }
+        }
+
+        var model = new Model { Name = "BearForm", Prefab = "Assets/Prefabs/BearFormVisuals.prefab", Rig = rig, Form = true };
+        // Heavy breathing, looking around
+        model.Clips.Add(rig.Clip(RigidClip.Idle, 48, true,
+            T("Body", K(0), K(24, Zero, V(0, -0.025f, 0)), K(48)),
+            T("Head", K(0), K(14, 4, 12, 0), K(32, -2, -10, 0), K(48)),
+            T("Jaw", K(0), K(24, 4, 0, 0), K(48))));
+        // A heavy lope: diagonal leg pairs, the body rolling and dipping, head bobbing
+        model.Clips.Add(rig.Clip(RigidClip.Move, 20, true,
+            T("Leg_FL", K(0, -26, 0, 0), K(10, 24, 0, 0), K(20, -26, 0, 0)),
+            T("Leg_BR", K(0, -24, 0, 0), K(10, 26, 0, 0), K(20, -24, 0, 0)),
+            T("Leg_FR", K(0, 24, 0, 0), K(10, -26, 0, 0), K(20, 24, 0, 0)),
+            T("Leg_BL", K(0, 26, 0, 0), K(10, -24, 0, 0), K(20, 26, 0, 0)),
+            T("Body", K(0, V(0, 0, 3), V(0, -0.05f, 0)), K(5, Zero, V(0, 0.02f, 0)), K(10, V(0, 0, -3), V(0, -0.05f, 0)), K(15, Zero, V(0, 0.02f, 0)), K(20, V(0, 0, 3), V(0, -0.05f, 0))),
+            T("Head", K(0, 6, 0, 0), K(5, -3, 0, 0), K(10, 6, 0, 0), K(15, -3, 0, 0), K(20, 6, 0, 0))));
+        // Rears its head back, then a big swipe of the right paw across in front with a snap of the jaw
+        model.Clips.Add(rig.Clip(RigidClip.Attack, 16, false,
+            T("Body", K(0), K(4, V(-12, 8, 0), V(0, 0.06f, -0.08f)), K(8, V(8, -14, 0), V(0, -0.02f, 0.22f)), K(11, V(6, -10, 0), V(0, 0, 0.18f)), K(16)),
+            T("Leg_FR", K(0), K(4, -95, 0, 25), K(8, -55, 0, -30), K(11, -40, 0, -25), K(16)),
+            T("Leg_FL", K(0), K(4, 10, 0, 0), K(8, -20, 0, 0), K(16)),
+            T("Head", K(0), K(4, -18, 10, 0), K(8, 10, -14, 0), K(16)),
+            T("Jaw", K(0), K(4, 34, 0, 0), K(8), K(16))));
+        model.Clips.Add(rig.Clip(RigidClip.Hit, 10, false,
+            T("Body", K(0), K(3, V(-8, 6, 0), V(0, 0.04f, -0.12f)), K(10)),
+            T("Head", K(0), K(3, -16, 12, 0), K(10)),
+            T("Jaw", K(0), K(3, 20, 0, 0), K(10))));
+        // Topples onto its side, legs stiff
+        model.Clips.Add(rig.Clip(RigidClip.Death, 36, false,
+            T("Body", K(0), K(12, V(-8, 0, 30), V(0, -0.15f, 0)), K(24, V(0, 0, 86), V(0, -0.45f, 0)), K(36, V(0, 0, 90), V(0, -0.48f, 0))),
+            T("Leg_FL", K(0), K(24, -30, 0, 0), K(36, -30, 0, 0)),
+            T("Leg_FR", K(0), K(24, -18, 0, 0), K(36, -18, 0, 0)),
+            T("Leg_BL", K(0), K(24, 24, 0, 0), K(36, 24, 0, 0)),
+            T("Leg_BR", K(0), K(24, 30, 0, 0), K(36, 30, 0, 0)),
+            T("Head", K(0), K(14, -18, 0, 0), K(28, 10, 0, -12), K(36, 12, 0, -14)),
+            T("Jaw", K(0), K(28, 16, 0, 0), K(36, 16, 0, 0))));
+        // Rears up on its hind legs and slams both front paws down (Upheaval, Earth Bending)
+        model.Clips.Add(rig.Clip(RigidClip.Slam, 24, false,
+            T("Body", K(0), K(8, V(-42, 0, 0), V(0, 0.35f, -0.2f)), K(12, V(-44, 0, 0), V(0, 0.38f, -0.2f)), K(15, V(10, 0, 0), V(0, -0.1f, 0.15f)), K(19, V(8, 0, 0), V(0, -0.08f, 0.12f)), K(24)),
+            T("Leg_FL", K(0), K(8, -60, 0, -10), K(12, -70, 0, -10), K(15, -20, 0, 0), K(24)),
+            T("Leg_FR", K(0), K(8, -60, 0, 10), K(12, -70, 0, 10), K(15, -20, 0, 0), K(24)),
+            T("Leg_BL", K(0), K(8, 40, 0, 0), K(12, 42, 0, 0), K(15, -8, 0, 0), K(24)),
+            T("Leg_BR", K(0), K(8, 40, 0, 0), K(12, 42, 0, 0), K(15, -8, 0, 0), K(24)),
+            T("Head", K(0), K(8, 20, 0, 0), K(15, -10, 0, 0), K(24)),
+            T("Jaw", K(0), K(8, 30, 0, 0), K(15), K(24))));
+        // A roar: head thrown up, jaw wide, rearing a little (Bear Form itself and the other self casts)
+        model.Clips.Add(rig.Clip(RigidClip.Nova, 24, false,
+            T("Body", K(0), K(6, V(-14, 0, 0), V(0, 0.08f, -0.06f)), K(18, V(-14, 0, 0), V(0, 0.08f, -0.06f)), K(24)),
+            T("Head", K(0), K(6, -30, 0, 0), K(10, -26, 6, 0), K(14, -28, -6, 0), K(18, -26, 0, 0), K(24)),
+            T("Jaw", K(0), K(6, 42, 0, 0), K(18, 42, 0, 0), K(24)),
+            T("Leg_FL", K(0), K(6, -16, 0, 0), K(18, -16, 0, 0), K(24)),
+            T("Leg_FR", K(0), K(6, -16, 0, 0), K(18, -16, 0, 0), K(24))));
+        // A gallop: front legs together, then back legs (Dash, Charge)
+        model.Clips.Add(rig.Clip(RigidClip.Dash, 12, true,
+            T("Leg_FL", K(0, -40, 0, 0), K(6, 30, 0, 0), K(12, -40, 0, 0)),
+            T("Leg_FR", K(0, -34, 0, 0), K(6, 34, 0, 0), K(12, -34, 0, 0)),
+            T("Leg_BL", K(0, 34, 0, 0), K(6, -30, 0, 0), K(12, 34, 0, 0)),
+            T("Leg_BR", K(0, 30, 0, 0), K(6, -34, 0, 0), K(12, 30, 0, 0)),
+            T("Body", K(0, V(-6, 0, 0), V(0, 0.06f, 0)), K(6, V(6, 0, 0), V(0, -0.04f, 0)), K(12, V(-6, 0, 0), V(0, 0.06f, 0))),
+            T("Head", K(0, 8, 0, 0), K(6, -4, 0, 0), K(12, 8, 0, 0))));
+        // Whirlwind: paws out, turning on the spot
+        var spin = rig.Clip(RigidClip.Spin, 16, true,
+            T("Leg_FL", K(0, -60, 0, -30), K(16, -60, 0, -30)),
+            T("Leg_FR", K(0, -60, 0, 30), K(16, -60, 0, 30)),
+            T("Body", K(0, Zero, V(0, 0.1f, 0)), K(16, Zero, V(0, 0.1f, 0))),
+            T("Jaw", K(0, 30, 0, 0), K(16, 30, 0, 0)));
+        Spin(rig, spin, "Body", 1.5f);
+        model.Clips.Add(spin);
+        return model;
     }
 
     // ---------------------------------------------------------------- Stone Guardian
@@ -293,6 +428,7 @@ public static class CompanionModelBuilder
         public string Name, Prefab;
         public Rig Rig;
         public float Size = 1f;     // Scales the whole model (not the collider) on top of the skill's Scale
+        public bool Form;           // A form players turn into: made if missing, on the Player layer, no bars or effects
         public readonly List<RigidAnimationSet.Clip> Clips = new List<RigidAnimationSet.Clip>();
     }
 
@@ -322,6 +458,12 @@ public static class CompanionModelBuilder
     // Same asset, same GUID and root fileID (the skills and CompanionPrefabsAuthoring point at it)
     static void RewritePrefab(Model model, RigidAnimationSet set, Mesh[] meshes)
     {
+        if (model.Form && AssetDatabase.LoadAssetAtPath<GameObject>(model.Prefab) == null)
+        {
+            var empty = new GameObject(model.Name) { layer = LayerMask.NameToLayer("Player") };
+            PrefabUtility.SaveAsPrefabAsset(empty, model.Prefab);
+            UnityEngine.Object.DestroyImmediate(empty);
+        }
         var root = PrefabUtility.LoadPrefabContents(model.Prefab);
         try
         {
@@ -369,6 +511,11 @@ public static class CompanionModelBuilder
             animation.Animation = set;
             animation.Bones = bones;
 
+            if (model.Form)
+            {
+                PrefabUtility.SaveAsPrefabAsset(root, model.Prefab);
+                return;
+            }
             var vfx = root.GetComponent<UnitVfxAuthoring>();
             if (vfx == null) vfx = root.AddComponent<UnitVfxAuthoring>();
             vfx.Hit = VfxType.UnitHit;
@@ -410,16 +557,22 @@ public static class CompanionModelBuilder
         public readonly Material Dark = Make("CO_Dark", "#24212B");
         public readonly Material Glow = Make("CO_SummonGlow", "#FFC93A", "#FFB21E", 1.4f, 0.3f);    // summoner gold, saturated so bloom keeps it gold
         public readonly Material WispCore = Make("CO_WispCore", "#FFF6DC", "#FFF0C4", 1.8f, 0.15f);
+        // Bear Form: copies of the player's own material, so the bear is shaded like the player it stands in for
+        public readonly Material BearFur = Make("CO_BearFur", "#7E5638", templateOverride: PlayerTemplate);
+        public readonly Material BearFurDark = Make("CO_BearFurDark", "#5A3C28", templateOverride: PlayerTemplate);
+        public readonly Material BearFurLight = Make("CO_BearFurLight", "#B8916A", templateOverride: PlayerTemplate);
     }
 
+    const string PlayerTemplate = "Assets/ArtStyleTest/Materials/Comic/PL_Player_Leather.mat";
+
     // A copy of a character material (or the summoner glow one), recoloured; the colours here win on every build
-    static Material Make(string name, string color, string glow = null, float strength = 0f, float pulse = 0f)
+    static Material Make(string name, string color, string glow = null, float strength = 0f, float pulse = 0f, string templateOverride = null)
     {
         string path = $"{MaterialsFolder}/{name}.mat";
         var material = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (material == null)
         {
-            string templatePath = glow != null ? GlowTemplate : CharacterTemplate;
+            string templatePath = templateOverride ?? (glow != null ? GlowTemplate : CharacterTemplate);
             var template = AssetDatabase.LoadAssetAtPath<Material>(templatePath);
             if (template == null) throw new FileNotFoundException(templatePath);
             material = new Material(template);

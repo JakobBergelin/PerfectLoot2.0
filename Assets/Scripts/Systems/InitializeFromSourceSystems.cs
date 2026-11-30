@@ -30,7 +30,7 @@ public partial class InitializeFromSourceSystem : SystemBase
             if (!SystemAPI.HasComponent<CalculatedStats>(sourceEntity)) continue;
             var stats = SystemAPI.GetComponentRO<CalculatedStats>(sourceEntity);
             // Converted first, so the new element's damage % applies
-            attack.ValueRW.Type = stats.ValueRO.Value.ConvertedType(attack.ValueRO.Type);
+            attack.ValueRW.Type = stats.ValueRO.Value.ConvertedType(attack.ValueRO.Type, TagsOf(sourceEntity, attack.ValueRO.Origin.Label, stats.ValueRO.Value));
             attack.ValueRW.Damage *= stats.ValueRO.Value.DamageMultiplier(attack.ValueRO.Type);
             if (!SystemAPI.HasComponent<OwnAreaScaling>(entity))
             {
@@ -44,7 +44,7 @@ public partial class InitializeFromSourceSystem : SystemBase
             var sourceEntity = source.ValueRO.Entity;
             if (!SystemAPI.HasComponent<CalculatedStats>(sourceEntity)) continue;
             var stats = SystemAPI.GetComponentRO<CalculatedStats>(sourceEntity);
-            attack.ValueRW.Type = stats.ValueRO.Value.ConvertedType(attack.ValueRO.Type);
+            attack.ValueRW.Type = stats.ValueRO.Value.ConvertedType(attack.ValueRO.Type, TagsOf(sourceEntity, attack.ValueRO.Origin.Label, stats.ValueRO.Value));
             attack.ValueRW.DamagePerSecond *= stats.ValueRO.Value.DamageMultiplier(attack.ValueRO.Type);
             // Growing flames scale their own start and end radius (FlamethrowerSystem)
             if (!SystemAPI.HasComponent<GrowingFlame>(entity))
@@ -76,6 +76,16 @@ public partial class InitializeFromSourceSystem : SystemBase
 
         // TODO remove at end of frame
         commandBuffer.RemoveComponent<InitializeFromSource>(SystemAPI.QueryBuilder().WithPresent<InitializeFromSource>().Build(), EntityQueryCaptureMode.AtPlayback);
+    }
+
+    // The tags of the caster's skill whose hits carry this label (SkillDamageLabel), for Lightbringer's melee
+    // conversion; only looked up while the caster has it
+    SkillTags TagsOf(Entity source, DamageLabel label, in StatBlock stats)
+    {
+        if (!stats.ConvertsMelee || label == DamageLabel.None || !EntityManager.HasBuffer<Skill>(source)) return SkillTags.None;
+        foreach (var skill in EntityManager.GetBuffer<Skill>(source, true))
+            if (skill.Label == label) return skill.BaseTags;
+        return SkillTags.None;
     }
 
     // An attack with an AttackShape: the whole shape grows with area of effect, like its radius

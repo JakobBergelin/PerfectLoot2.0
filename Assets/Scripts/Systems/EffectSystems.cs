@@ -21,6 +21,8 @@ using Unity.Mathematics;
 [assembly: RegisterGenericJobType(typeof(TickTimedEffectJob<BloodRiteBuff>))]
 [assembly: RegisterGenericJobType(typeof(TickTimedEffectJob<Risen>))]
 [assembly: RegisterGenericJobType(typeof(TickTimedEffectJob<ChargeBuff>))]
+[assembly: RegisterGenericJobType(typeof(TickTimedEffectJob<BearFormBuff>))]
+[assembly: RegisterGenericJobType(typeof(TickTimedEffectJob<LightbringerBuff>))]
 
 /// <summary>Counts a timed effect down on every unit that has it enabled, and disables it when it runs out.</summary>
 [BurstCompile]
@@ -48,7 +50,7 @@ public struct TickTimedEffectJob<T> : IJobChunk where T : unmanaged, IComponentD
 [BurstCompile]
 public partial struct TimedEffectSystem : ISystem
 {
-    EntityQuery _brokenPromises, _invulnerable, _shadowstep, _poisoned, _chilled, _frozen, _conductive, _sundered, _bloodrush, _prism, _poisonMark, _afterglow, _thrallMark, _frostLance, _bloodRite, _risen, _charge;
+    EntityQuery _brokenPromises, _invulnerable, _shadowstep, _poisoned, _chilled, _frozen, _conductive, _sundered, _bloodrush, _prism, _poisonMark, _afterglow, _thrallMark, _frostLance, _bloodRite, _risen, _charge, _bearForm, _lightbringer;
     ComponentTypeHandle<BrokenPromisesBuff> _brokenPromisesHandle;
     ComponentTypeHandle<Invulnerable> _invulnerableHandle;
     ComponentTypeHandle<ShadowstepBuff> _shadowstepHandle;
@@ -65,6 +67,8 @@ public partial struct TimedEffectSystem : ISystem
     ComponentTypeHandle<BloodRiteBuff> _bloodRiteHandle;
     ComponentTypeHandle<Risen> _risenHandle;
     ComponentTypeHandle<ChargeBuff> _chargeHandle;
+    ComponentTypeHandle<BearFormBuff> _bearFormHandle;
+    ComponentTypeHandle<LightbringerBuff> _lightbringerHandle;
     ComponentTypeHandle<ThrallMark> _thrallMarkHandle;
 
     public void OnCreate(ref SystemState state)
@@ -85,6 +89,8 @@ public partial struct TimedEffectSystem : ISystem
         _bloodRite = SystemAPI.QueryBuilder().WithAllRW<BloodRiteBuff>().Build();
         _risen = SystemAPI.QueryBuilder().WithAllRW<Risen>().Build();
         _charge = SystemAPI.QueryBuilder().WithAllRW<ChargeBuff>().Build();
+        _bearForm = SystemAPI.QueryBuilder().WithAllRW<BearFormBuff>().Build();
+        _lightbringer = SystemAPI.QueryBuilder().WithAllRW<LightbringerBuff>().Build();
         _thrallMark = SystemAPI.QueryBuilder().WithAllRW<ThrallMark>().Build();
         _brokenPromisesHandle = state.GetComponentTypeHandle<BrokenPromisesBuff>();
         _invulnerableHandle = state.GetComponentTypeHandle<Invulnerable>();
@@ -102,6 +108,8 @@ public partial struct TimedEffectSystem : ISystem
         _bloodRiteHandle = state.GetComponentTypeHandle<BloodRiteBuff>();
         _risenHandle = state.GetComponentTypeHandle<Risen>();
         _chargeHandle = state.GetComponentTypeHandle<ChargeBuff>();
+        _bearFormHandle = state.GetComponentTypeHandle<BearFormBuff>();
+        _lightbringerHandle = state.GetComponentTypeHandle<LightbringerBuff>();
         _thrallMarkHandle = state.GetComponentTypeHandle<ThrallMark>();
     }
 
@@ -125,6 +133,8 @@ public partial struct TimedEffectSystem : ISystem
         _bloodRiteHandle.Update(ref state);
         _risenHandle.Update(ref state);
         _chargeHandle.Update(ref state);
+        _bearFormHandle.Update(ref state);
+        _lightbringerHandle.Update(ref state);
         _thrallMarkHandle.Update(ref state);
 
         // One line per timed effect
@@ -146,7 +156,9 @@ public partial struct TimedEffectSystem : ISystem
         var o = new TickTimedEffectJob<BloodRiteBuff> { Handle = _bloodRiteHandle, DeltaTime = deltaTime }.ScheduleParallel(_bloodRite, dependency);
         var p = new TickTimedEffectJob<Risen> { Handle = _risenHandle, DeltaTime = deltaTime }.ScheduleParallel(_risen, dependency);
         var q = new TickTimedEffectJob<ChargeBuff> { Handle = _chargeHandle, DeltaTime = deltaTime }.ScheduleParallel(_charge, dependency);
-        state.Dependency = JobHandle.CombineDependencies(JobHandle.CombineDependencies(a, b, c), JobHandle.CombineDependencies(d, e, f), JobHandle.CombineDependencies(JobHandle.CombineDependencies(g, h, k), JobHandle.CombineDependencies(JobHandle.CombineDependencies(i, j, l), JobHandle.CombineDependencies(JobHandle.CombineDependencies(m, n, o), p, q))));
+        var r = new TickTimedEffectJob<BearFormBuff> { Handle = _bearFormHandle, DeltaTime = deltaTime }.ScheduleParallel(_bearForm, dependency);
+        var s = new TickTimedEffectJob<LightbringerBuff> { Handle = _lightbringerHandle, DeltaTime = deltaTime }.ScheduleParallel(_lightbringer, dependency);
+        state.Dependency = JobHandle.CombineDependencies(JobHandle.CombineDependencies(a, b, c), JobHandle.CombineDependencies(d, e, f), JobHandle.CombineDependencies(JobHandle.CombineDependencies(g, h, k), JobHandle.CombineDependencies(JobHandle.CombineDependencies(i, j, l), JobHandle.CombineDependencies(JobHandle.CombineDependencies(m, n, o), JobHandle.CombineDependencies(p, q), JobHandle.CombineDependencies(r, s)))));
     }
 }
 
@@ -395,6 +407,16 @@ public partial struct EffectDisplaySystem : ISystem
         {
             var buff = SystemAPI.GetComponent<BloodRiteBuff>(entity);
             display.Add(new EffectDisplay { Type = EffectType.BloodRite, Stacks = 1, TimeRemaining = buff.TimeRemaining, Duration = buff.Duration, Magnitude = buff.Strength });
+        }
+        if (IsActive<BearFormBuff>(ref state, entity))
+        {
+            var buff = SystemAPI.GetComponent<BearFormBuff>(entity);
+            display.Add(new EffectDisplay { Type = EffectType.BearForm, Stacks = 1, TimeRemaining = buff.TimeRemaining, Duration = buff.Duration, Magnitude = buff.Health });
+        }
+        if (IsActive<LightbringerBuff>(ref state, entity))
+        {
+            var buff = SystemAPI.GetComponent<LightbringerBuff>(entity);
+            display.Add(new EffectDisplay { Type = EffectType.Lightbringer, Stacks = 1, TimeRemaining = buff.TimeRemaining, Duration = buff.Duration });
         }
         if (IsActive<Risen>(ref state, entity))
         {

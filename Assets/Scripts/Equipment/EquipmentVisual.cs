@@ -20,5 +20,10 @@ public class EquipmentVisual : ScriptableObject
     }
 
     public RollableItem Item;
+    [Tooltip("Without an Item: the key it's registered under, for visuals that come from skills (Lightbringer's sword)")]
+    public string Key;
     public List<Part> Parts = new List<Part>();
+
+    /// <summary>What EquippedVisual entries name it by: the item's asset name, or Key without an item.</summary>
+    public string VisualKey => Item != null ? Item.name : Key;
 }

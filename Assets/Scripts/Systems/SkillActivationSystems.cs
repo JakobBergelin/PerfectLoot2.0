@@ -180,6 +180,12 @@ public partial class SkillActivationSystem : SystemBase
             case SkillType.BloodRite:
                 if (SystemAPI.HasComponent<BloodRite>(entity)) SystemAPI.SetComponentEnabled<BloodRite>(entity, enabled);
                 break;
+            case SkillType.BearForm:
+                if (SystemAPI.HasComponent<BearForm>(entity)) SystemAPI.SetComponentEnabled<BearForm>(entity, enabled);
+                break;
+            case SkillType.Lightbringer:
+                if (SystemAPI.HasComponent<Lightbringer>(entity)) SystemAPI.SetComponentEnabled<Lightbringer>(entity, enabled);
+                break;
             case SkillType.ShieldWall:
                 if (SystemAPI.HasComponent<ShieldWall>(entity)) SystemAPI.SetComponentEnabled<ShieldWall>(entity, enabled);
                 break;

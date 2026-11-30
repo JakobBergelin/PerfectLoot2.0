@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad8f764062b943c4ba9366d98b17ae9c, type: 3}
+  m_Name: BearForm
+  m_EditorClassIdentifier: Assembly-CSharp::ActiveSkills.BearFormSkill
+  Name: Bear Form
+  Icon: {fileID: 21300000, guid: 3d0ca234f6ed43d989b2352fbaffb813, type: 3}
+  Description: 'Become a great bear for a while: tougher, slower and impossible to push around.'
+  Tags: 6176
+  CritShake: 0
+  HitShake: 0
+  Priority: 0
+  CanWalk: 1
+  StrengthRequirement: 20
+  AgilityRequirement: 0
+  IntelligenceRequirement: 0
+  RequiredGear: 0
+  CooldownSeconds: 30
+  Duration: 12
+  Health: 100
+  Armor: 25
+  MovementSpeed: -0.15
+  Knockback: 0.5
