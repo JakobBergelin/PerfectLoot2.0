@@ -15,7 +15,8 @@ static class StatAffixCheck
 {
     // StatBlock fields that deliberately have no Affix
     static readonly string[] Excluded = { nameof(StatBlock.WeaponCooldown), nameof(StatBlock.ChannelCostChange), nameof(StatBlock.AgilityForStrength),
-        nameof(StatBlock.ConvertsDamage), nameof(StatBlock.ConvertDamageTo) };   // Set by elemental conversion powers, not rolled
+        nameof(StatBlock.ConvertsDamage), nameof(StatBlock.ConvertDamageTo),     // Set by elemental conversion powers, not rolled
+        nameof(StatBlock.ConvertsMelee), nameof(StatBlock.ConvertMeleeTo) };     // Set by Lightbringer, not rolled
 
     static StatAffixCheck()
     {
