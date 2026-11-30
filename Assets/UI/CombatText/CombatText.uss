@@ -4,7 +4,6 @@
     top: 0;
     right: 0;
     bottom: 0;
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf");
 }
 
 /* Fixed box centered on the label's position (negative margins), so code only sets a translate */

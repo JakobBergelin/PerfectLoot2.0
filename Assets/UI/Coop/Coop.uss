@@ -13,7 +13,6 @@
     border-width: 2px;
     border-color: #3A3F4B;
     border-radius: 8px;
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf");
 }
 
 .coop-title {
@@ -131,7 +130,6 @@
     border-radius: 4px;
     padding: 6px 12px;
     margin: 0;
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf");
 }
 
 /* The Hub's picker, on the right of the screen */
@@ -164,7 +162,6 @@
     border-radius: 4px;
     padding: 8px 16px;
     margin: 0;
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf");
 }
 
 /* The Hub's list of friends whose games can be joined (Steam), bottom-left */
@@ -173,7 +170,6 @@
     left: 24px;
     bottom: 64px;
     flex-direction: column;
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf");
 }
 
 .coop-friend-button {

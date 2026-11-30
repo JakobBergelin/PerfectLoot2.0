@@ -16,7 +16,10 @@ public struct HealthBarUI : IComponentData
     public Entity StickEntity;
 }
 
-/// <summary>What UnitBar.shader draws on a bar's quad. x: how full, 0 to 1. y: kind (UnitBarKind).</summary>
+/// <summary>
+/// What UnitBar.shader draws on a bar's quad. x: how full, 0 to 1. y: kind (UnitBarKind). z: a health bar's barrier
+/// as a share of max health, a resource bar's ResourceType. w: a health bar's thick mark step as a share of max health.
+/// </summary>
 [Unity.Rendering.MaterialProperty("_UnitBar")]
 public struct UnitBarParams : IComponentData
 {

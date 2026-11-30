@@ -20,7 +20,6 @@
     --chip-border: #4A5060;
     --better: #4CC94C;
     --worse: #E05050;
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf");
 }
 
 .character-panel-root--hidden {

@@ -14,7 +14,6 @@
     --complete: #4CC94C;
     --failed: #E05050;
     --bar-bg: rgba(10, 11, 14, 0.9);
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf");
 }
 
 .dh-card {

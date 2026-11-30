@@ -22,14 +22,16 @@ public partial class HealthUISystem : SystemBase
         var bars = SystemAPI.GetComponentLookup<UnitBarParams>();
         var players = SystemAPI.GetComponentLookup<NetPlayer>(true);  // Every player, also the other machines' ones (Player is only on this machine's)
         var companions = SystemAPI.GetComponentLookup<Companion>(true);
-        var barriers = SystemAPI.GetComponentLookup<Barrier>(true);
+        var netBars = SystemAPI.GetComponentLookup<NetUnitBars>(true);
         foreach (var (healthBar, health, localTransform, entity) in SystemAPI.Query<RefRO<HealthBarUI>, RefRO<Health>, RefRO<LocalTransform>>().WithEntityAccess())
         {
             float kind = players.HasComponent(entity) ? UnitBarKind.Hidden : companions.HasComponent(entity) ? UnitBarKind.Companion : UnitBarKind.Enemy;
-            // z: the barrier, as a share of max health, drawn over the bar
-            float barrier = barriers.HasComponent(entity) ? barriers[entity].Value / health.ValueRO.MaxValue : 0f;
+            // z: the barrier (NetUnitBars, so every machine has it), as a share of max health, drawn over the bar.
+            // w: the thick health marks' step (BarMarks), as a share of max health
+            float max = math.max(health.ValueRO.MaxValue, 1e-3f);
+            float barrier = netBars.HasComponent(entity) ? netBars[entity].Barrier / max : 0f;
             if (bars.HasComponent(healthBar.ValueRO.BarEntity))
-                bars[healthBar.ValueRO.BarEntity] = new UnitBarParams { Value = new float4(health.ValueRO.CurrentValue / health.ValueRO.MaxValue, kind, barrier, 0f) };
+                bars[healthBar.ValueRO.BarEntity] = new UnitBarParams { Value = new float4(health.ValueRO.CurrentValue / max, kind, barrier, BarMarks.ThickStep(max) / max) };
 
             var stickTransform = SystemAPI.GetComponentRW<LocalTransform>(healthBar.ValueRO.StickEntity);
             stickTransform.ValueRW.Rotation = localTransform.ValueRO.InverseTransformRotation(quaternion.LookRotation(cameraForward, math.up()));

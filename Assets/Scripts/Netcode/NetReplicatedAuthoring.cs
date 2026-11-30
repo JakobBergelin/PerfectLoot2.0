@@ -23,11 +23,13 @@ public class NetReplicatedAuthoring : MonoBehaviour
         public override void Bake(NetReplicatedAuthoring authoring)
         {
             var entity = GetEntity(TransformUsageFlags.Dynamic);
-            // A unit with health also shows its hits, attacks, death and statuses on the other machines
+            // A unit with health also shows its hits, attacks, death, statuses, barrier, Refraction and resource
+            // type on the other machines
             if (authoring.Health)
             {
                 AddComponent(entity, new Health());
                 AddComponent(entity, new NetUnitFeedback());
+                AddComponent(entity, new NetUnitBars());
             }
             if (authoring.Resource) AddComponent(entity, new Resource());
             if (authoring.Player)

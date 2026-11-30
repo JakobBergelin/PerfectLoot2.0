@@ -7,7 +7,6 @@
     top: 0;
     right: 0;
     bottom: 0;
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf");
 }
 
 /* Just above the skill bar (24px padding + 88px slots + key labels), as wide as its four slots */

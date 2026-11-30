@@ -1,0 +1,6 @@
+/* The game's theme, set on UI/PanelSettings.asset: every runtime panel inherits from it. The one place the game's font is
+   set: change it here and all UI follows. Lilita One (SIL Open Font License, UI/Fonts/LilitaOne-OFL.txt). */
+
+:root {
+    -unity-font-definition: url("project://database/Assets/UI/Fonts/LilitaOne-Regular.ttf");
+}

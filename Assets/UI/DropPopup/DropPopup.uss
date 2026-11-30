@@ -15,7 +15,6 @@
     --text-color: #F2F2F2;
     --text-muted: #A8ADB8;
     --accent: #E0A020;
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf");
 }
 
 .dp-root--hidden {

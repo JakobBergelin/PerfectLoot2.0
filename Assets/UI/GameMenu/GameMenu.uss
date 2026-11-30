@@ -16,7 +16,6 @@
     --card-border: #3A3F4B;
     --text-color: #F2F2F2;
     --accent: #E0A020;
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf");
 }
 
 .gm--hidden {

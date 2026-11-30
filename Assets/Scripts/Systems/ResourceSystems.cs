@@ -20,11 +20,14 @@ public partial class ResourceUISystem : SystemBase
 
         var bars = SystemAPI.GetComponentLookup<UnitBarParams>();
         var players = SystemAPI.GetComponentLookup<NetPlayer>(true);  // Every player, also the other machines' ones (Player is only on this machine's)
+        var netBars = SystemAPI.GetComponentLookup<NetUnitBars>(true);
         foreach (var (resourceBar, resource, localTransform, entity) in SystemAPI.Query<RefRO<ResourceBarUI>, RefRO<Resource>, RefRO<LocalTransform>>().WithEntityAccess())
         {
             float kind = players.HasComponent(entity) ? UnitBarKind.Hidden : UnitBarKind.Resource;
+            // z: the ResourceType, which colours it (NetUnitBars, so every machine has it)
+            float type = netBars.HasComponent(entity) ? (float)netBars[entity].ResourceType : 0f;
             if (bars.HasComponent(resourceBar.ValueRO.BarEntity))
-                bars[resourceBar.ValueRO.BarEntity] = new UnitBarParams { Value = new float4(resource.ValueRO.CurrentValue / resource.ValueRO.MaxValue, kind, 0f, 0f) };
+                bars[resourceBar.ValueRO.BarEntity] = new UnitBarParams { Value = new float4(resource.ValueRO.CurrentValue / resource.ValueRO.MaxValue, kind, type, 0f) };
 
             var stickTransform = SystemAPI.GetComponentRW<LocalTransform>(resourceBar.ValueRO.StickEntity);
             stickTransform.ValueRW.Rotation = localTransform.ValueRO.InverseTransformRotation(quaternion.LookRotation(cameraForward, math.up()));

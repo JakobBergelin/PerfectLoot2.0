@@ -19,7 +19,6 @@
     --text-muted: #A8ADB8;
     --accent: #E0A020;
     --best: #4CC94C;
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf");
 }
 
 .lb-root--hidden {

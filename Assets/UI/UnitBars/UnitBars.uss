@@ -1,5 +1,7 @@
-/* Player bars over their heads (UnitBarHUD). Enemy and companion bars are drawn in the world in the same style
-   (UnitBar.shader): a rounded pill, a thick dark outline, a flat fill with a lighter band along its top. */
+/* Player bars over their heads (UnitBarHUD), the "ink slab": a slab with a thick ink frame and slightly rounded corners,
+   a flat fill with a lighter band along its top and ink hatching along its bottom, and the health marks (BarMarks).
+   Over it a row of shields: the barrier and Refraction's charges. Enemy and companion bars are a simpler version drawn
+   in the world (UnitBar.shader). The font comes from the game theme (UI/GameTheme.tss). */
 
 .unit-bars-layer {
     position: absolute;
@@ -7,18 +9,20 @@
     top: 0;
     right: 0;
     bottom: 0;
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf");
 }
 
-/* One player's bars. A fixed box just above the anchor (negative margins), so code only sets a translate */
+/* One player's bars. A fixed box above the anchor, its bottom at the anchor (negative margins), so code only sets a
+   translate and the shield row grows upward */
 .unit-bars {
     position: absolute;
     left: 0;
     top: 0;
-    width: 132px;
-    margin-left: -66px;
-    margin-top: -44px;
+    width: 136px;
+    height: 70px;
+    margin-left: -68px;
+    margin-top: -70px;
     flex-direction: column;
+    justify-content: flex-end;
     align-items: stretch;
 }
 
@@ -26,21 +30,66 @@
     display: none;
 }
 
+/* ---------- Shields: the barrier and Refraction, only while there are any ---------- */
+
+.unit-bars__shields {
+    flex-direction: row;
+    align-items: center;
+    height: 12px;
+    margin-bottom: 2px;
+    padding-left: 2px;
+    padding-right: 2px;
+}
+
+.unit-bars__shields--empty {
+    display: none;
+}
+
+/* Width set from code: the barrier as a share of max health */
+.unit-bars__barrier {
+    height: 8px;
+    width: 0;
+    border-width: 2px;
+    border-color: #120D1C;
+    border-radius: 2px;
+    background-color: #E8EEF7;
+    margin-right: 4px;
+    flex-shrink: 1;
+}
+
+.unit-bars__refractions {
+    flex-direction: row;
+    flex-shrink: 0;
+    align-items: center;
+}
+
+/* One per Refraction charge: a white diamond with an ink rim */
+.unit-bars__refraction {
+    width: 8px;
+    height: 8px;
+    margin-left: 2px;
+    margin-right: 3px;
+    border-width: 2px;
+    border-color: #120D1C;
+    background-color: #FFFFFF;
+    rotate: 45deg;
+}
+
+/* ---------- Bars ---------- */
+
 .unit-bar {
     height: 28px;
     border-width: 3px;
     border-color: #120D1C;
-    border-radius: 14px;
+    border-radius: 4px;
     background-color: rgba(43, 35, 64, 0.92);
     overflow: hidden;
 }
 
 .unit-bar--resource {
-    height: 20px;
-    border-radius: 10px;
+    height: 18px;
     margin-top: 2px;
-    margin-left: 12px;
-    margin-right: 12px;
+    border-radius: 3px;
 }
 
 /* Width set from code, as a percentage */
@@ -50,42 +99,8 @@
     top: 0;
     bottom: 0;
     width: 100%;
-    background-color: #5BD43A;
-}
-
-/* Resource fill by ResourceType (UnitBarHUD adds unit-bar--<type>). None keeps the default blue */
-.unit-bar--resource .unit-bar__fill {
-    background-color: #3E8CFF;
-}
-
-.unit-bar--mana .unit-bar__fill {
-    background-color: #1FB4FF;
-}
-
-.unit-bar--rage .unit-bar__fill {
-    background-color: #D8362E;
-}
-
-.unit-bar--focus .unit-bar__fill {
-    background-color: #FFC21F;
-}
-
-.unit-bar--energy .unit-bar__fill {
-    background-color: #A6F01E;
-}
-
-.unit-bar--arcane .unit-bar__fill {
-    background-color: #C93BC0;
-}
-
-/* A Barrier over the health fill, from the left; width set from code as a share of max health */
-.unit-bar__barrier {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 0;
-    background-color: rgba(230, 242, 255, 0.75);
+    background-color: #4FA83A;
+    overflow: hidden;
 }
 
 /* The lighter top band */
@@ -94,8 +109,53 @@
     left: 0;
     right: 0;
     top: 0;
-    height: 40%;
-    background-color: rgba(255, 255, 255, 0.28);
+    height: 28%;
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Ink hatching along the bottom of the fill (drawn by UnitBarHUD.Hatching) */
+.unit-bar__hatching {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 38%;
+    color: rgba(18, 13, 28, 0.22);
+}
+
+/* Over the whole bar: the health marks (drawn by UnitBarHUD.Marks) */
+.unit-bar__marks {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    color: #120D1C;
+}
+
+/* Resource fill by ResourceType (UnitBarHUD adds unit-bar--<type>). None keeps the default blue */
+.unit-bar--resource .unit-bar__fill {
+    background-color: #2C7BD6;
+}
+
+.unit-bar--mana .unit-bar__fill {
+    background-color: #1FA4EE;
+}
+
+.unit-bar--rage .unit-bar__fill {
+    background-color: #C8322B;
+}
+
+.unit-bar--focus .unit-bar__fill {
+    background-color: #E8B21C;
+}
+
+.unit-bar--energy .unit-bar__fill {
+    background-color: #96D81C;
+}
+
+.unit-bar--arcane .unit-bar__fill {
+    background-color: #B935AE;
 }
 
 .unit-bar__value {
@@ -104,17 +164,16 @@
     right: 0;
     top: -4px;
     bottom: -4px;
-    font-size: 20px;
-    -unity-font-style: bold;
+    font-size: 13px;
     -unity-text-align: middle-center;
     -unity-text-outline-width: 1.5px;
     -unity-text-outline-color: #120D1C;
-    color: #FFFFFF;
+    color: #FFF6E6;
     padding: 0;
     margin: 0;
 }
 
 .unit-bar--resource .unit-bar__value {
-    font-size: 15px;
+    font-size: 11px;
     -unity-text-outline-width: 1.2px;
 }

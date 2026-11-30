@@ -19,7 +19,6 @@
     --chip-bg: #2A2E38;
     --chip-hover: #383D4A;
     --chip-border: #4A5060;
-    -unity-font-definition: url("project://database/Assets/TextMesh%20Pro/Fonts/LiberationSans.ttf");
 }
 
 .skills-panel-root--hidden {
