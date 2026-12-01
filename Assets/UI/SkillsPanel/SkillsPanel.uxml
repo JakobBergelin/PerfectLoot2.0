@@ -11,12 +11,6 @@
                 <ui:VisualElement class="sp-column">
                     <ui:Label text="Active Skills" class="sp-section-title" />
                     <ui:VisualElement name="activeSlots" class="sp-active-slots" />
-
-                    <ui:VisualElement class="sp-divider" />
-
-                    <ui:Label text="Passive Skills" class="sp-section-title" />
-                    <ui:VisualElement name="passiveSlots" class="sp-passive-slots" />
-                    <ui:VisualElement name="passivePicker" class="sp-picker sp-picker--hidden" />
                 </ui:VisualElement>
 
                 <!-- The skill wheel and the highlighted skill's card (ActiveSkillPicker) -->
@@ -25,10 +19,6 @@
             </ui:VisualElement>
 
             <ui:Label name="hint" text="Click a skill, then a slot · Press K to close" class="sp-hint" />
-        </ui:VisualElement>
-        <ui:VisualElement name="tooltip" class="sp-tooltip" picking-mode="Ignore">
-            <ui:Label name="tooltipTitle" class="sp-tooltip__title" picking-mode="Ignore" />
-            <ui:VisualElement name="tooltipBody" class="sp-tooltip__body" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

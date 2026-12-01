@@ -26,12 +26,17 @@ public static class PlayerNotices
         playerIndex >= 0 && playerIndex < _text.Length && Time.unscaledTime < _until[playerIndex] ? _text[playerIndex] : null;
 
     /// <summary>The key or button that opens the Skills panel for this player, e.g. "K".</summary>
-    public static string SkillsKey(int playerIndex)
+    public static string SkillsKey(int playerIndex) => KeyOf(playerIndex, "Skills");
+
+    /// <summary>The key or button that opens the Passives panel for this player, e.g. "P".</summary>
+    public static string PassivesKey(int playerIndex) => KeyOf(playerIndex, "Passives");
+
+    static string KeyOf(int playerIndex, string action)
     {
         var controls = GameInput.For(playerIndex);
-        var action = controls?.Actions.asset.FindAction("Player/Skills");
-        var label = action != null ? controls.Label(action) : "";
-        return string.IsNullOrEmpty(label) ? "the Skills key" : label;
+        var found = controls?.Actions.asset.FindAction("Player/" + action);
+        var label = found != null ? controls.Label(found) : "";
+        return string.IsNullOrEmpty(label) ? $"the {action} key" : label;
     }
 
     // Statics survive entering Play mode when domain reload is off

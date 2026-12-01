@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad6e2af46ab8a1747a5382a5e606749c, type: 3}
+  m_Name: Prowl
+  m_EditorClassIdentifier: Assembly-CSharp::Passives.ProwlPassive
+  Name: Prowl
+  Icon: {fileID: 21300000, guid: e5b5b6c3fad8405eb40e2f8f0bd3467e, type: 3}
+  Description: +25% movement speed while out of combat (8 seconds without taking damage).
+  PlayerSelectable: 1
+  Class: 3
+  Resource: 0
+  MovementSpeed: 0.25

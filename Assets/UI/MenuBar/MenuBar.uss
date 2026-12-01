@@ -58,6 +58,10 @@
     background-image: url("project://database/Assets/Data/Images/MenuIcons/Skills.png");
 }
 
+.menu-button--passives .menu-button__icon {
+    background-image: url("project://database/Assets/Data/Images/MenuIcons/Passives.png");
+}
+
 .menu-button--itemdatabase .menu-button__icon {
     background-image: url("project://database/Assets/Data/Images/MenuIcons/ItemDatabase.png");
 }

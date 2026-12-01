@@ -97,6 +97,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Passives",
+                    "type": "Button",
+                    "id": "3c6f2b8e-9a41-4d7e-b5c2-7e1f0a9d4b63",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "ItemDatabase",
                     "type": "Button",
                     "id": "1c55ad6d-a925-4e9f-9e60-b5161f64d081",
@@ -413,6 +422,28 @@
                     "processors": "",
                     "groups": "Gamepad",
                     "action": "Skills",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b8e24f51-6d3a-4c9f-a017-5e2d8c4b7f19",
+                    "path": "<Keyboard>/p",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Passives",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e41a7c90-2f5b-4e38-9d16-8b3f6a0c2d75",
+                    "path": "",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Passives",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

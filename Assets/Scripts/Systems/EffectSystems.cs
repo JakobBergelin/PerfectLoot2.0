@@ -162,7 +162,10 @@ public partial struct TimedEffectSystem : ISystem
     }
 }
 
-/// <summary>A unit chilled to the maximum stacks freezes: Chilled is disabled and Frozen applied.</summary>
+/// <summary>
+/// A unit chilled to the maximum stacks freezes: Chilled is disabled and Frozen applied. A freeze by a Deep Freeze
+/// wearer's chill (Chilled.Source) lasts its ExtraSeconds longer.
+/// </summary>
 [UpdateInGroup(typeof(EffectSystemGroup))]
 [BurstCompile]
 public partial struct ChillSystem : ISystem
@@ -175,11 +178,14 @@ public partial struct ChillSystem : ISystem
     {
         var settings = SystemAPI.GetSingleton<StatusEffectConfig>();
         var frozenLookup = SystemAPI.GetComponentLookup<Frozen>();
+        var deepFreezes = SystemAPI.GetComponentLookup<DeepFreeze>(true);
         foreach (var (chilled, entity) in SystemAPI.Query<RefRO<Chilled>>().WithEntityAccess())
         {
             if (chilled.ValueRO.Stacks < settings.ChillMaxStacks) continue;
             SystemAPI.SetComponentEnabled<Chilled>(entity, false);
-            if (frozenLookup.HasComponent(entity)) EffectApply.Refresh(frozenLookup, entity, settings.FrozenDuration);
+            var source = chilled.ValueRO.Source;
+            float duration = settings.FrozenDuration + (deepFreezes.HasComponent(source) ? deepFreezes[source].ExtraSeconds : 0f);
+            if (frozenLookup.HasComponent(entity)) EffectApply.Refresh(frozenLookup, entity, duration);
         }
     }
 }

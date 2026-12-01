@@ -36,6 +36,8 @@ public class CharacterSelectScreen
     VisualElement _startingSkills;
     Label _startingSkillsLabel;
     Button _createButton;
+    VisualElement _passiveGrid;
+    Label _passiveHint, _passiveDescription;
 
     readonly Dictionary<string, VisualElement> _rows = new Dictionary<string, VisualElement>();
     readonly Dictionary<string, Label> _rowTags = new Dictionary<string, Label>();
@@ -45,6 +47,8 @@ public class CharacterSelectScreen
     string _selectedGuid;
     ClassType _class;
     ResourceType _resource;
+    Passives.PassiveSkill _passive;     // The first passive picked in the create form
+    readonly Dictionary<Passives.PassiveSkill, Button> _passiveChoices = new Dictionary<Passives.PassiveSkill, Button>();
 
     static AccountManager Account => AccountManager.Instance;
 
@@ -94,6 +98,9 @@ public class CharacterSelectScreen
         _resourceDescription = root.Q<Label>("resourceDescription");
         _resourceInfo = root.Q<Label>("resourceInfo");
         _createButton = root.Q<Button>("createButton");
+        _passiveGrid = root.Q<VisualElement>("passiveGrid");
+        _passiveHint = root.Q<Label>("passiveHint");
+        _passiveDescription = root.Q<Label>("passiveDescription");
         var classGrid = root.Q<VisualElement>("classGrid");
         var resourceGrid = root.Q<VisualElement>("resourceGrid");
         var createCharacter = root.Q<Button>("createCharacterButton");
@@ -107,7 +114,7 @@ public class CharacterSelectScreen
         _skillTooltipTitle = root.Q<Label>("skillTooltipTitle");
         _skillTooltipBody = root.Q<VisualElement>("skillTooltipBody");
         if (_detailSkills == null || _detailPassives == null || _skillTooltip == null || _skillTooltipTitle == null || _skillTooltipBody == null ||
-            _startingSkills == null || _startingSkillsLabel == null)
+            _startingSkills == null || _startingSkillsLabel == null || _passiveGrid == null || _passiveHint == null || _passiveDescription == null)
             return false;
         if (_list == null || _noCharacters == null || _noSelection == null || _detailsView == null || _createView == null ||
             _deleteConfirm == null || _detailName == null || _detailClass == null || _detailResource == null ||
@@ -487,6 +494,7 @@ public class CharacterSelectScreen
         SetDescription(_classDescription, ClassAsset(type)?.Description);
         SetDescription(_classInfo, ClassInfo(ClassAsset(type)));
         ShowStartingSkills(type);
+        BuildPassiveChoices();
         UpdateCreateButton();
     }
 
@@ -512,6 +520,77 @@ public class CharacterSelectScreen
         foreach (var pair in _resourceChoices) pair.Value.EnableInClassList(SelectedChoiceClass, pair.Key == type);
         SetDescription(_resourceDescription, ResourceAsset(type)?.Description);
         SetDescription(_resourceInfo, ResourceInfo(ResourceAsset(type), withDescription: false));
+        BuildPassiveChoices();
+        UpdateCreateButton();
+    }
+
+    // ---------- First passive ----------
+
+    /// <summary>
+    /// The passives a new character of this class and resource picks its first from: the two only its class has, then
+    /// the two only its resource has (PassiveSkill.Class and Resource, from the game rig's passive list).
+    /// </summary>
+    public static List<Passives.PassiveSkill> FirstPassives(ClassType characterClass, ResourceType resource)
+    {
+        var rig = GameBootstrap.RigPrefab;
+        var manager = rig != null ? rig.GetComponentInChildren<PassiveSkillManager>(true) : null;
+        var picks = new List<Passives.PassiveSkill>();
+        if (manager == null || characterClass == ClassType.None || resource == ResourceType.None) return picks;
+        foreach (var passive in manager.AllPassives)
+            if (passive != null && passive.PlayerSelectable && passive.Class == characterClass && passive.Resource == ResourceType.None) picks.Add(passive);
+        foreach (var passive in manager.AllPassives)
+            if (passive != null && passive.PlayerSelectable && passive.Resource == resource && passive.Class == ClassType.None) picks.Add(passive);
+        return picks;
+    }
+
+    // The choices for the picked class and resource; a pick that isn't among them any more is dropped
+    void BuildPassiveChoices()
+    {
+        HideSkillTooltip();
+        _passiveGrid.Clear();
+        _passiveChoices.Clear();
+        var picks = FirstPassives(_class, _resource);
+        if (!picks.Contains(_passive)) _passive = null;
+        _passiveHint.text = _class == ClassType.None || _resource == ResourceType.None ? "Pick a class and a resource first"
+                          : picks.Count == 0 ? "No passives for this class and resource" : "";
+        _passiveHint.EnableInClassList(HiddenClass, _passiveHint.text.Length == 0);
+
+        foreach (var passive in picks)
+        {
+            var picked = passive;
+            string name = string.IsNullOrEmpty(passive.Name) ? passive.name : passive.Name;
+            var button = new Button(() => PickPassive(picked));
+            button.AddToClassList("cs-choice");
+            button.AddToClassList("cs-passive-choice");
+            var icon = new VisualElement { pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("cs-passive-choice__icon");
+            if (passive.Icon != null) icon.style.backgroundImage = new StyleBackground(passive.Icon);
+            var label = new Label(name) { pickingMode = PickingMode.Ignore };
+            label.AddToClassList("cs-passive-choice__name");
+            var tag = new Label(passive.Class != ClassType.None ? ClassName(passive.Class) : ResourceName(passive.Resource)) { pickingMode = PickingMode.Ignore };
+            tag.AddToClassList("cs-passive-choice__tag");
+            button.Add(icon);
+            button.Add(label);
+            button.Add(tag);
+            UiNav.Hover(button, () =>
+            {
+                _skillTooltipTitle.text = name;
+                _skillTooltipBody.Clear();
+                if (!string.IsNullOrEmpty(picked.Description))
+                    _skillTooltipBody.Add(new Label(picked.Description) { pickingMode = PickingMode.Ignore });
+                ShowSkillTooltip(button);
+            }, HideSkillTooltip);
+            _passiveGrid.Add(button);
+            _passiveChoices[passive] = button;
+        }
+        PickPassive(_passive);
+    }
+
+    void PickPassive(Passives.PassiveSkill passive)
+    {
+        _passive = passive;
+        foreach (var pair in _passiveChoices) pair.Value.EnableInClassList(SelectedChoiceClass, pair.Key == passive);
+        SetDescription(_passiveDescription, passive != null ? passive.Description : null);
         UpdateCreateButton();
     }
 
@@ -522,7 +601,7 @@ public class CharacterSelectScreen
         _nameError.text = taken ? "A character with this name already exists" : "";
         _nameError.EnableInClassList(HiddenClass, !taken);
         _createButton.SetEnabled(Account != null && AccountManager.IsValidName(name) && !taken &&
-                                 _class != ClassType.None && _resource != ResourceType.None);
+                                 _class != ClassType.None && _resource != ResourceType.None && _passive != null);
     }
 
     void Create()
@@ -537,9 +616,10 @@ public class CharacterSelectScreen
             UpdateCreateButton();
             return;
         }
-        // Only its class's starting skill: the others come with levels (ActiveSkillManager)
-        if (classAsset != null && classAsset.StartingSkill != null)
-            Account.SetSkills(character, new[] { classAsset.StartingSkill.Type.ToString(), "", "", "" }, null);
+        // Only its class's starting skill: the others come with levels (ActiveSkillManager). The picked passive in the first slot.
+        var startingSkills = classAsset != null && classAsset.StartingSkill != null ? new[] { classAsset.StartingSkill.Type.ToString(), "", "", "" } : null;
+        var passives = _passive != null ? new[] { _passive.Type.ToString(), "", "" } : null;
+        if (startingSkills != null || passives != null) Account.SetSkills(character, startingSkills, passives);
         _nameField.Blur();
         RebuildList();
         Select(character.Guid);

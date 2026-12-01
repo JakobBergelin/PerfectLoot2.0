@@ -15,5 +15,8 @@ MonoBehaviour:
   Name: Luminosity
   Icon: {fileID: 21300000, guid: 9d19a447218946d199e257cae6fc5acd, type: 3}
   Description: Critical hits heal players within 5 m of the target for 2 health.
+  PlayerSelectable: 1
+  Class: 6
+  Resource: 0
   HealValue: 2
   HealRadius: 5

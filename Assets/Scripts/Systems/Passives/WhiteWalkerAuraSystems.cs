@@ -115,7 +115,7 @@ public partial struct FrostAuraSystem : ISystem
             {
                 bool otherSide = wearerIsEnemy ? targetables.HasComponent(hit.Entity) : enemies.HasComponent(hit.Entity);
                 if (!otherSide || !chilled.HasComponent(hit.Entity)) continue;
-                EffectApply.AddChill(chilled, hit.Entity, a.ChillPerTick, settings.ChillMaxStacks, settings.ChillDuration);
+                EffectApply.AddChill(chilled, hit.Entity, a.ChillPerTick, settings.ChillMaxStacks, settings.ChillDuration, entity);
             }
         }
     }

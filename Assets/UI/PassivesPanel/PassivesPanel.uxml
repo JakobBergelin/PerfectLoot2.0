@@ -1,0 +1,31 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="PassivesPanel.uss" />
+    <ui:VisualElement name="passivesPanelRoot" class="passives-panel-root passives-panel-root--hidden" picking-mode="Ignore">
+        <ui:VisualElement name="panel" class="pp-panel">
+            <ui:Label name="title" text="Passives" class="pp-title" />
+
+            <!-- The three slots, then the class passive and the resource (always on); made by PassivesPanelHUD -->
+            <ui:VisualElement class="pp-top">
+                <ui:VisualElement name="slots" class="pp-slots" />
+                <ui:VisualElement class="pp-top-divider" />
+                <ui:VisualElement name="always" class="pp-slots" />
+            </ui:VisualElement>
+
+            <ui:VisualElement class="pp-main">
+                <!-- Class only, resource only and shared passives, each a grid; made by PassivesPanelHUD -->
+                <ui:ScrollView name="groups" class="pp-groups" />
+
+                <!-- The highlighted passive -->
+                <ui:VisualElement name="detail" class="pp-detail">
+                    <ui:VisualElement name="detailIcon" class="pp-detail__icon" />
+                    <ui:Label name="detailName" class="pp-detail__name" />
+                    <ui:Label name="detailTag" class="pp-detail__tag" />
+                    <ui:Label name="detailText" class="pp-detail__text" />
+                    <ui:Label name="detailAction" class="pp-detail__action" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:Label name="hint" class="pp-hint" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

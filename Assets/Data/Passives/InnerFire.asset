@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7831fe1852843cd4898e9b419b7601dc, type: 3}
+  m_Name: InnerFire
+  m_EditorClassIdentifier: Assembly-CSharp::Passives.InnerFirePassive
+  Name: Inner Fire
+  Icon: {fileID: 21300000, guid: cdcf5111e3b3459491df7b75c5515e3b, type: 3}
+  Description: When you are frozen you thaw at once. It then needs 20 seconds before it can thaw you again.
+  PlayerSelectable: 1
+  Class: 7
+  Resource: 0
+  Cooldown: 20

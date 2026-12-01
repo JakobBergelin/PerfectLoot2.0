@@ -79,6 +79,11 @@
                     <ui:VisualElement name="resourceGrid" class="cs-grid" />
                     <ui:Label name="resourceDescription" class="cs-description" />
                     <ui:Label name="resourceInfo" class="cs-class-info" />
+                    <!-- The first passive: the class's two and the resource's two (CharacterSelectScreen) -->
+                    <ui:Label text="First passive" class="cs-label" />
+                    <ui:Label name="passiveHint" text="Pick a class and a resource first" class="cs-description" />
+                    <ui:VisualElement name="passiveGrid" class="cs-grid" />
+                    <ui:Label name="passiveDescription" class="cs-description" />
                     <ui:VisualElement class="cs-spacer" />
                     <ui:VisualElement class="cs-row">
                         <ui:Button name="cancelCreateButton" text="Cancel" class="mm-button cs-row-button" />

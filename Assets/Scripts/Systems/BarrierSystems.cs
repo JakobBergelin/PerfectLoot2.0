@@ -28,6 +28,6 @@ public partial struct HitsAvoidedResetSystem : ISystem
     public void OnUpdate(ref SystemState state)
     {
         foreach (var avoided in SystemAPI.Query<RefRW<HitsAvoided>>())
-            avoided.ValueRW.Count = 0;
+            avoided.ValueRW = default;
     }
 }

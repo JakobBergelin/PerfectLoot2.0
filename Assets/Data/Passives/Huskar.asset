@@ -16,3 +16,5 @@ MonoBehaviour:
   Icon: {fileID: 21300000, guid: c186127ad788422684904f03c3e8a1ac, type: 3}
   Description: 'Skills cost health instead of resource. '
   PlayerSelectable: 1
+  Class: 7
+  Resource: 0

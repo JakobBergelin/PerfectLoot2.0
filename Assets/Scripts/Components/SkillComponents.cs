@@ -403,6 +403,7 @@ public struct TimezoneField : IComponentData
     public float TimeRemaining;
     public int ChillPerTick;
     public float ProjectileSlow;    // 0.8 = 80% slower
+    public Entity Owner;            // The caster: its chill counts as theirs (Deep Freeze)
 }
 
 /// <summary>

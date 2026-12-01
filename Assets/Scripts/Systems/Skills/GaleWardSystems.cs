@@ -80,7 +80,7 @@ public partial struct GaleWardSystem : ISystem
             {
                 if (!chilledLookup.HasComponent(hit.Entity) || !SystemAPI.HasComponent<LocalTransform>(hit.Entity)) continue;
                 if (math.distancesq(SystemAPI.GetComponent<LocalTransform>(hit.Entity).Position.xz, position.xz) < inner * inner) continue;
-                EffectApply.AddChill(chilledLookup, hit.Entity, w.ChillPerTick, settings.ChillMaxStacks, settings.ChillDuration);
+                EffectApply.AddChill(chilledLookup, hit.Entity, w.ChillPerTick, settings.ChillMaxStacks, settings.ChillDuration, entity);
             }
         }
     }

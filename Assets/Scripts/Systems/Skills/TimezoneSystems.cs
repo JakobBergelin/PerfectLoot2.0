@@ -24,23 +24,23 @@ public partial struct TimezoneSystem : ISystem
             timezone.ValueRW.Elapsed = math.min(timezone.ValueRO.Elapsed + deltaTime, SkillUtil.Cooldown(timezone.ValueRO.Cooldown, stats.ValueRO.Value));
 
         // Casts requested by effects (e.g. Cascade): an extra field, the cooldown untouched
-        foreach (var (timezone, transform, skillBuffer, requests, stats) in
+        foreach (var (timezone, transform, skillBuffer, requests, stats, entity) in
                  SystemAPI.Query<RefRO<Timezone>, RefRO<LocalTransform>, DynamicBuffer<Skill>, DynamicBuffer<SkillCastRequest>, RefRO<CalculatedStats>>()
-                          .WithOptions(EntityQueryOptions.IgnoreComponentEnabledState))
+                          .WithOptions(EntityQueryOptions.IgnoreComponentEnabledState).WithEntityAccess())
         {
             while (SkillUtil.TryTakeRequest(requests, SkillType.Timezone, out var request))
             {
-                Place(commandBuffer, timezone.ValueRO, stats.ValueRO.Value, transform.ValueRO.Position);
+                Place(commandBuffer, timezone.ValueRO, stats.ValueRO.Value, transform.ValueRO.Position, entity);
                 SkillUtil.MarkUsed(skillBuffer, SkillType.Timezone, request.AutoCast);
             }
         }
 
-        foreach (var (timezone, transform, skillBuffer, stats) in SystemAPI.Query<RefRW<Timezone>, RefRO<LocalTransform>, DynamicBuffer<Skill>, RefRO<CalculatedStats>>())
+        foreach (var (timezone, transform, skillBuffer, stats, entity) in SystemAPI.Query<RefRW<Timezone>, RefRO<LocalTransform>, DynamicBuffer<Skill>, RefRO<CalculatedStats>>().WithEntityAccess())
         {
             ref var t = ref timezone.ValueRW;
             if (t.Elapsed < SkillUtil.Cooldown(t.Cooldown, stats.ValueRO.Value)) continue;
             t.Elapsed = 0f;
-            Place(commandBuffer, t, stats.ValueRO.Value, transform.ValueRO.Position);
+            Place(commandBuffer, t, stats.ValueRO.Value, transform.ValueRO.Position, entity);
             SkillUtil.MarkUsed(skillBuffer, SkillType.Timezone);
         }
 
@@ -60,11 +60,11 @@ public partial struct TimezoneSystem : ISystem
     }
 
     // A field where the caster stands
-    static void Place(EntityCommandBuffer commandBuffer, in Timezone t, StatBlock statBlock, float3 position)
+    static void Place(EntityCommandBuffer commandBuffer, in Timezone t, StatBlock statBlock, float3 position, Entity owner)
     {
         var newEntity = commandBuffer.CreateEntity();
         commandBuffer.AddComponent(newEntity, new LocalTransform{Position = position, Rotation = quaternion.identity, Scale = 1f});
-        commandBuffer.AddComponent(newEntity, new TimezoneField{Radius = t.Radius * statBlock.AreaMultiplier, TimeRemaining = t.Duration, ChillPerTick = t.ChillPerTick, ProjectileSlow = t.ProjectileSlow});
+        commandBuffer.AddComponent(newEntity, new TimezoneField{Radius = t.Radius * statBlock.AreaMultiplier, TimeRemaining = t.Duration, ChillPerTick = t.ChillPerTick, ProjectileSlow = t.ProjectileSlow, Owner = owner});
     }
 }
 
@@ -150,7 +150,7 @@ public partial struct TimezoneFieldSystem : ISystem
             foreach (var hit in hits)
             {
                 if (!SystemAPI.HasComponent<Enemy>(hit.Entity) || !chilled.Add(hit.Entity)) continue;
-                EffectApply.AddChill(chilledLookup, hit.Entity, active.Field.ChillPerTick, settings.ChillMaxStacks, settings.ChillDuration);
+                EffectApply.AddChill(chilledLookup, hit.Entity, active.Field.ChillPerTick, settings.ChillMaxStacks, settings.ChillDuration, active.Field.Owner);
             }
         }
     }

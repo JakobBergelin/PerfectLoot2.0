@@ -15,3 +15,6 @@ MonoBehaviour:
   Name: Ghost
   Icon: {fileID: 21300000, guid: 7685f81f9b884409b59c40fcc941a527, type: 3}
   Description: While Invulnerable you drift through enemies, and they drift through you.
+  PlayerSelectable: 1
+  Class: 4
+  Resource: 0

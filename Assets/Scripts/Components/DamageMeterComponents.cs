@@ -77,6 +77,8 @@ public enum DamageLabel
     Stampede,       // Rushwind Treads' dash hits
     Frenzy,         // Frenzy's extra strikes on a second enemy
     Trample,
+    Transfusion,    // Transfusion's healing from resource spent
+    SoulHarvest,    // Soul Harvest's healing from nearby deaths
 }
 
 public static class SkillDamageLabel

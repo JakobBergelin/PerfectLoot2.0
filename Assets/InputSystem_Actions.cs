@@ -193,6 +193,16 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""priority"": 0
                 },
                 {
+                    ""name"": ""Passives"",
+                    ""type"": ""Button"",
+                    ""id"": ""3c6f2b8e-9a41-4d7e-b5c2-7e1f0a9d4b63"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
                     ""name"": ""ItemDatabase"",
                     ""type"": ""Button"",
                     ""id"": ""1c55ad6d-a925-4e9f-9e60-b5161f64d081"",
@@ -515,6 +525,28 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": ""Gamepad"",
                     ""action"": ""Skills"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b8e24f51-6d3a-4c9f-a017-5e2d8c4b7f19"",
+                    ""path"": ""<Keyboard>/p"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""Passives"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""e41a7c90-2f5b-4e38-9d16-8b3f6a0c2d75"",
+                    ""path"": """",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Gamepad"",
+                    ""action"": ""Passives"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1232,6 +1264,7 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         m_Player_Skill4 = m_Player.FindAction("Skill4", throwIfNotFound: true);
         m_Player_Inventory = m_Player.FindAction("Inventory", throwIfNotFound: true);
         m_Player_Skills = m_Player.FindAction("Skills", throwIfNotFound: true);
+        m_Player_Passives = m_Player.FindAction("Passives", throwIfNotFound: true);
         m_Player_ItemDatabase = m_Player.FindAction("ItemDatabase", throwIfNotFound: true);
         m_Player_Statistics = m_Player.FindAction("Statistics", throwIfNotFound: true);
         m_Player_ItemReview = m_Player.FindAction("ItemReview", throwIfNotFound: true);
@@ -1341,6 +1374,7 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_Skill4;
     private readonly InputAction m_Player_Inventory;
     private readonly InputAction m_Player_Skills;
+    private readonly InputAction m_Player_Passives;
     private readonly InputAction m_Player_ItemDatabase;
     private readonly InputAction m_Player_Statistics;
     private readonly InputAction m_Player_ItemReview;
@@ -1398,6 +1432,10 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/Skills".
         /// </summary>
         public InputAction @Skills => m_Wrapper.m_Player_Skills;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/Passives".
+        /// </summary>
+        public InputAction @Passives => m_Wrapper.m_Player_Passives;
         /// <summary>
         /// Provides access to the underlying input action "Player/ItemDatabase".
         /// </summary>
@@ -1478,6 +1516,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @Skills.started += instance.OnSkills;
             @Skills.performed += instance.OnSkills;
             @Skills.canceled += instance.OnSkills;
+            @Passives.started += instance.OnPassives;
+            @Passives.performed += instance.OnPassives;
+            @Passives.canceled += instance.OnPassives;
             @ItemDatabase.started += instance.OnItemDatabase;
             @ItemDatabase.performed += instance.OnItemDatabase;
             @ItemDatabase.canceled += instance.OnItemDatabase;
@@ -1537,6 +1578,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             @Skills.started -= instance.OnSkills;
             @Skills.performed -= instance.OnSkills;
             @Skills.canceled -= instance.OnSkills;
+            @Passives.started -= instance.OnPassives;
+            @Passives.performed -= instance.OnPassives;
+            @Passives.canceled -= instance.OnPassives;
             @ItemDatabase.started -= instance.OnItemDatabase;
             @ItemDatabase.performed -= instance.OnItemDatabase;
             @ItemDatabase.canceled -= instance.OnItemDatabase;
@@ -1925,6 +1969,13 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnSkills(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Passives" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnPassives(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "ItemDatabase" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

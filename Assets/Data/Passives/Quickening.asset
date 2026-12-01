@@ -15,4 +15,7 @@ MonoBehaviour:
   Name: Quickening
   Icon: {fileID: 21300000, guid: 3532b026cdc348e6928b4fc04007cdaa, type: 3}
   Description: Gain cooldown reduction from Agility, with diminishing returns (+20% at 50 Agility, +33% at 100).
+  PlayerSelectable: 1
+  Class: 9
+  Resource: 0
   CooldownPerAgility: 0.005

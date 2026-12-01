@@ -11,8 +11,16 @@ namespace Passives
         [TextArea] public string Description;
         [Tooltip("Players can equip it. Off: only for companions and enemies that list it.")]
         public bool PlayerSelectable = true;
+        [Tooltip("Only characters of this class can pick it. None: every class.")]
+        public ClassType Class;
+        [Tooltip("Only characters with this resource can pick it. None: every resource.")]
+        public ResourceType Resource;
 
         public abstract PassiveType Type { get; }
+
+        /// <summary>Whether a player character of this class and resource can pick it.</summary>
+        public bool PickableBy(ClassType characterClass, ResourceType resource) =>
+            PlayerSelectable && (Class == ClassType.None || Class == characterClass) && (Resource == ResourceType.None || Resource == resource);
 
         /// <summary>Adds this passive's component to the entity (a player, companion or enemy), or refreshes its values if already present.</summary>
         public abstract void Apply(EntityManager entityManager, Entity entity);

@@ -110,7 +110,7 @@ public partial struct ColdSnapSystem : ISystem
         foreach (var hit in hits)
         {
             if (hit.Entity == entity || !enemies.HasComponent(hit.Entity)) continue;
-            EffectApply.AddChill(chilledLookup, hit.Entity, chill, settings.ChillMaxStacks, settings.ChillDuration);
+            EffectApply.AddChill(chilledLookup, hit.Entity, chill, settings.ChillMaxStacks, settings.ChillDuration, entity);
         }
     }
 }

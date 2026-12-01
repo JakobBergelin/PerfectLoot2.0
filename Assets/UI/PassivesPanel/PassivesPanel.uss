@@ -1,0 +1,311 @@
+/* Variables and font on the panel's own root so everything inherits them (the Skills panel's colours) */
+.passives-panel-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    --panel-bg: rgba(20, 22, 28, 0.95);
+    --panel-border: #3A3F4B;
+    --card-bg: rgba(10, 11, 14, 0.9);
+    --card-bg-hover: rgba(40, 44, 54, 0.95);
+    --card-border: #3A3F4B;
+    --divider: #2C3039;
+    --text-color: #F2F2F2;
+    --text-muted: #A8ADB8;
+    --accent: #E0A020;
+    --class-color: #B08CE8;
+    --resource-color: #4FC4A8;
+}
+
+.passives-panel-root--hidden {
+    display: none;
+}
+
+.pp-panel {
+    width: 92%;
+    max-width: 1120px;
+    height: 90%;
+    max-height: 760px;
+    padding: 16px 20px;
+    background-color: var(--panel-bg);
+    border-width: 2px;
+    border-color: var(--panel-border);
+    border-radius: 8px;
+}
+
+.pp-title {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: var(--accent);
+    -unity-text-align: middle-center;
+    padding: 0;
+    margin: 0 0 8px 0;
+}
+
+/* Top row: slots | class passive and resource */
+.pp-top {
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom-width: 1px;
+    border-color: var(--divider);
+}
+
+.pp-top-divider {
+    width: 1px;
+    align-self: stretch;
+    margin: 0 18px;
+    background-color: var(--divider);
+}
+
+.pp-slots {
+    flex-direction: row;
+}
+
+.pp-slot {
+    width: 112px;
+    align-items: center;
+    padding: 6px;
+    margin: 0 4px;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 6px;
+}
+
+.pp-slot:hover {
+    background-color: var(--card-bg-hover);
+}
+
+/* The slot the next picked passive goes in */
+.pp-slot--target {
+    border-color: var(--accent);
+}
+
+.pp-slot__icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 32px;
+    border-width: 2px;
+    border-color: var(--card-border);
+    background-color: rgba(0, 0, 0, 0.5);
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.pp-slot__name {
+    font-size: 13px;
+    color: var(--text-color);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 6px 0 0 0;
+    padding: 0;
+}
+
+.pp-slot__sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    -unity-text-align: middle-center;
+    margin: 2px 0 0 0;
+    padding: 0;
+}
+
+/* A slot the character's level hasn't opened yet */
+.pp-slot--locked {
+    opacity: 0.45;
+}
+
+.pp-slot--locked:hover {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.pp-slot--locked .pp-slot__icon {
+    border-color: rgba(255, 255, 255, 0.25);
+    background-color: rgba(0, 0, 0, 0.25);
+}
+
+/* The class passive and the resource: always on, can't be changed */
+.pp-slot--always:hover {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.pp-slot--always .pp-slot__icon {
+    border-color: var(--accent);
+}
+
+.pp-slot--always .pp-slot__sub {
+    color: var(--accent);
+}
+
+/* Grids on the left, the detail card on the right */
+.pp-main {
+    flex-grow: 1;
+    flex-direction: row;
+    min-height: 0;
+}
+
+.pp-groups {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.pp-group {
+    margin-bottom: 10px;
+}
+
+.pp-group__title {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: var(--text-color);
+    padding: 0;
+    margin: 0 0 4px 4px;
+}
+
+.pp-group--class .pp-group__title {
+    color: var(--class-color);
+}
+
+.pp-group--resource .pp-group__title {
+    color: var(--resource-color);
+}
+
+.pp-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.pp-tile {
+    width: 92px;
+    align-items: center;
+    padding: 6px 4px;
+    margin: 2px;
+    background-color: var(--card-bg);
+    border-width: 2px;
+    border-color: var(--card-border);
+    border-radius: 6px;
+}
+
+.pp-tile:hover {
+    background-color: var(--card-bg-hover);
+}
+
+.pp-group--class .pp-tile {
+    border-color: rgba(176, 140, 232, 0.55);
+}
+
+.pp-group--resource .pp-tile {
+    border-color: rgba(79, 196, 168, 0.55);
+}
+
+.pp-tile__icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 4px;
+    background-color: rgba(0, 0, 0, 0.5);
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.pp-tile__name {
+    font-size: 12px;
+    color: var(--text-color);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 4px 0 0 0;
+    padding: 0;
+}
+
+/* Equipped: gold border and its slot's number in the corner */
+.pp-tile--equipped {
+    border-color: var(--accent);
+}
+
+.pp-group--class .pp-tile--equipped,
+.pp-group--resource .pp-tile--equipped {
+    border-color: var(--accent);
+}
+
+.pp-tile__badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 18px;
+    padding: 0 4px;
+    font-size: 11px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: #14161C;
+    background-color: var(--accent);
+    border-radius: 9px;
+    display: none;
+}
+
+.pp-tile--equipped .pp-tile__badge {
+    display: flex;
+}
+
+.pp-detail {
+    width: 300px;
+    flex-shrink: 0;
+    margin-left: 14px;
+    padding: 14px;
+    align-items: center;
+    background-color: var(--card-bg);
+    border-width: 1px;
+    border-color: var(--card-border);
+    border-radius: 6px;
+}
+
+.pp-detail__icon {
+    width: 96px;
+    height: 96px;
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.5);
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.pp-detail__name {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--accent);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    margin: 10px 0 0 0;
+    padding: 0;
+}
+
+.pp-detail__tag {
+    font-size: 12px;
+    color: var(--text-muted);
+    -unity-text-align: middle-center;
+    margin: 2px 0 10px 0;
+    padding: 0;
+}
+
+.pp-detail__text {
+    font-size: 14px;
+    color: var(--text-color);
+    white-space: normal;
+    align-self: stretch;
+    margin: 0;
+    padding: 0;
+}
+
+.pp-detail__action {
+    font-size: 12px;
+    color: var(--accent);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin: 14px 0 0 0;
+    padding: 0;
+}
+
+.pp-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    -unity-text-align: middle-center;
+    margin: 10px 0 0 0;
+    padding: 0;
+}

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c15c690902b6b8a44a170b911a2915af, type: 3}
+  m_Name: Expanse
+  m_EditorClassIdentifier: Assembly-CSharp::Passives.ExpansePassive
+  Name: Expanse
+  Icon: {fileID: 21300000, guid: 591fb4cf81514960a525c3fb45600b52, type: 3}
+  Description: Gain 0.5% area of effect for each point of Intelligence.
+  PlayerSelectable: 1
+  Class: 2
+  Resource: 0
+  AreaPerIntelligence: 0.005

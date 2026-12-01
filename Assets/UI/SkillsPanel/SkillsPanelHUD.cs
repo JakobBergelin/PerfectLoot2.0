@@ -2,18 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ActiveSkills;
-using Passives;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Unity.Mathematics;
 using UnityEngine.UIElements;
 
 /// <summary>
-/// Skills panel toggled with the Skills action (K), over the whole screen: the active and passive slots on the left,
-/// the skill wheel (ActiveSkillPicker: every skill by its requirements, equipped ones with their slot's key) in the
-/// middle and the highlighted skill's card on the right. In town and at difficulty 1 (GameArea.CanChangeLoadout), clicking a skill and then an active slot (or pressing
-/// that slot's key) equips it there, swapping with the slot that had it; clicking a passive slot opens a list of the
-/// passives that aren't in another slot; passive slots the character's level hasn't opened show their unlock level.
+/// Skills panel toggled with the Skills action (K), over the whole screen: the active skill slots on the left, the skill
+/// wheel (ActiveSkillPicker: every skill by its requirements, equipped ones with their slot's key) in the middle and the
+/// highlighted skill's card on the right. In town and at difficulty 1 (GameArea.CanChangeLoadout), clicking a skill and then a slot (or pressing
+/// that slot's key) equips it there, swapping with the slot that had it. Passives have their own panel (PassivesPanelHUD).
 /// Skills new to the character have a green "New" badge until the panel closes. Elsewhere it's look-only. Filter chips over it dim the wheel's skills that
 /// don't match: Show (All, Available, Equipped), Element (any of the chosen), Type (all of the chosen tags) and a name
 /// search; they reset to Available each time it opens. One for both players: whoever opens it has it (their
@@ -31,8 +29,6 @@ public class SkillsPanelHUD : MonoBehaviour
     GameInput.PlayerControls Controls => GameInput.For(_owner);
 
     const string HiddenClass = "skills-panel-root--hidden";
-    const string PickerHiddenClass = "sp-picker--hidden";
-    const string TooltipVisibleClass = "sp-tooltip--visible";
     const string ChooseClass = "sp-card--choose";
     const string TownHint = "Click a skill, then a slot · Press K to close";
     const string ChooseHint = "Click a slot or press its key · Esc to cancel";
@@ -51,24 +47,15 @@ public class SkillsPanelHUD : MonoBehaviour
     static readonly SkillTags[] FilterTypes =
         ((SkillTags[])Enum.GetValues(typeof(SkillTags))).Where(tag => tag != SkillTags.None && (tag & ElementTags) == 0).ToArray();
 
-    /// <summary>One slot in the panel; active and passive slots only differ in these delegates and their look.</summary>
+    /// <summary>One active skill slot in the panel.</summary>
     class SlotView
     {
         public VisualElement Element;
         public VisualElement Icon;
         public Label Name;
-        public Label Key;                               // Active slots: the key that uses it
-        public string SelectedClass;
-        public VisualElement Picker;
-        public Func<ScriptableObject> GetEquipped;
-        public Action<ScriptableObject> Equip;
-        public Func<IEnumerable<ScriptableObject>> GetPool;
-        public Func<ScriptableObject, int> TypeOf;      // Skills of the same type can't be in two slots
-        public List<SlotView> Group;                    // The slots sharing this picker
-        public int UnlockLevel;                         // Passive slots: the level that opens it (0: always open)
-        public Func<bool> IsLocked;                     // Passive slots: not open at the character's level yet
-        public ScriptableObject Shown;
-        public bool ShownLocked;
+        public Label Key;                               // The key that uses it
+        public Func<ActiveSkill> GetEquipped;
+        public ActiveSkill Shown;
         public bool ShownOnce;
     }
 
@@ -80,14 +67,7 @@ public class SkillsPanelHUD : MonoBehaviour
     VisualElement _root, _panel;
     ActiveSkillPicker _wheel;      // Made in Bind: UI elements can't be made while the component is constructed
     Label _hint;
-    VisualElement _tooltip;
-    Label _tooltipTitle;
-    VisualElement _tooltipBody;
     readonly List<SlotView> _activeSlots = new List<SlotView>();
-    readonly List<SlotView> _passiveSlots = new List<SlotView>();
-    SlotView _classPassive;     // The class's own passive, beside the slots: always on, can't be changed
-    SlotView _resource;         // The character's resource and how it works, beside the class passive
-    SlotView _selected;         // The passive slot whose picker is open
     ActiveSkill _pending;       // The skill clicked on the wheel, waiting for a slot
     bool _wheelDirty = true;
     float3 _shownAttributes;
@@ -158,24 +138,17 @@ public class SkillsPanelHUD : MonoBehaviour
         _root = root.Q<VisualElement>("skillsPanelRoot");
         _panel = root.Q<VisualElement>("panel");
         var activeContainer = root.Q<VisualElement>("activeSlots");
-        var passiveContainer = root.Q<VisualElement>("passiveSlots");
-        var passivePicker = root.Q<VisualElement>("passivePicker");
         var wheelHolder = root.Q<VisualElement>("wheelHolder");
         var cardHolder = root.Q<VisualElement>("cardHolder");
         var filters = root.Q<VisualElement>("filters");
-        _tooltip = root.Q<VisualElement>("tooltip");
-        _tooltipTitle = root.Q<Label>("tooltipTitle");
-        _tooltipBody = root.Q<VisualElement>("tooltipBody");
         _hint = root.Q<Label>("hint");
-        if (_root == null || _panel == null || activeContainer == null || passiveContainer == null || passivePicker == null || _tooltip == null ||
-            _hint == null || wheelHolder == null || cardHolder == null || filters == null)
+        if (_root == null || _panel == null || activeContainer == null || _hint == null || wheelHolder == null || cardHolder == null || filters == null)
         {
             Debug.LogError("SkillsPanelHUD: SkillsPanel.uxml is missing elements. Is it the Panel Renderer's Source Asset?", this);
             return false;
         }
 
         UiNav.Register(_root);
-        _selected = null;
         _pending = null;
         if (_wheel == null) _wheel = new ActiveSkillPicker();
         wheelHolder.Clear();
@@ -186,7 +159,6 @@ public class SkillsPanelHUD : MonoBehaviour
         _wheel.Picked = PickOnWheel;
         BuildFilters(filters);
         BuildActiveSlots(activeContainer);
-        BuildPassiveSlots(passiveContainer, passivePicker);
         _wheelDirty = true;
         return true;
     }
@@ -200,22 +172,17 @@ public class SkillsPanelHUD : MonoBehaviour
 
         if (!_bound || !_open) return;
 
-        // Esc or B: lets go of the chosen skill first, then closes the passive picker, then the panel
+        // Esc or B: lets go of the chosen skill first, then closes the panel
         if (Menus.BackPressed && !Menus.IsTyping)
         {
             if (_pending != null) SetPending(null);
-            else if (_selected != null) SelectPassive(null);
             else SetOpen(false);
             return;
         }
         // Skills can't be changed everywhere; elsewhere the panel is look-only
         bool canChange = GameArea.CanChangeLoadout;
         bool gamepad = Nav.UsingGamepad;
-        if (!canChange && (_pending != null || _selected != null))
-        {
-            SetPending(null);
-            SelectPassive(null);
-        }
+        if (!canChange && _pending != null) SetPending(null);
         _hint.text = !canChange ? (gamepad ? GamepadLookOnlyHint : LookOnlyHint)
                    : _pending != null ? (gamepad ? GamepadChooseHint : ChooseHint)
                    : gamepad ? GamepadTownHint : TownHint;
@@ -251,14 +218,6 @@ public class SkillsPanelHUD : MonoBehaviour
             int stance = slot != null && !slot.IsEmpty && slot.EquippedSkill.Type == SkillType.Stances ? slot.Variant : -1;
             for (int s = 0; s < StanceClasses.Length; s++) _activeSlots[i].Element.EnableInClassList(StanceClasses[s], stance == s);
         }
-        foreach (var view in _passiveSlots) RefreshSlot(view);
-        RefreshSlot(_classPassive);
-        _classPassive.Element.style.display = _classPassive.Shown != null ? DisplayStyle.Flex : DisplayStyle.None;
-        RefreshSlot(_resource);
-        _resource.Element.style.display = _resource.Shown != null ? DisplayStyle.Flex : DisplayStyle.None;
-        // No icons for resources: a disc in its bar colour
-        if (_resource.Shown is Characters.ResourceDefinition resource && resource.Icon == null)
-            _resource.Icon.style.backgroundColor = ResourceColors.Of(resource.Type);
 
         // The wheel again when a slot changed or the attributes did
         if (math.any(CurrentAttributes() != _shownAttributes) || SkillTooltip.CurrentGear(_owner) != _shownGear) _wheelDirty = true;
@@ -280,9 +239,6 @@ public class SkillsPanelHUD : MonoBehaviour
             _owner = player;
             // Their slots and skills now
             foreach (var view in _activeSlots) view.ShownOnce = false;
-            foreach (var view in _passiveSlots) view.ShownOnce = false;
-            if (_classPassive != null) _classPassive.ShownOnce = false;
-            if (_resource != null) _resource.ShownOnce = false;
             _keyVersion = -1;
         }
         SetOpen(open);
@@ -296,9 +252,7 @@ public class SkillsPanelHUD : MonoBehaviour
         Menus.SetOpen(this, open);
         if (!_bound) return;
         _root.EnableInClassList(HiddenClass, !open);
-        SelectPassive(null);
         SetPending(null);
-        HideTooltip();
         if (open) Nav.Register(_root);
         Nav.SetScope(this, _panel, open);
         if (!open) return;
@@ -321,12 +275,7 @@ public class SkillsPanelHUD : MonoBehaviour
         for (int i = 0; i < 4; i++)
         {
             int index = i;
-            var view = new SlotView
-            {
-                SelectedClass = "sp-card--selected",
-                Group = _activeSlots,
-                GetEquipped = () => ActiveSlot(index)?.EquippedSkill,
-            };
+            var view = new SlotView { GetEquipped = () => ActiveSlot(index)?.EquippedSkill };
 
             view.Element = new VisualElement();
             view.Element.AddToClassList("sp-card");
@@ -361,81 +310,11 @@ public class SkillsPanelHUD : MonoBehaviour
         }
     }
 
-    void BuildPassiveSlots(VisualElement container, VisualElement picker)
-    {
-        container.Clear();
-        _passiveSlots.Clear();
-        for (int i = 0; i < 3; i++)
-        {
-            int index = i;
-            var view = new SlotView
-            {
-                SelectedClass = "sp-passive--selected",
-                Picker = picker,
-                Group = _passiveSlots,
-                GetEquipped = () => PassiveSlot(index)?.EquippedPassive,
-                Equip = passive => PassiveSlot(index)?.EquipPassive((PassiveSkill)passive),
-                GetPool = () => PassiveSkillManager.For(_owner) != null ? PassiveSkillManager.For(_owner).SelectablePassives : null,
-                TypeOf = passive => (int)((PassiveSkill)passive).Type,
-                UnlockLevel = PassiveSkillManager.SlotUnlockLevels[index],
-                IsLocked = () => PassiveSkillManager.For(_owner) != null && !PassiveSkillManager.For(_owner).IsUnlocked(index),
-            };
-
-            view.Element = new VisualElement();
-            view.Element.AddToClassList("sp-passive");
-            view.Icon = new VisualElement { pickingMode = PickingMode.Ignore };
-            view.Icon.AddToClassList("sp-passive__icon");
-            view.Name = new Label { pickingMode = PickingMode.Ignore };
-            view.Name.AddToClassList("sp-passive__name");
-            view.Element.Add(view.Icon);
-            view.Element.Add(view.Name);
-
-            Action click = () => SelectPassive(_selected == view || !GameArea.CanChangeLoadout || view.IsLocked() ? null : view);
-            view.Element.RegisterCallback<ClickEvent>(_ => click());
-            UiNav.Clickable(view.Element, click);
-            UiNav.Hover(view.Element, () => ShowTooltip(view.IsLocked() ? null : view.GetEquipped(), view.Element), HideTooltip);
-            container.Add(view.Element);
-            _passiveSlots.Add(view);
-        }
-
-        // The class passive and the resource: shown like passives, tagged, with a tooltip but no picker
-        _classPassive = InfoTile(container, "Class",
-            () => CharacterManager.For(_owner) != null && CharacterManager.For(_owner).Class != null ? CharacterManager.For(_owner).Class.ClassPassive : null);
-        _resource = InfoTile(container, "Resource", () => CharacterManager.For(_owner) != null ? CharacterManager.For(_owner).Resource : null);
-    }
-
-    SlotView InfoTile(VisualElement container, string tagText, Func<ScriptableObject> getShown)
-    {
-        var view = new SlotView { GetEquipped = getShown };
-        view.Element = new VisualElement();
-        view.Element.AddToClassList("sp-passive");
-        view.Element.AddToClassList("sp-passive--class");
-        view.Icon = new VisualElement { pickingMode = PickingMode.Ignore };
-        view.Icon.AddToClassList("sp-passive__icon");
-        view.Name = new Label { pickingMode = PickingMode.Ignore };
-        view.Name.AddToClassList("sp-passive__name");
-        var tag = new Label(tagText) { pickingMode = PickingMode.Ignore };
-        tag.AddToClassList("sp-passive__class-tag");
-        view.Element.Add(view.Icon);
-        view.Element.Add(view.Name);
-        view.Element.Add(tag);
-        UiNav.Hover(view.Element, () => ShowTooltip(view.GetEquipped(), view.Element), HideTooltip);
-        container.Add(view.Element);
-        return view;
-    }
-
     ActiveSkillSlot ActiveSlot(int index)
     {
         var manager = ActiveSkillManager.For(_owner);
         if (manager == null) return null;
         return index switch { 0 => manager.Slot1, 1 => manager.Slot2, 2 => manager.Slot3, _ => manager.Slot4 };
-    }
-
-    PassiveSkillSlot PassiveSlot(int index)
-    {
-        var manager = PassiveSkillManager.For(_owner);
-        if (manager == null) return null;
-        return index switch { 0 => manager.Slot1, 1 => manager.Slot2, _ => manager.Slot3 };
     }
 
     string KeyLabel(int index)
@@ -447,22 +326,16 @@ public class SkillsPanelHUD : MonoBehaviour
     void RefreshSlot(SlotView view)
     {
         var skill = view.GetEquipped();
-        bool locked = view.IsLocked != null && view.IsLocked();
-        if (view.ShownOnce && skill == view.Shown && locked == view.ShownLocked) return;
+        if (view.ShownOnce && skill == view.Shown) return;
         view.Shown = skill;
-        view.ShownLocked = locked;
         view.ShownOnce = true;
 
-        // A locked passive slot keeps a passive saved from before, but doesn't show (or apply) it
-        Describe(locked ? null : skill, out var name, out var icon, out _);
-        view.Name.text = locked ? $"Unlocks at level {view.UnlockLevel}" : skill == null ? "Empty" : name;
+        Describe(skill, out var name, out var icon, out _);
+        view.Name.text = skill == null ? "Empty" : name;
         view.Icon.style.backgroundImage = icon != null ? new StyleBackground(icon) : new StyleBackground(StyleKeyword.None);
-        view.Element.EnableInClassList("sp-passive--locked", locked);
-        if (locked && _selected == view) SelectPassive(null);
 
-        // An active slot changed: the wheel's keys; a passive slot's picker that's open: its choices
-        if (view.Group == _activeSlots) _wheelDirty = true;
-        if (_selected == view) BuildPassivePicker(view);
+        // A slot changed: the wheel's keys
+        _wheelDirty = true;
     }
 
     // ---------- Filters ----------
@@ -645,7 +518,6 @@ public class SkillsPanelHUD : MonoBehaviour
     {
         _wheel.Highlight(skill);
         if (!GameArea.CanChangeLoadout) return;
-        SelectPassive(null);
         SetPending(_pending == skill ? null : skill);
         // A controller goes to the slots to pick one
         if (_pending != null && Nav.UsingGamepad && _activeSlots.Count > 0) Nav.Focus(_activeSlots[0].Element);
@@ -693,138 +565,10 @@ public class SkillsPanelHUD : MonoBehaviour
         if (node != null && Nav.UsingGamepad) Nav.Focus(node);
     }
 
-    // ---------- Passive picker ----------
-
-    void SelectPassive(SlotView view)
+    static void Describe(ActiveSkill skill, out string name, out Sprite icon, out string description)
     {
-        if (_selected != null)
-        {
-            _selected.Element.RemoveFromClassList(_selected.SelectedClass);
-            _selected.Picker.AddToClassList(PickerHiddenClass);
-            Nav.SetScope(_selected.Picker, _selected.Picker, false);
-        }
-        _selected = view;
-        if (view == null) return;
-
-        SetPending(null);
-        view.Element.AddToClassList(view.SelectedClass);
-        BuildPassivePicker(view);
-        view.Picker.RemoveFromClassList(PickerHiddenClass);
-        // A controller picks in the picker until it closes, starting on the equipped passive
-        Nav.SetScope(view.Picker, view.Picker, true);
-        var current = view.Picker.Q(className: "sp-option--current");
-        Nav.FocusFirstOf(current != null ? new[] { current } : view.Picker.Children());
-    }
-
-    /// <summary>The pool minus passives equipped in the other slots (the slot's own is kept and marked).</summary>
-    void BuildPassivePicker(SlotView view)
-    {
-        var picker = view.Picker;
-        picker.Clear();
-        HideTooltip();
-
-        var takenTypes = new HashSet<int>();
-        foreach (var other in view.Group)
-        {
-            if (other == view) continue;
-            var otherSkill = other.GetEquipped();
-            if (otherSkill != null) takenTypes.Add(view.TypeOf(otherSkill));
-        }
-
-        var current = view.GetEquipped();
-        var pool = view.GetPool();
-        int count = 0;
-        if (pool != null)
-        {
-            foreach (var skill in pool)
-            {
-                if (skill == null || takenTypes.Contains(view.TypeOf(skill))) continue;
-                picker.Add(CreateOption(view, skill, skill == current));
-                count++;
-            }
-        }
-
-        if (count == 0)
-        {
-            var empty = new Label("No other skills available");
-            empty.AddToClassList("sp-picker__empty");
-            picker.Add(empty);
-        }
-    }
-
-    VisualElement CreateOption(SlotView view, ScriptableObject skill, bool isCurrent)
-    {
-        Describe(skill, out var name, out var icon, out _);
-
-        var option = new VisualElement();
-        option.AddToClassList("sp-option");
-        if (isCurrent) option.AddToClassList("sp-option--current");
-        var iconElement = new VisualElement { pickingMode = PickingMode.Ignore };
-        iconElement.AddToClassList("sp-option__icon");
-        if (icon != null) iconElement.style.backgroundImage = new StyleBackground(icon);
-        var label = new Label(name) { pickingMode = PickingMode.Ignore };
-        label.AddToClassList("sp-option__name");
-        option.Add(iconElement);
-        option.Add(label);
-
-        Action pick = () =>
-        {
-            if (!isCurrent) view.Equip(skill);
-            SelectPassive(null);
-            HideTooltip();
-        };
-        option.RegisterCallback<ClickEvent>(_ => pick());
-        UiNav.Clickable(option, pick);
-        UiNav.Hover(option, () => ShowTooltip(skill, option), HideTooltip);
-        return option;
-    }
-
-    // ---------- Tooltip (passives, class passive and resource) ----------
-
-    void ShowTooltip(ScriptableObject skill, VisualElement anchor)
-    {
-        if (skill == null) { HideTooltip(); return; }
-
-        Describe(skill, out var name, out _, out var description);
-        _tooltipTitle.text = name;
-        _tooltipBody.Clear();
-        if (!string.IsNullOrEmpty(description))
-            _tooltipBody.Add(new Label(description) { pickingMode = PickingMode.Ignore });
-        _tooltipBody.style.display = _tooltipBody.childCount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-
-        // Right of the hovered element, in the root's coordinates
-        var position = anchor.ChangeCoordinatesTo(_root, new Vector2(anchor.layout.width + 8f, 0f));
-        _tooltip.style.left = position.x;
-        _tooltip.style.top = position.y;
-        _tooltip.AddToClassList(TooltipVisibleClass);
-    }
-
-    void HideTooltip() => _tooltip?.RemoveFromClassList(TooltipVisibleClass);
-
-    static void Describe(ScriptableObject skill, out string name, out Sprite icon, out string description)
-    {
-        switch (skill)
-        {
-            case ActiveSkill active:
-                name = string.IsNullOrEmpty(active.Name) ? active.name : active.Name;
-                icon = active.Icon;
-                description = active.Description;
-                break;
-            case PassiveSkill passive:
-                name = string.IsNullOrEmpty(passive.Name) ? passive.name : passive.Name;
-                icon = passive.Icon;
-                description = passive.Description;
-                break;
-            case Characters.ResourceDefinition resource:
-                name = string.IsNullOrEmpty(resource.Name) ? resource.name : resource.Name;
-                icon = resource.Icon;
-                description = string.IsNullOrWhiteSpace(resource.Description) ? resource.Explanation : resource.Description + "\n\n" + resource.Explanation;
-                break;
-            default:
-                name = "";
-                icon = null;
-                description = "";
-                break;
-        }
+        name = skill == null ? "" : string.IsNullOrEmpty(skill.Name) ? skill.name : skill.Name;
+        icon = skill != null ? skill.Icon : null;
+        description = skill != null ? skill.Description : "";
     }
 }

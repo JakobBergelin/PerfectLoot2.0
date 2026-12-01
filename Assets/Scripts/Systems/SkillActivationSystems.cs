@@ -28,6 +28,9 @@ public partial class SkillActivationSystem : SystemBase
             // Frozen and similar, or rising out of the ground (raised by Raise Dead): no skill can be used (all of them get disabled below)
             bool preventsActions = (SystemAPI.HasComponent<MovementModifiers>(entity) && SystemAPI.GetComponent<MovementModifiers>(entity).PreventsActions)
                                    || SystemAPI.HasComponent<SpawnRise>(entity);
+            // Frost Breaker: while only frozen, skills tagged Invulnerable can still be used
+            bool invulnerableWhileFrozen = preventsActions && SystemAPI.HasComponent<FrostBreaker>(entity) && !SystemAPI.HasComponent<SpawnRise>(entity)
+                                           && SystemAPI.HasComponent<Frozen>(entity) && SystemAPI.IsComponentEnabled<Frozen>(entity);
             // Ball Lightning in flight: no skills either, nor casts requested by effects
             if (SystemAPI.HasComponent<BallLightning>(entity) && SystemAPI.GetComponent<BallLightning>(entity).Flying)
             {
@@ -49,7 +52,8 @@ public partial class SkillActivationSystem : SystemBase
             {
                 ref var skill = ref skills.ElementAt(i);
                 if (IsPressed(inputs.ValueRO, skill.SlotIndex)) skill.LastPressed = now;
-                if (preventsActions || !IsHeld(inputs.ValueRO, skill.SlotIndex) || !skill.State.Usable || (rolling && skill.Type != SkillType.SonicBall)) continue;
+                bool blocked = preventsActions && !(invulnerableWhileFrozen && (skill.BaseTags & SkillTags.Invulnerable) != 0);
+                if (blocked || !IsHeld(inputs.ValueRO, skill.SlotIndex) || !skill.State.Usable || (rolling && skill.Type != SkillType.SonicBall)) continue;
                 bool better = skill.Priority > bestPriority
                               || (skill.Priority == bestPriority && skill.LastPressed > bestPressed)
                               || (skill.Priority == bestPriority && skill.LastPressed == bestPressed && skill.SlotIndex < activeSlot);

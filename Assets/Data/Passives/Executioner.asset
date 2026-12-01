@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c7b6bd31fe928445bbf80e608ffc9c4, type: 3}
+  m_Name: Executioner
+  m_EditorClassIdentifier: Assembly-CSharp::Passives.ExecutionerPassive
+  Name: Executioner
+  Icon: {fileID: 21300000, guid: 72b6acc1bbaa4d26837ee21419cdbe10, type: 3}
+  Description: Your hits deal 20% more damage to enemies below 30% health.
+  PlayerSelectable: 1
+  Class: 3
+  Resource: 0
+  HealthThreshold: 0.3
+  DamageBonus: 0.2

@@ -11,6 +11,7 @@ public static class MenuIcons
         IconRegistry.Reg(Dir, "Character", Character);
         IconRegistry.Reg(Dir, "ItemReview", ItemReview);
         IconRegistry.Reg(Dir, "Skills", Skills);
+        IconRegistry.Reg(Dir, "Passives", Passives);
         IconRegistry.Reg(Dir, "ItemDatabase", ItemDatabase);
         IconRegistry.Reg(Dir, "Statistics", Statistics);
         IconRegistry.Reg(Dir, "GameMenu", GameMenu);
@@ -69,6 +70,22 @@ public static class MenuIcons
             c.Add(G.Circle(x, y, 27), colours[i]).Then(() => c.Gloss(x - 9, y - 9, 8, 5, -35, 190));
         }
         c.Add(G.Star(128, 128, 44, 20, 5, -90), Pal.Gold);
+        c.Flush();
+    }
+
+    // Three round medallions in a triangle, each set with a trait gem
+    static void Passives(Ic c)
+    {
+        Tiles.Teal(c);
+        c.Glow(128, 128, 110, Pal.Hex("#5CF0D8"), 120);
+        var gems = new[] { Pal.Ruby, Pal.Sapphire, Pal.Poison };
+        var spots = new[] { 128f, 70f, 70f, 176f, 186f, 176f };
+        for (int i = 0; i < 3; i++)
+        {
+            float x = spots[i * 2], y = spots[i * 2 + 1];
+            c.Add(G.Circle(x, y, 50), Pal.Gold).Then(() => c.Gloss(x - 18, y - 20, 12, 6, -35, 160));
+            c.Add(G.Circle(x, y, 26), gems[i]).Then(() => c.Gloss(x - 8, y - 9, 7, 4, -35, 200));
+        }
         c.Flush();
     }
 

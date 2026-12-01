@@ -16,5 +16,7 @@ MonoBehaviour:
   Icon: {fileID: 21300000, guid: e0b222d9d0514cf2b144f0815f27b7e8, type: 3}
   Description: Hits from in front of you deal 20% less damage. Hits from behind you deal 30% more.
   PlayerSelectable: 1
+  Class: 5
+  Resource: 0
   FrontReduction: 0.2
   BackIncrease: 0.3

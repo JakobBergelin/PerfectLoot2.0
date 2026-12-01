@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a4af9f96116c8f4f9cfbc31d2efdead, type: 3}
+  m_Name: Brawn
+  m_EditorClassIdentifier: Assembly-CSharp::Passives.BrawnPassive
+  Name: Brawn
+  Icon: {fileID: 21300000, guid: b89661e7508a4a9e9441d49561337f66, type: 3}
+  Description: Gain 0.5 max health for each point of Strength.
+  PlayerSelectable: 1
+  Class: 1
+  Resource: 0
+  HealthPerStrength: 0.5

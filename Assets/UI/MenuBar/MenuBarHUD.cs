@@ -40,6 +40,7 @@ public class MenuBarHUD : MonoBehaviour, IPerPlayer
         Panel("Character", "character", "Player/Inventory", MenuTab.Character, NewItems.Any),
         Review(),
         Panel("Skills", "skills", "Player/Skills", MenuTab.Skills, HasNewSkills),
+        Panel("Passives", "passives", "Player/Passives", MenuTab.Passives, HasEmptyPassiveSlot),
         Panel("Item Database", "itemdatabase", "Player/ItemDatabase", MenuTab.ItemDatabase, _ => false),
         Panel("Statistics", "statistics", "Player/Statistics", MenuTab.Statistics, _ => false),
         new MenuButton { Name = "Menu", Class = "gamemenu", Toggle = GameMenuHUD.Toggle, IsOpen = GameMenuHUD.IsOpenFor, HasNew = _ => false },
@@ -71,8 +72,13 @@ public class MenuBarHUD : MonoBehaviour, IPerPlayer
     static bool HasNewSkills(int player)
     {
         var skills = ActiveSkillManager.For(player);
+        return skills != null && skills.HasNew;
+    }
+
+    static bool HasEmptyPassiveSlot(int player)
+    {
         var passives = PassiveSkillManager.For(player);
-        return (skills != null && skills.HasNew) || (passives != null && passives.HasEmptySlot);
+        return passives != null && passives.HasEmptySlot;
     }
 
     void OnEnable()

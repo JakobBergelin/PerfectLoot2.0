@@ -103,6 +103,7 @@ public class OptionsHUD : MonoBehaviour
             new Row { Section = "Interface", Name = "Inventory", Action = () => GameInput.Player.Inventory },
             new Row { Section = "Interface", Name = "Item Review", Action = () => GameInput.Player.ItemReview },
             new Row { Section = "Interface", Name = "Skills", Action = () => GameInput.Player.Skills },
+            new Row { Section = "Interface", Name = "Passives", Action = () => GameInput.Actions.asset.FindAction("Player/Passives") },
             new Row { Section = "Interface", Name = "Item Database", Action = () => GameInput.Player.ItemDatabase },
             new Row { Section = "Interface", Name = "Statistics", Action = () => GameInput.Player.Statistics },
             new Row { Section = "Interface", Name = "Damage Meter", Action = () => GameInput.Player.DamageMeter },

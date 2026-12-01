@@ -19,6 +19,7 @@ public struct Barrier : IComponentData
 public struct HitsAvoided : IComponentData
 {
     public int Count;
+    public int Blocks;      // Of Count, the ones blocked (block chance), e.g. for Retaliation
 }
 
 public static class BarrierUtil

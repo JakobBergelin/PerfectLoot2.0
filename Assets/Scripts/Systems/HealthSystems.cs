@@ -295,7 +295,12 @@ public partial class CalculateDamageSystem : SystemBase
                             calculatedDamage = math.max(0, calculatedDamage - combatConfig.BlockAmount);
                             diff = diff - calculatedDamage;
                             OnDamageBlocked?.Invoke(diff, SystemAPI.GetComponentRO<LocalTransform>(entity).ValueRO.Position);
-                            if(SystemAPI.HasComponent<HitsAvoided>(entity)) SystemAPI.GetComponentRW<HitsAvoided>(entity).ValueRW.Count++;
+                            if(SystemAPI.HasComponent<HitsAvoided>(entity))
+                            {
+                                var avoided = SystemAPI.GetComponentRW<HitsAvoided>(entity);
+                                avoided.ValueRW.Count++;
+                                avoided.ValueRW.Blocks++;
+                            }
                         }
                     }
                 }
@@ -403,7 +408,7 @@ public partial class DamagingSystem : SystemBase
                             EffectApply.AddBleed(bleeds, bleeding, entity, statusEffects.BleedDuration, instance.Source);
                         break;
                         case DamageType.Cold:
-                            EffectApply.AddChill(chilled, entity, math.max(1, (int)math.round(damage * statusEffects.ChilledDamageMultiplier)), statusEffects.ChillMaxStacks, statusEffects.ChillDuration);
+                            EffectApply.AddChill(chilled, entity, math.max(1, (int)math.round(damage * statusEffects.ChilledDamageMultiplier)), statusEffects.ChillMaxStacks, statusEffects.ChillDuration, instance.Source);
                         break;
                         case DamageType.Fire:
                             // The hit's damage is dealt again over the burn's duration

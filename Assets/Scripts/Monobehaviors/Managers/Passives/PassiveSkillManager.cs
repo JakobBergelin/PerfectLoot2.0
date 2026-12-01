@@ -98,7 +98,7 @@ public class PassiveSkillManager : MonoBehaviour, IPerPlayer
             if (level > previous && level <= _shownLevel) opened = true;
         if (!opened) return;
         RebuildPassives();
-        PlayerNotices.Post(PlayerIndex, $"New passive slot: open Skills ({PlayerNotices.SkillsKey(PlayerIndex)}){(GameArea.CanChangeLoadout ? "" : " in town")} to choose one");
+        PlayerNotices.Post(PlayerIndex, $"New passive slot: open Passives ({PlayerNotices.PassivesKey(PlayerIndex)}){(GameArea.CanChangeLoadout ? "" : " in town")} to choose one");
     }
 
     // Set directly instead of EquipPassive so Start pushes once instead of once per slot
@@ -133,8 +133,41 @@ public class PassiveSkillManager : MonoBehaviour, IPerPlayer
         }
     }
 
-    /// <summary>The passives players can equip.</summary>
-    public IEnumerable<PassiveSkill> SelectablePassives => AllPassives.Where(passive => passive != null && passive.PlayerSelectable);
+    /// <summary>
+    /// The passives this player's character can equip: every class's and resource's shared ones, plus the ones only its
+    /// class or its resource has (PassiveSkill.Class and Resource).
+    /// </summary>
+    public IEnumerable<PassiveSkill> SelectablePassives
+    {
+        get
+        {
+            var characterClass = CharacterClass;
+            var resource = CharacterResource;
+            return AllPassives.Where(passive => passive != null && passive.PickableBy(characterClass, resource));
+        }
+    }
+
+    /// <summary>The character's class: the saved character's, or without one the class the rig plays.</summary>
+    public ClassType CharacterClass
+    {
+        get
+        {
+            if (_character != null) return _character.Class;
+            var characters = CharacterManager.For(PlayerIndex);
+            return characters != null && characters.Class != null ? characters.Class.Type : ClassType.None;
+        }
+    }
+
+    /// <summary>The character's resource, like CharacterClass.</summary>
+    public ResourceType CharacterResource
+    {
+        get
+        {
+            if (_character != null) return _character.Resource;
+            var characters = CharacterManager.For(PlayerIndex);
+            return characters != null && characters.Resource != null ? characters.Resource.Type : ResourceType.None;
+        }
+    }
 
     /// <summary>Fills the first count slots that are empty with random passives from SelectablePassives, never repeating a PassiveType.</summary>
     void RandomizeEmptySlots(int count)

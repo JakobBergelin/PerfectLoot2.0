@@ -113,6 +113,130 @@ public enum PassiveType
     PoisonTrail,
     HealthSpawns,
     Circling,
+
+    // Picked by one class or resource, or by everyone (PassiveSkill.Class and Resource)
+    Prowl,
+    Alacrity,
+    Surplus,
+    GlassCannon,
+    DeepFreeze,
+    Executioner,
+    Transfusion,
+    Slipstream,
+    FleetFoot,
+    ElementalWard,
+    Retaliation,
+    LingeringGrace,
+    Steadfast,
+    SoulHarvest,
+    Ricochet,
+    GiantSlayer,
+    Expanse,
+    InnerFire,
+    LongReach,
+    FrostBreaker,
+    Brawn,
+    SteadyPulse,
+    Bloodletting,
+}
+
+/// <summary>Prowl: +MovementSpeed while out of combat (CombatTimer).</summary>
+public struct Prowl : IComponentData { public float MovementSpeed; }
+
+/// <summary>Alacrity: flat cooldown reduction, stacked like the affix.</summary>
+public struct Alacrity : IComponentData { public float CooldownReduction; }
+
+/// <summary>Surplus: every use of a skill tagged Generator gives ResourcePerUse more resource.</summary>
+public struct Surplus : IComponentData { public float ResourcePerUse; }
+
+/// <summary>Glass Cannon: +DamageBonus damage, and every hit on the wearer deals DamageTaken more (0.1 = +10%).</summary>
+public struct GlassCannon : IComponentData
+{
+    public float DamageBonus;
+    public float DamageTaken;
+}
+
+/// <summary>Deep Freeze: enemies frozen by the wearer's chill (Chilled.Source) stay frozen ExtraSeconds longer.</summary>
+public struct DeepFreeze : IComponentData { public float ExtraSeconds; }
+
+/// <summary>Executioner: the wearer's hits on enemies below HealthThreshold of their max health deal DamageBonus more.</summary>
+public struct Executioner : IComponentData
+{
+    public float HealthThreshold;   // 0.3 = below 30%
+    public float DamageBonus;       // 0.2 = +20%
+}
+
+/// <summary>Transfusion: resource spent on skills heals the wearer for HealPerResource of it (0.2 = 20%).</summary>
+public struct Transfusion : IComponentData { public float HealPerResource; }
+
+/// <summary>Slipstream: every use of a skill tagged Mobility gives ResourcePerUse resource.</summary>
+public struct Slipstream : IComponentData { public float ResourcePerUse; }
+
+/// <summary>Fleet Foot: flat +MovementSpeed.</summary>
+public struct FleetFoot : IComponentData { public float MovementSpeed; }
+
+/// <summary>Elemental Ward: non-Physical hits on the wearer deal DamageReduction less (0.15 = -15%), after resistances.</summary>
+public struct ElementalWard : IComponentData { public float DamageReduction; }
+
+/// <summary>Retaliation: every hit the wearer blocks (HitsAvoided.Blocks) gives ResourcePerBlock resource.</summary>
+public struct Retaliation : IComponentData { public float ResourcePerBlock; }
+
+/// <summary>Lingering Grace: +BuffDuration on buffs the wearer gets, but skills cost CostIncrease more (0.2 = +20%).</summary>
+public struct LingeringGrace : IComponentData
+{
+    public float BuffDuration;
+    public float CostIncrease;
+}
+
+/// <summary>Steadfast: debuffs on the wearer run out DebuffReduction sooner (0.2 = 20% shorter), but ArmorPenalty less armor.</summary>
+public struct Steadfast : IComponentData
+{
+    public float DebuffReduction;
+    public int ArmorPenalty;
+}
+
+/// <summary>Soul Harvest: each enemy that dies within Radius gives HealthShare of max health and ResourceShare of max resource.</summary>
+public struct SoulHarvest : IComponentData
+{
+    public float Radius;
+    public float HealthShare;       // 0.01 = 1%
+    public float ResourceShare;
+}
+
+/// <summary>Ricochet: projectiles bounce Bounces more times.</summary>
+public struct Ricochet : IComponentData { public int Bounces; }
+
+/// <summary>Giant Slayer: the wearer's hits on dungeon bosses (DungeonBoss) deal DamageBonus more.</summary>
+public struct GiantSlayer : IComponentData { public float DamageBonus; }
+
+/// <summary>Expanse: +AreaPerIntelligence area of effect per point of Intelligence (0.005 = +0.5%).</summary>
+public struct Expanse : IComponentData { public float AreaPerIntelligence; }
+
+/// <summary>Inner Fire: when the wearer is Frozen and Remaining is 0, the freeze breaks at once and Remaining starts at Cooldown.</summary>
+public struct InnerFire : IComponentData
+{
+    public float Cooldown;
+    public float Remaining;         // Seconds until it can thaw again
+}
+
+/// <summary>Long Reach: melee attacks land WeaponReach meters further (unarmed too).</summary>
+public struct LongReach : IComponentData { public float WeaponReach; }
+
+/// <summary>Frost Breaker: skills tagged Invulnerable can be used while Frozen (SkillActivationSystem).</summary>
+public struct FrostBreaker : IComponentData { }
+
+/// <summary>Brawn: +HealthPerStrength max health per point of Strength.</summary>
+public struct Brawn : IComponentData { public float HealthPerStrength; }
+
+/// <summary>Steady Pulse: health regeneration is always HealthRegeneration per second, and no other healing lands.</summary>
+public struct SteadyPulse : IComponentData { public float HealthRegeneration; }
+
+/// <summary>Bloodletting: +Health and +LifeOnHit, but the wearer loses HealthLossPerSecond (never below 1 health).</summary>
+public struct Bloodletting : IComponentData
+{
+    public float HealthLossPerSecond;
+    public float Health;
+    public float LifeOnHit;
 }
 
 /// <summary>

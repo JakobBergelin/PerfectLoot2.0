@@ -308,6 +308,7 @@ public struct ThrallMark : IComponentData, IEnableableComponent, ITimedEffect
 public struct Chilled : IComponentData, IEnableableComponent, ITimedEffect
 {
     public int Stacks;
+    public Entity Source;   // Who added the latest stacks: a freeze counts as theirs (Deep Freeze)
     public float TimeRemaining;
     public float Duration;
     float ITimedEffect.TimeRemaining { get => TimeRemaining; set => TimeRemaining = value; }
@@ -412,12 +413,14 @@ public static class EffectApply
         return lookup.GetRefRW(entity);
     }
 
-    /// <summary>Adds chill stacks (up to maxStacks) and restarts its timer.</summary>
-    public static void AddChill(ComponentLookup<Chilled> lookup, Entity entity, int stacks, int maxStacks, float duration)
+    /// <summary>Adds chill stacks (up to maxStacks) and restarts its timer. Source: the unit chilling it (its freeze is theirs).</summary>
+    public static void AddChill(ComponentLookup<Chilled> lookup, Entity entity, int stacks, int maxStacks, float duration, Entity source)
     {
         if (!lookup.HasComponent(entity)) return;
         int current = lookup.IsComponentEnabled(entity) ? lookup[entity].Stacks : 0;
-        Refresh(lookup, entity, duration).ValueRW.Stacks = Unity.Mathematics.math.min(maxStacks, current + stacks);
+        var chilled = Refresh(lookup, entity, duration);
+        chilled.ValueRW.Stacks = Unity.Mathematics.math.min(maxStacks, current + stacks);
+        chilled.ValueRW.Source = source;
     }
 
     /// <summary>Adds Refraction stacks, up to maxStacks.</summary>

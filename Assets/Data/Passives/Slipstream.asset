@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a9cf8d8271710d47adc9403da395e07, type: 3}
+  m_Name: Slipstream
+  m_EditorClassIdentifier: Assembly-CSharp::Passives.SlipstreamPassive
+  Name: Slipstream
+  Icon: {fileID: 21300000, guid: 48785f02a60b4a769b70c9b5cea7e60b, type: 3}
+  Description: Using a Mobility skill gives 5 resource.
+  PlayerSelectable: 1
+  Class: 0
+  Resource: 4
+  ResourcePerUse: 5
