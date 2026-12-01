@@ -45,6 +45,7 @@ public struct CameraFollow : IComponentData
     public float ShakeDecay;        // Trauma lost per second
     public float ShakeFrequency;    // How fast the shake wobbles
     public float4 HiddenOutline;    // Linear color and width in pixels of a hidden player's outline (HiddenOutlineSystem)
+    public float4 HiddenEnemyOutline;   // The same for a hidden enemy
     public float PlayerHitShare;    // A hit on a player shakes when it takes at least this share of their max health
     public float PlayerHitShake;    // Trauma of such a hit
     public float BigHitShake;       // A crit whose Crit Shake is at least this also pulses

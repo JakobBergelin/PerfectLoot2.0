@@ -176,8 +176,11 @@ Shader "PerfectLoot/Comic"
 
         // A player's outline through what hides it (the PLXRayMask and PLXRayOutline passes, drawn by the renderer's
         // Player X-Ray features for the Player layer only). HiddenOutlineSystem sets these; width 0 turns it off.
+        // Enemies get the same (PLXRayMask and PLXRayEnemyOutline, the Enemy layer) in their own color and width.
         half4 _PL_XRayColor;
         float _PL_XRayWidth;
+        half4 _PL_XRayEnemyColor;
+        float _PL_XRayEnemyWidth;
         ENDHLSL
 
         Pass
@@ -436,7 +439,7 @@ Shader "PerfectLoot/Comic"
             struct Attributes { float4 positionOS : POSITION; float2 rise : TEXCOORD2; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; };
             Varyings vert (Attributes input) { Varyings o; UNITY_SETUP_INSTANCE_ID(input); o.positionCS = PL_SwayedClip(input.positionOS.xyz, input.rise.x); return o; }
-            half4 frag (Varyings input) : SV_Target { clip(_PL_XRayWidth - 0.001); return 0; }
+            half4 frag (Varyings input) : SV_Target { clip(max(_PL_XRayWidth, _PL_XRayEnemyWidth) - 0.001); return 0; }
             ENDHLSL
         }
 
@@ -485,6 +488,53 @@ Shader "PerfectLoot/Comic"
             {
                 clip(_PL_XRayWidth - 0.001);
                 return half4(_PL_XRayColor.rgb, 1.0h);
+            }
+            ENDHLSL
+        }
+
+        // Enemy X-Ray: step 2 for enemies (the renderer's Enemy X-Ray Outline feature, Enemy layer), in their own color
+        Pass
+        {
+            Name "PLXRayEnemyOutline"
+            Tags { "LightMode"="PLXRayEnemyOutline" }
+            Cull Front
+            ZWrite Off
+            ZTest Greater
+            Stencil
+            {
+                Ref 2
+                ReadMask 2
+                Comp NotEqual
+            }
+
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_instancing
+            #pragma multi_compile _ DOTS_INSTANCING_ON
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS   : NORMAL;
+                float4 tangentOS  : TANGENT;
+                float3 smoothTS   : TEXCOORD3;
+                float2 rise       : TEXCOORD2;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+            struct Varyings { float4 positionCS : SV_POSITION; };
+            Varyings vert (Attributes input)
+            {
+                Varyings o;
+                UNITY_SETUP_INSTANCE_ID(input);
+                float3 positionWS;
+                o.positionCS = PL_OutlineShell(input.positionOS.xyz, input.normalOS, input.tangentOS, input.smoothTS, input.rise.x, _PL_XRayEnemyWidth, positionWS, 0.5);
+                return o;
+            }
+            half4 frag (Varyings input) : SV_Target
+            {
+                clip(_PL_XRayEnemyWidth - 0.001);
+                return half4(_PL_XRayEnemyColor.rgb, 1.0h);
             }
             ENDHLSL
         }

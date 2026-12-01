@@ -71,6 +71,9 @@ public class CameraSettings : ScriptableObject
              "the renderer's Player X-Ray features); 0 turns it off")]
     [Min(0f)] public float HiddenOutlineWidth = 3f;
     public Color HiddenOutlineColor = new Color(0.75f, 0.92f, 1f);
+    [Tooltip("The same for enemies (the Enemy layer, not swarms; the renderer's Enemy X-Ray Outline feature), in their own color; 0 turns it off")]
+    [Min(0f)] public float HiddenEnemyOutlineWidth = 3f;
+    public Color HiddenEnemyOutlineColor = new Color(0.91f, 0.36f, 0.26f);
 
     public Quaternion Rotation => Quaternion.Euler(Pitch, Yaw, 0f);
     public Vector3 Offset => Vector3.up * LookHeight - Rotation * Vector3.forward * Distance;
@@ -101,5 +104,7 @@ public class CameraSettings : ScriptableObject
         follow.PulseTime = PulseTime;
         var hidden = HiddenOutlineColor.linear;
         follow.HiddenOutline = new float4(hidden.r, hidden.g, hidden.b, HiddenOutlineWidth);
+        var hiddenEnemy = HiddenEnemyOutlineColor.linear;
+        follow.HiddenEnemyOutline = new float4(hiddenEnemy.r, hiddenEnemy.g, hiddenEnemy.b, HiddenEnemyOutlineWidth);
     }
 }
