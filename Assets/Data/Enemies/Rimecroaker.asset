@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Enemies.EnemyDefinition
   Name: Rimecroaker
   Prefab: {fileID: 3813660731828653617, guid: 71882997266fb004b9b14bc9bec7dba8, type: 3}
-  OverrideColor: 1
+  OverrideColor: 0
   Tint: {r: 0.55, g: 0.8, b: 0.95, a: 1}
   BodyType: 0
   Scale: 1
@@ -39,6 +39,8 @@ MonoBehaviour:
     HealthRegeneration: 0
     Resource: 0
     ResourceRegeneration: 0
+    OutOfCombatHealthRegeneration: 0
+    OutOfCombatResourceRegeneration: 0
     ResourceCostReduction: 0
     ResourceOnHit: 0
     ResourceOnCrit: 0
@@ -69,7 +71,7 @@ MonoBehaviour:
     AgilityForStrength: 0
   Experience: 8
   HasAI: 1
-  DetectionRadius: 25
+  DetectionRadius: 35
   ProximityRadius: 4
   AlertRadius: 10
   NearMissMargin: 2
@@ -106,6 +108,8 @@ MonoBehaviour:
     HealthRegeneration: 0
     Resource: 0
     ResourceRegeneration: 0
+    OutOfCombatHealthRegeneration: 0
+    OutOfCombatResourceRegeneration: 0
     ResourceCostReduction: 0
     ResourceOnHit: 0
     ResourceOnCrit: 0

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Hopping
   m_EditorClassIdentifier: Assembly-CSharp::Passives.HoppingPassive
   Name: Hopping
-  Icon: {fileID: 0}
+  Icon: {fileID: 21300000, guid: 4106191c778b4e2bad8da77a94dbd8e8, type: 3}
   Description: Moves in hops, standing still between them.
   PlayerSelectable: 0
   Interval: 0.8

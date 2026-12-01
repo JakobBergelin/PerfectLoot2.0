@@ -39,6 +39,8 @@ MonoBehaviour:
     HealthRegeneration: 0
     Resource: 0
     ResourceRegeneration: 0
+    OutOfCombatHealthRegeneration: 0
+    OutOfCombatResourceRegeneration: 0
     ResourceCostReduction: 0
     ResourceOnHit: 0
     ResourceOnCrit: 0
@@ -108,6 +110,8 @@ MonoBehaviour:
     HealthRegeneration: 0
     Resource: 0
     ResourceRegeneration: 0
+    OutOfCombatHealthRegeneration: 0
+    OutOfCombatResourceRegeneration: 0
     ResourceCostReduction: 0
     ResourceOnHit: 0
     ResourceOnCrit: 0

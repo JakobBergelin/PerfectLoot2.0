@@ -432,6 +432,12 @@ public partial class VfxSystem : SystemBase
                     }
                     // Player-side area attacks land with a look of their own skill's, or a strike drawn from their shape, tinted by damage type
                     if (strikes < StrikeCap && attack.Origin.Label != DamageLabel.Consecration && TargetsEnemies(e) && (SkillStrike(vfx, e, t, attack) || Strike(vfx, e, t, attack))) strikes++;
+                    // Enemies' round area hits (a Puffshroom bursting, the Hero Slime landing a leap) show their area too
+                    else if (strikes < StrikeCap && !TargetsEnemies(e) && attack.Radius >= 1.5f && attack.Type != DamageType.Cold && !EntityManager.HasComponent<AttackShape>(e))
+                    {
+                        SharedBurst(vfx, VfxType.StrikeShock, t.Position, quaternion.identity, attack.Radius, tinted: true, attack.Type);
+                        strikes++;
+                    }
                 }
                 EntityManager.AddComponent<VfxAttackSeen>(_newAttacks);
             }
@@ -648,7 +654,7 @@ public partial class VfxSystem : SystemBase
 
     /// <summary>
     /// The generic look of an area attack: a slash arc for a cone (its reach), a thrust streak for a rectangle (its length),
-    /// a shockwave for a round attack of 2 m or more. Lightning and Cold round attacks keep their own bursts.
+    /// a shockwave for a round attack of 2 m or more. Cold round attacks keep their own (Cold Nova, sized to them); lightning ones get it on top of their spark, so their area shows.
     /// </summary>
     bool Strike(VfxManager vfx, Entity e, LocalTransform t, Attack attack)
     {
@@ -659,7 +665,7 @@ public partial class VfxSystem : SystemBase
             SharedBurst(vfx, cone ? VfxType.StrikeSlash : VfxType.StrikeThrust, t.Position, t.Rotation,
                 cone ? math.max(attack.Radius, 0.5f) : math.max(shape.HalfExtents.z, 0.5f), tinted: true, attack.Type);
         }
-        else if (attack.Radius >= 2f && attack.Type != DamageType.Cold && attack.Type != DamageType.Lightning)
+        else if (attack.Radius >= 2f && attack.Type != DamageType.Cold)
             SharedBurst(vfx, VfxType.StrikeShock, t.Position, quaternion.identity, attack.Radius, tinted: true, attack.Type);
         else return false;
         return true;

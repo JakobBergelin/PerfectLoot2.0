@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SlimeSplit
   m_EditorClassIdentifier: Assembly-CSharp::Passives.SplitPassive
   Name: Split
-  Icon: {fileID: 0}
+  Icon: {fileID: 21300000, guid: c6dd286634ba45e686da93a95ddb372b, type: 3}
   Description: Splits into 3 Small Slimes when it dies.
   PlayerSelectable: 0
   Into: {fileID: 11400000, guid: 7ba5f963c8132e14881d800f8a8fd6af, type: 2}

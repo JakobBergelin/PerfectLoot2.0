@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HeroSlime
   m_EditorClassIdentifier: Assembly-CSharp::Enemies.EnemyDefinition
   Name: Hero Slime
-  Prefab: {fileID: 7900000000000000001, guid: 75a35a42b4783514da87ad5d558534ec, type: 3}
+  Prefab: {fileID: 5950058461865081467, guid: 7fc5e8035e6a6cb4ab05e813e26358fe, type: 3}
   OverrideColor: 0
   Tint: {r: 0.9, g: 0.88, b: 0.78, a: 1}
   BodyType: 0
@@ -39,9 +39,12 @@ MonoBehaviour:
     HealthRegeneration: 0
     Resource: 0
     ResourceRegeneration: 0
+    OutOfCombatHealthRegeneration: 0
+    OutOfCombatResourceRegeneration: 0
     ResourceCostReduction: 0
     ResourceOnHit: 0
     ResourceOnCrit: 0
+    ResourceSteal: 0
     LifeOnHit: 0
     Pierce: 0
     Bounces: 0
@@ -50,6 +53,7 @@ MonoBehaviour:
     ArmorPierce: 0
     MovementSpeed: 1.5
     AreaOfEffect: 0
+    Knockback: 0
     CooldownReduction: 0
     BuffDuration: 0
     PickupRange: 0
@@ -110,9 +114,12 @@ MonoBehaviour:
     HealthRegeneration: 0
     Resource: 0
     ResourceRegeneration: 0
+    OutOfCombatHealthRegeneration: 0
+    OutOfCombatResourceRegeneration: 0
     ResourceCostReduction: 0
     ResourceOnHit: 0
     ResourceOnCrit: 0
+    ResourceSteal: 0
     LifeOnHit: 0
     Pierce: 0
     Bounces: 0
@@ -121,6 +128,7 @@ MonoBehaviour:
     ArmorPierce: 0
     MovementSpeed: 0
     AreaOfEffect: 0
+    Knockback: 0
     CooldownReduction: 0
     BuffDuration: 0
     PickupRange: 0

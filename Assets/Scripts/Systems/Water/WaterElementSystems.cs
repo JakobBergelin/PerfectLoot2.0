@@ -342,20 +342,27 @@ public static class WaterTimers
 }
 
 /// <summary>
-/// Every machine: a thin floor collider (Ground layer) on each frozen water cell, at the water's surface, so units walk
-/// on the ice (and movement skills treat it as floor); removed when it thaws. On a client also counts chill, ice and flash down
-/// (the host's WaterCellSystem does it there).
+/// Every machine: a thin floor collider (Ground layer) on each frozen water cell, a little over the water's surface, so
+/// units walk on the ice (and movement skills treat it as floor); removed when it thaws. Each slab reaches Overlap past its
+/// cell, so it tucks under the bank (the shore is a curve, the cells are squares: without it a strip of open water, no
+/// floor, could part ice and bank) and meets its neighbours; Lift brings its top to just under the bank's ground, so the
+/// step on and off is one units walk over (a ground edge higher than about a fifth of a unit's width stops it).
+/// On a client also counts chill, ice and flash down (the host's WaterCellSystem does it there).
 /// </summary>
 [UpdateInGroup(typeof(SimulationSystemGroup), OrderFirst = true)]
 public partial class WaterIceSystem : SystemBase
 {
     const float Thickness = 0.3f;
+    const float Overlap = 0.5f;     // Meters each slab reaches past its cell on every side
+    const float Depth = 0.35f;      // Meters the water's surface is under the bank's ground (the kits' water tiles)
+    const float Lift = 0.25f;       // Meters its top is above the water's surface: 0.1 m under the bank
     BlobAssetReference<Collider> _collider;
 
     protected override void OnCreate()
     {
         RequireForUpdate<WaterGrid>();
-        _collider = BoxCollider.Create(new BoxGeometry { Center = float3.zero, Orientation = quaternion.identity, Size = new float3(LevelWater.CellSize, Thickness, LevelWater.CellSize) },
+        float size = LevelWater.CellSize + 2f * Overlap;
+        _collider = BoxCollider.Create(new BoxGeometry { Center = float3.zero, Orientation = quaternion.identity, Size = new float3(size, Thickness, size) },
             new CollisionFilter { BelongsTo = (uint)CollisionLayerHelper.Ground, CollidesWith = ~0u, GroupIndex = 0 });
     }
 
@@ -393,14 +400,27 @@ public partial class WaterIceSystem : SystemBase
         {
             var cell = SystemAPI.GetBuffer<WaterCell>(gridEntity)[index];
             // The water's surface, the first time (its chunk exists by now: something froze it): the ColWaterSurface slab just
-            // under the tile's height. The ray starts below the top of the ColWaterBlocker (2 m over the tiles) on the same layer
+            // under the tile's height. A cell on the shore may have none under its middle (its water is in a corner), so it
+            // takes a neighbour's in the same body; failing that, Depth under the ground. Never the ground itself: that is the
+            // bank's height, and a slab there would stand up out of the water like a wall
             if (float.IsNaN(cell.SurfaceY))
             {
-                var top = grid.CellCenter(index, cell.GroundY + 1f);
-                cell.SurfaceY = hasWorld && physics.CastRay(new RaycastInput { Start = top, End = top - new float3(0f, 4f, 0f), Filter = waterOnly }, out var hit)
-                    ? hit.Position.y : cell.GroundY;
+                cell.SurfaceY = cell.GroundY - Depth;
+                if (hasWorld)
+                {
+                    int x = index % grid.Width, z = index / grid.Width;
+                    for (int n = 0; n < 9; n++)
+                    {
+                        int nx = x + Around[n].x, nz = z + Around[n].y;
+                        if (nx < 0 || nz < 0 || nx >= grid.Width || nz >= grid.Height) continue;
+                        int other = nx + nz * grid.Width;
+                        var neighbour = SystemAPI.GetBuffer<WaterCell>(gridEntity)[other];
+                        if (neighbour.Body != cell.Body) continue;
+                        if (TryFindSurface(physics, grid.CellCenter(other, neighbour.GroundY), waterOnly, out float surface)) { cell.SurfaceY = surface; break; }
+                    }
+                }
             }
-            var position = grid.CellCenter(index, cell.SurfaceY - Thickness * 0.5f);
+            var position = grid.CellCenter(index, cell.SurfaceY + Lift - Thickness * 0.5f);
             var ice = EntityManager.CreateEntity();
             EntityManager.AddComponentData(ice, LocalTransform.FromPosition(position));
             EntityManager.AddComponentData(ice, new LocalToWorld { Value = float4x4.Translate(position) });
@@ -411,6 +431,19 @@ public partial class WaterIceSystem : SystemBase
             var written = SystemAPI.GetBuffer<WaterCell>(gridEntity);
             written[index] = cell;
         }
+    }
+
+    // The cell itself first, then its neighbours
+    static readonly int2[] Around = { new int2(0, 0), new int2(1, 0), new int2(-1, 0), new int2(0, 1), new int2(0, -1),
+                                      new int2(1, 1), new int2(-1, 1), new int2(1, -1), new int2(-1, -1) };
+
+    // The ray starts below the top of the ColWaterBlocker (2 m over the tiles), which is on the same layer
+    static bool TryFindSurface(in PhysicsWorldSingleton physics, float3 ground, CollisionFilter waterOnly, out float surface)
+    {
+        var top = ground + new float3(0f, 1f, 0f);
+        bool found = physics.CastRay(new RaycastInput { Start = top, End = top - new float3(0f, 4f, 0f), Filter = waterOnly }, out var hit);
+        surface = found ? hit.Position.y : 0f;
+        return found;
     }
 }
 

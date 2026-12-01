@@ -8,7 +8,8 @@ using UnityEngine;
 /// <summary>
 /// Builds the common enemies from ArtSource/Enemies_Base.blend's exports (pl_enemies.py): Generic import with named
 /// clips, their PerfectLoot/Comic materials, rigid visual prefabs (the spider on the swarm template) with their hit and
-/// death effects, and points the Skeleton, Zombie, Spider and Dummy definitions at them.
+/// death effects (and the slimes' trail), and points the definitions at them: Skeleton, Zombie, Spider, Dummy, the
+/// slimes (the Small Slime shares the Slime's prefab), Puffshroom, Spitcap and Rimecroaker.
 /// Safe to run again; prefabs keep their GUIDs, material colours are only set when a material is first made.
 /// </summary>
 public static class EnemySetup
@@ -26,21 +27,37 @@ public static class EnemySetup
         ["EN_ZombieSkin"] = ("#7E9A68", null), ["EN_ZombieFlesh"] = ("#5A3A44", null), ["EN_ZombieRags"] = ("#8A7A62", null),
         ["EN_SpiderChitin"] = ("#8E6A5A", null), ["EN_SpiderMark"] = ("#C8447E", "#FF5FA8"),
         ["EN_Burlap"] = ("#B89A6A", null), ["EN_Straw"] = ("#D8C07A", null),
+        ["EN_SlimeBody"] = ("#5FA882", null), ["EN_SlimeBelly"] = ("#A6DDB0", null), ["EN_AcidGlow"] = ("#8CFF3A", "#8CFF3A"),
+        ["EN_EyeWhite"] = ("#F2F4EA", null), ["EN_HelmSteel"] = ("#9AA0AC", null),
+        ["EN_PuffCap"] = ("#B48ABE", null), ["EN_MushroomStem"] = ("#E6DCC0", null),
+        ["EN_SpitcapCap"] = ("#C0503A", null), ["EN_EmberGlow"] = ("#FF7A1A", "#FF7A1A"),
+        ["EN_FrogSkin"] = ("#6A88AE", null), ["EN_FrogBelly"] = ("#C8D8E4", null), ["EN_FrostGlow"] = ("#BFEFFF", "#7FE6FF"),
+        ["EN_FrogEye"] = ("#F0D060", null),
     };
+
+    const string Solid = "Assets/Prefabs/EnemyVisuals.prefab";
+    const string SlimeDecal = "Assets/Data/Vfx/Decals/DEC_Slime.mat";
 
     class Enemy
     {
-        public string Definition, Model, Template;
-        public VfxType Hit = VfxType.UnitHit, Death = VfxType.UndeadDeath;
+        public string Definition, Model, Template = Solid;
+        public string[] Also = { };            // More definitions that use the same prefab (scaled by their own Scale)
+        public VfxType Hit = VfxType.UnitHit, Death = VfxType.UnitDeath;
         public DeathMaterial Material = DeathMaterial.Flesh;
+        public bool SlimeTrail;
     }
 
     static readonly Enemy[] Enemies =
     {
-        new Enemy { Definition = "Assets/Data/Enemies/Skeleton.asset", Model = "EN_Skeleton", Template = "Assets/Prefabs/EnemyVisuals.prefab", Material = DeathMaterial.Bone },
-        new Enemy { Definition = "Assets/Data/Enemies/Zombie.asset", Model = "EN_Zombie", Template = "Assets/Prefabs/EnemyVisuals.prefab" },
-        new Enemy { Definition = "Assets/Data/Enemies/Spider.asset", Model = "EN_Spider", Template = "Assets/Prefabs/EnemySwarmVisuals.prefab", Death = VfxType.UnitDeath },
-        new Enemy { Definition = "Assets/Data/Enemies/Dummy.asset", Model = "EN_Dummy", Template = "Assets/Prefabs/EnemyVisuals.prefab", Death = VfxType.UnitDeath },
+        new Enemy { Definition = "Assets/Data/Enemies/Skeleton.asset", Model = "EN_Skeleton", Material = DeathMaterial.Bone, Death = VfxType.UndeadDeath },
+        new Enemy { Definition = "Assets/Data/Enemies/Zombie.asset", Model = "EN_Zombie", Death = VfxType.UndeadDeath },
+        new Enemy { Definition = "Assets/Data/Enemies/Spider.asset", Model = "EN_Spider", Template = "Assets/Prefabs/EnemySwarmVisuals.prefab" },
+        new Enemy { Definition = "Assets/Data/Enemies/Dummy.asset", Model = "EN_Dummy" },
+        new Enemy { Definition = "Assets/Data/Enemies/Slime.asset", Also = new[] { "Assets/Data/Enemies/SmallSlime.asset" }, Model = "EN_Slime", Material = DeathMaterial.Slime, SlimeTrail = true },
+        new Enemy { Definition = "Assets/Data/Enemies/HeroSlime.asset", Model = "EN_HeroSlime", Material = DeathMaterial.Slime, SlimeTrail = true },
+        new Enemy { Definition = "Assets/Data/Enemies/Puffshroom.asset", Model = "EN_Puffshroom" },
+        new Enemy { Definition = "Assets/Data/Enemies/Spitcap.asset", Model = "EN_Spitcap" },
+        new Enemy { Definition = "Assets/Data/Enemies/Rimecroaker.asset", Model = "EN_Rimecroaker" },
     };
 
     [MenuItem("Tools/Enemies/Build Common Enemies")]
@@ -74,13 +91,22 @@ public static class EnemySetup
             vfx.Hit = enemy.Hit;
             vfx.Death = enemy.Death;
             vfx.Material = enemy.Material;
+            if (enemy.SlimeTrail)
+            {
+                var trail = root.GetComponent<SlimeTrailAuthoring>();
+                if (trail == null) trail = root.AddComponent<SlimeTrailAuthoring>();
+                trail.Material = AssetDatabase.LoadAssetAtPath<Material>(SlimeDecal);
+            }
             PrefabUtility.SaveAsPrefabAsset(root, path);
             PrefabUtility.UnloadPrefabContents(root);
 
-            var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(enemy.Definition);
-            definition.Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            definition.OverrideColor = false;   // The tint was for the capsule; the model has its own colours
-            EditorUtility.SetDirty(definition);
+            foreach (var definitionPath in enemy.Also.Prepend(enemy.Definition))
+            {
+                var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(definitionPath);
+                definition.Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                definition.OverrideColor = false;   // The tint was for the capsule; the model has its own colours
+                EditorUtility.SetDirty(definition);
+            }
         }
         AssetDatabase.SaveAssets();
         Debug.Log($"Common enemies built: {string.Join(", ", Enemies.Select(e => e.Model))}.");

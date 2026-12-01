@@ -79,7 +79,8 @@ def _apply(pb, rot=None, loc=None, scl=None):
         x, y, z = loc
         pb.location = (x, z, -y)  # bone-local: X = world X, Y = world Z, Z = world -Y
     if scl is not None:
-        pb.scale = (scl, scl, scl)
+        # A number scales evenly; (x, y, z) in world axes squashes and stretches (bone Y is world Z)
+        pb.scale = (scl[0], scl[2], scl[1]) if isinstance(scl, (tuple, list)) else (scl, scl, scl)
 
 
 def clip(arm, name, length, keys, loop=False, linear=()):

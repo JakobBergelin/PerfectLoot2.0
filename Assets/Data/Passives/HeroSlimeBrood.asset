@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HeroSlimeBrood
   m_EditorClassIdentifier: Assembly-CSharp::Passives.HealthSpawnsPassive
   Name: Slime Brood
-  Icon: {fileID: 0}
+  Icon: {fileID: 21300000, guid: 328b7e04a49a42209ae8c893f1e081cd, type: 3}
   Description: Calls 2 Slimes at 60% health and 4 at 30%.
   PlayerSelectable: 0
   Thresholds:

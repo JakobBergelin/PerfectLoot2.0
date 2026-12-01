@@ -20,6 +20,81 @@ public static class PassiveIcons
         IconRegistry.Reg(Dir, "PackInstinct", PackInstinct);
         IconRegistry.Reg(Dir, "Prism", Prism);
         IconRegistry.Reg(Dir, "Quarry", Quarry);
+        IconRegistry.Reg(Dir, "Hopping", Hopping);
+        IconRegistry.Reg(Dir, "PoisonPuddle", PoisonPuddle);
+        IconRegistry.Reg(Dir, "SlimeSplit", SlimeSplit);
+        IconRegistry.Reg(Dir, "HeroSlimeBrood", HeroSlimeBrood);
+    }
+
+    static readonly Pal SlimeBody = new Pal("#B6E0A8", "#6EA66A", "#2E5A3A");
+
+    // A slime body: a jelly dome with a lighter belly, two eyes and a glowing bubble inside
+    static void Slime(Ic c, float x, float y, float s)
+    {
+        c.Add(G.Soft(x - 62 * s, y + 40 * s, x - 56 * s, y - 10 * s, x - 30 * s, y - 46 * s, x, y - 56 * s, x + 30 * s, y - 46 * s,
+                     x + 56 * s, y - 10 * s, x + 62 * s, y + 40 * s), SlimeBody).Then(() =>
+        {
+            c.Fill(G.Ell(x, y + 30 * s, 44 * s, 12 * s), Pal.Hex("#C8EAB8"));
+            c.Fill(G.Circle(x + 24 * s, y - 14 * s, 9 * s), Pal.Hex("#8CFF3A"));
+            c.Fill(G.Ell(x - 20 * s, y - 8 * s, 7 * s, 10 * s), Ic.Ink);
+            c.Fill(G.Ell(x + 4 * s, y - 8 * s, 7 * s, 10 * s), Ic.Ink);
+            c.Gloss(x - 30 * s, y - 30 * s, 12 * s, 6 * s, -30, 170);
+        });
+    }
+
+    // A slime mid-hop, its shadow far below and speed arcs under it
+    static void Hopping(Ic c)
+    {
+        Tiles.Teal(c);
+        c.Glow(128, 120, 110, Pal.Hex("#3FC4B4"), 110);
+        c.Fill(G.Ell(128, 214, 46, 12), Pal.Hex("#0E2422"));
+        c.Add(G.Arc(128, 150, 60, 10, 200, 140), Pal.Teal).Thin();
+        c.Add(G.Arc(128, 168, 44, 8, 210, 120), Pal.Teal).Thin();
+        c.Flush();
+        Slime(c, 128, 104, 0.95f);
+        c.Flush();
+    }
+
+    // A pool of poison bubbling on the ground
+    static void PoisonPuddle(Ic c)
+    {
+        Tiles.Poison(c);
+        c.Glow(128, 150, 110, Pal.Hex("#8CFF3A"), 130);
+        c.Add(G.Soft(40, 160, 70, 128, 128, 118, 190, 126, 220, 162, 186, 200, 120, 206, 62, 196), Pal.Poison);
+        c.Flush();
+        c.Add(G.Circle(100, 140, 18), Pal.Poison).Then(() => c.Gloss(94, 134, 6, 4, -30, 200));
+        c.Add(G.Circle(150, 128, 12), Pal.Poison).Then(() => c.Gloss(146, 124, 4, 3, -30, 200));
+        c.Add(G.Circle(168, 70, 10), Pal.Poison);
+        c.Add(G.Circle(118, 52, 7), Pal.Poison);
+        c.Flush();
+    }
+
+    // One slime splitting into two smaller ones, a crack of light between them
+    static void SlimeSplit(Ic c)
+    {
+        Tiles.Poison(c);
+        c.Glow(128, 128, 110, Pal.Hex("#8CFF3A"), 110);
+        Slime(c, 78, 148, 0.7f);
+        Slime(c, 178, 148, 0.7f);
+        c.Flush();
+        c.Add(G.Poly(128, 40, 140, 96, 128, 120, 116, 96), Pal.Mirror).Thin();
+        c.Flush();
+    }
+
+    // The Hero Slime in its dented helmet with a sword stuck in it, two small slimes at its feet
+    static void HeroSlimeBrood(Ic c)
+    {
+        Tiles.Physical(c);
+        c.Glow(128, 120, 116, Pal.Hex("#8CFF3A"), 100);
+        Slime(c, 128, 128, 1.05f);
+        c.Flush();
+        c.Add(G.Dome(120, 76, 46, 30), Pal.Iron).Then(() => c.Gloss(104, 62, 10, 5, -20, 160));
+        c.Add(G.RR(150, 20, 12, 74, 4), Pal.Steel);
+        c.Add(G.RR(138, 84, 36, 10, 4), Pal.Bronze);
+        c.Flush();
+        Slime(c, 52, 206, 0.4f);
+        Slime(c, 204, 206, 0.4f);
+        c.Flush();
     }
 
     // A warm sun setting behind a hill, the last light still strong

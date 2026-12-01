@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PoisonPuddle
   m_EditorClassIdentifier: Assembly-CSharp::Passives.DeathPuddlePassive
   Name: Poison Puddle
-  Icon: {fileID: 0}
+  Icon: {fileID: 21300000, guid: d32cd1debe614e62890b602a348ba0ae, type: 3}
   Description: Leaves a poison puddle where it dies, for 3 seconds.
   PlayerSelectable: 0
   DamageType: 3
