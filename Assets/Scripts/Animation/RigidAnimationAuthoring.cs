@@ -1,5 +1,8 @@
 using System;
+using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
 using UnityEngine;
 
 /// <summary>
@@ -40,10 +43,18 @@ public class RigidAnimationAuthoring : MonoBehaviour
             root.BoneCount = set.Bones.Count;
             int kinds = Enum.GetValues(typeof(RigidClip)).Length;
             var clips = builder.Allocate(ref root.Clips, kinds);
+            var stretched = builder.Allocate(ref root.Stretched, set.Bones.Count);
             foreach (var clip in set.Clips)
             {
                 int samples = clip.Frames * set.Bones.Count;
                 if (clip.Frames <= 0 || clip.Positions.Count != samples || clip.Rotations.Count != samples || clip.Scales.Count != samples) continue;
+                bool stretch = clip.Stretch != null && clip.Stretch.Count == samples;
+                var stretches = builder.Allocate(ref clips[(int)clip.Kind].Stretch, stretch ? samples : 0);
+                for (int i = 0; stretch && i < samples; i++)
+                {
+                    stretches[i] = clip.Stretch[i];
+                    if (math.distancesq(stretches[i], new float3(1f)) > 1e-6f) stretched[i % set.Bones.Count] = true;
+                }
                 ref var target = ref clips[(int)clip.Kind];
                 target.Length = clip.Length;
                 target.SampleRate = clip.SampleRate;
@@ -61,5 +72,28 @@ public class RigidAnimationAuthoring : MonoBehaviour
             }
             return builder.CreateBlobAssetReference<RigidAnimationBlob>(Unity.Collections.Allocator.Persistent);
         }
+    }
+}
+
+/// <summary>
+/// Baking: gives the bones some clip squashes or stretches (RigidAnimationBlob.Stretched) a PostTransformMatrix, which
+/// RigidAnimationSystem writes the uneven scale into. Their children inherit it, like the model's own hierarchy.
+/// </summary>
+[WorldSystemFilter(WorldSystemFilterFlags.BakingSystem)]
+public partial struct RigidStretchBakingSystem : ISystem
+{
+    public void OnUpdate(ref SystemState state)
+    {
+        var add = new NativeList<Entity>(Allocator.Temp);
+        foreach (var (animator, bones) in SystemAPI.Query<RefRO<RigidAnimator>, DynamicBuffer<RigidBone>>().WithOptions(EntityQueryOptions.IncludePrefab | EntityQueryOptions.IncludeDisabledEntities))
+        {
+            if (!animator.ValueRO.Animation.IsCreated) continue;
+            ref var stretched = ref animator.ValueRO.Animation.Value.Stretched;
+            for (int b = 0; b < bones.Length && b < stretched.Length; b++)
+                if (stretched[b] && bones[b].Value != Entity.Null && !SystemAPI.HasComponent<PostTransformMatrix>(bones[b].Value))
+                    add.Add(bones[b].Value);
+        }
+        foreach (var bone in add)
+            state.EntityManager.AddComponentData(bone, new PostTransformMatrix { Value = float4x4.identity });
     }
 }

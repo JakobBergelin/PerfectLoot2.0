@@ -21,6 +21,8 @@ public class RigidAnimationSet : ScriptableObject
         public List<Vector3> Positions = new List<Vector3>();
         public List<Quaternion> Rotations = new List<Quaternion>();
         public List<float> Scales = new List<float>();
+        // Uneven scale (squash and stretch) on top of Scales, per sample like them; empty when every bone scales evenly
+        public List<Vector3> Stretch = new List<Vector3>();
     }
 
     [Tooltip("Bone paths relative to the model root, in the order RigidAnimationAuthoring.Bones uses")]

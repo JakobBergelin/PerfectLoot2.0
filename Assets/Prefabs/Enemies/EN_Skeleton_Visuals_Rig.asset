@@ -2454,6 +2454,7 @@ MonoBehaviour:
     - 1
     - 1
     - 1
+    Stretch: []
   - Kind: 1
     Length: 1
     SampleRate: 30
@@ -3299,6 +3300,7 @@ MonoBehaviour:
     - 1
     - 1
     - 1
+    Stretch: []
   - Kind: 2
     Length: 1
     SampleRate: 30
@@ -4144,6 +4146,7 @@ MonoBehaviour:
     - 1
     - 1
     - 1
+    Stretch: []
   - Kind: 3
     Length: 0.5
     SampleRate: 30
@@ -4584,6 +4587,7 @@ MonoBehaviour:
     - 1
     - 1
     - 1
+    Stretch: []
   - Kind: 4
     Length: 1.6666667
     SampleRate: 30
@@ -5996,6 +6000,7 @@ MonoBehaviour:
     - 1
     - 1
     - 1
+    Stretch: []
 --- !u!43 &2998013144026245004
 Mesh:
   m_ObjectHideFlags: 0

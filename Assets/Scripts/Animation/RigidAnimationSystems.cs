@@ -31,6 +31,7 @@ public partial struct RigidAnimationSystem : ISystem
         if (deltaTime <= 0f) return;
 
         var transforms = SystemAPI.GetComponentLookup<LocalTransform>();
+        var stretches = SystemAPI.GetComponentLookup<PostTransformMatrix>();
         var behaviors = SystemAPI.GetComponentLookup<NpcBehavior>(true);
         var feedbacks = SystemAPI.GetComponentLookup<NetUnitFeedback>(true);
         var flashes = SystemAPI.GetComponentLookup<HitFlash>(true);
@@ -142,15 +143,18 @@ public partial struct RigidAnimationSystem : ISystem
             {
                 var bone = bones[b].Value;
                 if (!transforms.HasComponent(bone)) continue;
-                var pose = Sample(ref animation, animator.Clip, animator.Time, b);
+                var pose = Sample(ref animation, animator.Clip, animator.Time, b, out var stretch);
                 if (animator.Blend < 1f && animation.Has(animator.FromClip))
                 {
-                    var from = Sample(ref animation, animator.FromClip, animator.FromTime, b);
+                    var from = Sample(ref animation, animator.FromClip, animator.FromTime, b, out var fromStretch);
                     pose.Position = math.lerp(from.Position, pose.Position, animator.Blend);
                     pose.Rotation = math.slerp(from.Rotation, pose.Rotation, animator.Blend);
                     pose.Scale = math.lerp(from.Scale, pose.Scale, animator.Blend);
+                    stretch = math.lerp(fromStretch, stretch, animator.Blend);
                 }
                 transforms[bone] = pose;
+                // Squash and stretch (RigidStretchBakingSystem gave the bones that have it a PostTransformMatrix)
+                if (stretches.HasComponent(bone)) stretches[bone] = new PostTransformMatrix { Value = float4x4.Scale(stretch) };
             }
         }
     }
@@ -159,8 +163,9 @@ public partial struct RigidAnimationSystem : ISystem
     static bool PlayingOnce(ref RigidAnimationBlob animation, RigidClip clip, float time) =>
         animation.Has(clip) && !animation.Clips[(int)clip].Loop && time < animation.Clips[(int)clip].Length;
 
-    static LocalTransform Sample(ref RigidAnimationBlob animation, RigidClip kind, float time, int bone)
+    static LocalTransform Sample(ref RigidAnimationBlob animation, RigidClip kind, float time, int bone, out float3 stretch)
     {
+        stretch = new float3(1f);
         ref var clip = ref animation.Clips[(int)kind];
         if (clip.Frames <= 0) return LocalTransform.Identity;
         float t = clip.Loop && clip.Length > 0f ? time - math.floor(time / clip.Length) * clip.Length : math.min(time, clip.Length);
@@ -169,6 +174,7 @@ public partial struct RigidAnimationSystem : ISystem
         int b = math.min(a + 1, clip.Frames - 1);
         float f = frame - a;
         int count = animation.BoneCount;
+        if (clip.Stretch.Length > 0) stretch = math.lerp(clip.Stretch[a * count + bone], clip.Stretch[b * count + bone], f);
         return new LocalTransform
         {
             Position = math.lerp(clip.Positions[a * count + bone], clip.Positions[b * count + bone], f),

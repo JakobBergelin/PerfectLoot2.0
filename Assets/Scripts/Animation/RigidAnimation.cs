@@ -60,6 +60,7 @@ public struct RigidAnimationBlob
 {
     public int BoneCount;
     public BlobArray<RigidClipBlob> Clips;  // Indexed by RigidClip; Frames is 0 for clips the model doesn't have
+    public BlobArray<bool> Stretched;       // By bone: some clip squashes or stretches it (its entity has a PostTransformMatrix)
 
     public bool Has(RigidClip clip) => (int)clip < Clips.Length && Clips[(int)clip].Frames > 0;
 }
@@ -73,6 +74,7 @@ public struct RigidClipBlob
     public BlobArray<float3> Positions;
     public BlobArray<quaternion> Rotations;
     public BlobArray<float> Scales;
+    public BlobArray<float3> Stretch;       // Uneven scale on top of Scales; empty when the clip doesn't squash anything
 }
 
 /// <summary>Plays RigidAnimationBlob clips on the RigidBone entities. RigidAnimationSystem picks the clip from gameplay state.</summary>

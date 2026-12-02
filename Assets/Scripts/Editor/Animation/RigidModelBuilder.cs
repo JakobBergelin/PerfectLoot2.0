@@ -64,6 +64,19 @@ public static class RigidModelBuilder
         return SavePrefab(settings, model, skinned, bones, parts, set);
     }
 
+    /// <summary>
+    /// Samples the FBX's clips into its existing rig again, keeping the rig's part meshes and the prefab as they are
+    /// (Build remakes both): for changed animations or a change to how clips are stored. The bones must not have changed.
+    /// </summary>
+    public static void ResampleClips(string fbx, RigidAnimationSet set)
+    {
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
+        if (model == null) throw new FileNotFoundException(fbx);
+        set.Clips = SampleClips(fbx, model, set.Bones);
+        EditorUtility.SetDirty(set);
+        AssetDatabase.SaveAssets();
+    }
+
     static List<RigidAnimationSet.Clip> SampleClips(string fbx, GameObject model, List<string> paths)
     {
         var clips = new List<RigidAnimationSet.Clip>();
@@ -78,16 +91,24 @@ public static class RigidModelBuilder
                 var transforms = paths.Select(p => instance.transform.Find(p)).ToArray();
                 int frames = Mathf.Max(1, Mathf.CeilToInt(source.length * SampleRate) + 1);
                 var clip = new RigidAnimationSet.Clip { Kind = kind, Length = source.length, SampleRate = SampleRate, Loop = source.isLooping, Frames = frames };
+                bool stretched = false;
                 for (int f = 0; f < frames; f++)
                 {
                     source.SampleAnimation(instance, Mathf.Min(f / SampleRate, source.length));
                     foreach (var t in transforms)
                     {
+                        // Even scale from x; y and z relative to it as the stretch (squash and stretch)
+                        var scale = t.localScale;
+                        float even = Mathf.Abs(scale.x) > 1e-4f ? scale.x : 1e-4f;
+                        var stretch = new Vector3(1f, scale.y / even, scale.z / even);
+                        stretched |= Mathf.Abs(stretch.y - 1f) > 1e-3f || Mathf.Abs(stretch.z - 1f) > 1e-3f;
                         clip.Positions.Add(t.localPosition);
                         clip.Rotations.Add(t.localRotation);
-                        clip.Scales.Add(t.localScale.x);
+                        clip.Scales.Add(even);
+                        clip.Stretch.Add(stretch);
                     }
                 }
+                if (!stretched) clip.Stretch.Clear();
                 clips.Add(clip);
             }
             finally
