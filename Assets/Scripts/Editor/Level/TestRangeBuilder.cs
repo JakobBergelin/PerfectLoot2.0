@@ -20,12 +20,17 @@ using UnityEngine.SceneManagement;
 ///   platform with drops on every side, a water pool (cathedral water tiles) behind it.
 ///   Right: corridors 1-3 m wide, a lava strip that burns players, a scale wall (1 m squares) and a colour board,
 ///   walls at 30°, 45° and 60°.
-///   Back: the original enemy groups, and a boss pad in the far right corner (Bone Colossus, spawns within 7 m).
+///   Back: a boss pad in the far right corner, a ring to fight big enemies in.
+/// The dummies are the only placed enemies: the rest come from the test panel (TestArenaHUD, added to TestArena's own
+/// scene), which can spawn any enemy as the arena bakes all of their prefabs (TestArenaEnemyPrefabs).
 /// </summary>
 public static class TestRangeBuilder
 {
     const string Folder = "Assets/Data/Level/TestRange";
     const string SubScenePath = "Assets/Scenes/TestArena/Entities.unity";
+    const string ScenePath = "Assets/Scenes/TestArena.unity";
+    const string PanelSettingsPath = "Assets/UI/PanelSettings.asset";
+    const string PanelUxmlPath = "Assets/UI/TestArena/TestArena.uxml";
     const string StoneSource = "Assets/ArtStyleTest/Materials/ComicCathedral/CT_Stone.mat";
     const int GroundLayer = 6, WallLayer = 7;
     const float Cell = 5f;
@@ -60,11 +65,14 @@ public static class TestRangeBuilder
         var layout = scene.GetRootGameObjects().Select(g => g.GetComponentInChildren<LevelLayoutAuthoring>()).FirstOrDefault(l => l != null);
         if (layout != null) Layout(layout);
         else Debug.LogError("TestRangeBuilder: no LevelLayoutAuthoring in the TestArena subscene.");
+        var enemies = AllEnemies();
+        EnemyPrefabs(scene, enemies);
 
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         if (opened) EditorSceneManager.CloseScene(scene, true);
+        Panel(enemies);
         Debug.Log("Test range built into TestArena.");
     }
 
@@ -183,7 +191,7 @@ public static class TestRangeBuilder
     }
 
     // The tiles under the range are plain floor, a water pool behind the platform, and the spawners: single dummies on
-    // the lane, a group of dummies at 30 m, the original enemy groups and the boss
+    // the lane and a group of dummies at 30 m
     static void Layout(LevelLayoutAuthoring layout)
     {
         Undo.RecordObject(layout, "Build Test Range");
@@ -200,14 +208,55 @@ public static class TestRangeBuilder
             for (int y = 10; y <= 12; y++)
                 layout.SetCornerRule(x, y, WfcCornerRule.Water);
 
+        // Only the dummies are placed; every other enemy comes from the test panel (TestArenaHUD)
         var dummy = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/Data/Enemies/Dummy.asset");
-        var boss = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/Data/Enemies/BoneColossus.asset");
-        layout.EnemySpawners.RemoveAll(s => s.Group.Any(e => e.Definition == dummy || e.Definition == boss));
+        layout.EnemySpawners.Clear();
         for (int i = 1; i <= 4; i++) layout.EnemySpawners.Add(Spawner(new Vector2Int(6, 2 + i), 35f, 0f, dummy, 1));
         layout.EnemySpawners.Add(Spawner(new Vector2Int(6, 8), 35f, 2.5f, dummy, 5));
-        layout.EnemySpawners.Add(Spawner(new Vector2Int(11, 11), 7f, 0f, boss, 1));
         EditorUtility.SetDirty(layout);
     }
+
+    // Every enemy's prefab baked into the arena, so the panel can spawn any of them (the core list doesn't have them all)
+    static void EnemyPrefabs(Scene scene, List<EnemyDefinition> enemies)
+    {
+        var holder = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "TestArenaEnemyPrefabs") ?? new GameObject("TestArenaEnemyPrefabs");
+        if (holder.scene != scene) SceneManager.MoveGameObjectToScene(holder, scene);
+        var prefabs = holder.GetComponent<EnemyPrefabsAuthoring>();
+        if (prefabs == null) prefabs = holder.AddComponent<EnemyPrefabsAuthoring>();
+        prefabs.Definitions = enemies.Where(e => e.Prefab != null).ToList();
+        EditorUtility.SetDirty(prefabs);
+    }
+
+    // The test panel, in TestArena's own scene so it shows nowhere else
+    static void Panel(List<EnemyDefinition> enemies)
+    {
+        var scene = SceneManager.GetSceneByPath(ScenePath);
+        if (!scene.isLoaded)
+        {
+            Debug.LogWarning($"TestRangeBuilder: open {ScenePath} to add the test panel.");
+            return;
+        }
+        var panel = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "TestArenaPanel");
+        if (panel == null)
+        {
+            panel = new GameObject("TestArenaPanel");
+            SceneManager.MoveGameObjectToScene(panel, scene);
+        }
+        var hud = panel.GetComponent<TestArenaHUD>();
+        if (hud == null) hud = panel.AddComponent<TestArenaHUD>();      // Adds the PanelRenderer
+        hud.Enemies = enemies;
+        var renderer = new SerializedObject(panel.GetComponent<UnityEngine.UIElements.PanelRenderer>());
+        renderer.FindProperty("m_PanelSettings").objectReferenceValue = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.PanelSettings>(PanelSettingsPath);
+        renderer.FindProperty("sourceAsset").objectReferenceValue = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.VisualTreeAsset>(PanelUxmlPath);
+        renderer.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(hud);
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+    }
+
+    static List<EnemyDefinition> AllEnemies() => AssetDatabase.FindAssets("t:EnemyDefinition", new[] { "Assets/Data/Enemies" })
+        .Select(g => AssetDatabase.LoadAssetAtPath<EnemyDefinition>(AssetDatabase.GUIDToAssetPath(g)))
+        .Where(e => e != null).OrderBy(e => e.DisplayName).ToList();
 
     static LevelLayoutAuthoring.SpawnerMarker Spawner(Vector2Int cell, float trigger, float radius, EnemyDefinition definition, int count) => new LevelLayoutAuthoring.SpawnerMarker
     {

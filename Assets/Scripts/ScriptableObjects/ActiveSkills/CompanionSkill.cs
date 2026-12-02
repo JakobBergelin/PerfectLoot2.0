@@ -43,6 +43,7 @@ namespace ActiveSkills
         public override float ResourceCost => resourceCost;
 
         string IUnitDescription.DisplayName => string.IsNullOrEmpty(Name) ? name : Name;
+        Sprite IUnitDescription.Icon => Icon;
         List<PassiveSkill> IUnitDescription.Passives => Passives;
         List<EnemySkill> IUnitDescription.Skills => Skills;
 

@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: HeroSlime
   m_EditorClassIdentifier: Assembly-CSharp::Enemies.EnemyDefinition
   Name: Hero Slime
+  GameReady: 1
+  Icon: {fileID: 21300000, guid: dd940695c2f847648d9cecf4186145af, type: 3}
   Prefab: {fileID: 5950058461865081467, guid: 7fc5e8035e6a6cb4ab05e813e26358fe, type: 3}
   OverrideColor: 0
   Tint: {r: 0.9, g: 0.88, b: 0.78, a: 1}

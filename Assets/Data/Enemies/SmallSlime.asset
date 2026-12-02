@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: SmallSlime
   m_EditorClassIdentifier: Assembly-CSharp::Enemies.EnemyDefinition
   Name: Small Slime
+  GameReady: 1
+  Icon: {fileID: 21300000, guid: 5f07dc12986f44739cd14fa8e976adf5, type: 3}
   Prefab: {fileID: 7900000000000000001, guid: 75a35a42b4783514da87ad5d558534ec, type: 3}
   OverrideColor: 0
   Tint: {r: 0.9, g: 0.88, b: 0.78, a: 1}

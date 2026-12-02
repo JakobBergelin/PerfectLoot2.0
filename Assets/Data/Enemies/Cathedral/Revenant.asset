@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Revenant
   m_EditorClassIdentifier: Assembly-CSharp::Enemies.EnemyDefinition
   Name: Armored Revenant
+  GameReady: 0
+  Icon: {fileID: 21300000, guid: 2712115152804393ae850215aec5f1f9, type: 3}
   Prefab: {fileID: 2911774525336884866, guid: bc39dbad3b8923d4f80e0a8b3eb1b307, type: 3}
   OverrideColor: 0
   Tint: {r: 1, g: 1, b: 1, a: 1}
@@ -39,8 +41,12 @@ MonoBehaviour:
     HealthRegeneration: 1
     Resource: 0
     ResourceRegeneration: 0
+    OutOfCombatHealthRegeneration: 0
+    OutOfCombatResourceRegeneration: 0
     ResourceCostReduction: 0
     ResourceOnHit: 0
+    ResourceOnCrit: 0
+    ResourceSteal: 0
     LifeOnHit: 0
     Pierce: 0
     Bounces: 0
@@ -49,8 +55,10 @@ MonoBehaviour:
     ArmorPierce: 0
     MovementSpeed: 1.6
     AreaOfEffect: 0
+    Knockback: 0
     CooldownReduction: 0
     BuffDuration: 0
+    PickupRange: 0
     ColdResistance: 0
     FireResistance: 0
     PoisonResistance: 0
@@ -73,6 +81,7 @@ MonoBehaviour:
   AttackRadius: 3
   TurnSpeed: 1.6
   TurnAcceleration: 1
+  Swims: 0
   DesiredDistance: 0
   DistanceTolerance: 1.5
   Skills:
@@ -102,8 +111,12 @@ MonoBehaviour:
     HealthRegeneration: 0
     Resource: 0
     ResourceRegeneration: 0
+    OutOfCombatHealthRegeneration: 0
+    OutOfCombatResourceRegeneration: 0
     ResourceCostReduction: 0
     ResourceOnHit: 0
+    ResourceOnCrit: 0
+    ResourceSteal: 0
     LifeOnHit: 0
     Pierce: 0
     Bounces: 0
@@ -112,8 +125,10 @@ MonoBehaviour:
     ArmorPierce: 0
     MovementSpeed: 0
     AreaOfEffect: 0
+    Knockback: 0
     CooldownReduction: 0
     BuffDuration: 0
+    PickupRange: 0
     ColdResistance: 0
     FireResistance: 0
     PoisonResistance: 0

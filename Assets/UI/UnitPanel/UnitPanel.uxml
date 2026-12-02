@@ -3,7 +3,10 @@
     <ui:Style src="UnitPanel.uss" />
     <ui:VisualElement class="effect-bar-root" picking-mode="Ignore">
         <ui:VisualElement name="panel" class="unit-panel" picking-mode="Ignore">
-            <ui:Label name="unitName" class="unit-panel__name" picking-mode="Ignore" />
+            <ui:VisualElement class="unit-panel__header" picking-mode="Ignore">
+                <ui:VisualElement name="unitIcon" class="unit-panel__icon" picking-mode="Ignore" />
+                <ui:Label name="unitName" class="unit-panel__name" picking-mode="Ignore" />
+            </ui:VisualElement>
             <ui:VisualElement class="unit-panel__health" picking-mode="Ignore">
                 <ui:VisualElement name="healthFill" class="unit-panel__health-fill" picking-mode="Ignore" />
                 <ui:Label name="healthText" class="unit-panel__health-text" picking-mode="Ignore" />

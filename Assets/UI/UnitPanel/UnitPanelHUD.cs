@@ -41,6 +41,7 @@ public class UnitPanelHUD : MonoBehaviour
 
     VisualElement _panel, _healthFill, _stats, _effects, _passives;
     Label _name, _healthText, _skills;
+    VisualElement _icon;
     readonly List<StatRow> _statRows = new List<StatRow>();
     readonly Dictionary<EffectType, EffectRow> _effectRows = new Dictionary<EffectType, EffectRow>();
     readonly List<string> _skillNames = new List<string>();
@@ -74,13 +75,14 @@ public class UnitPanelHUD : MonoBehaviour
 
         _panel = root.Q<VisualElement>("panel");
         _name = root.Q<Label>("unitName");
+        _icon = root.Q<VisualElement>("unitIcon");
         _healthFill = root.Q<VisualElement>("healthFill");
         _healthText = root.Q<Label>("healthText");
         _stats = root.Q<VisualElement>("stats");
         _effects = root.Q<VisualElement>("effects");
         _passives = root.Q<VisualElement>("passives");
         _skills = root.Q<Label>("skills");
-        _bound = _panel != null && _name != null && _healthFill != null && _healthText != null && _stats != null && _effects != null && _passives != null && _skills != null;
+        _bound = _panel != null && _name != null && _icon != null && _healthFill != null && _healthText != null && _stats != null && _effects != null && _passives != null && _skills != null;
         if (!_bound) Debug.LogError("UnitPanelHUD: UnitPanel.uxml is missing elements. Is it the Panel Renderer's Source Asset?", this);
 
         // New tree: the old rows are gone
@@ -130,6 +132,8 @@ public class UnitPanelHUD : MonoBehaviour
     void ShowDescription(IUnitDescription unit)
     {
         _name.text = unit.DisplayName;
+        _icon.style.backgroundImage = unit.Icon != null ? new StyleBackground(unit.Icon) : new StyleBackground(StyleKeyword.None);
+        _icon.style.display = unit.Icon != null ? DisplayStyle.Flex : DisplayStyle.None;
 
         _passives.Clear();
         foreach (var passive in unit.Passives)

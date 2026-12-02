@@ -8,6 +8,8 @@ using UnityEngine;
 public interface IUnitDescription
 {
     string DisplayName { get; }
+    /// <summary>Its portrait (an enemy's own, a companion's skill icon), or null.</summary>
+    Sprite Icon { get; }
     List<PassiveSkill> Passives { get; }
     List<EnemySkill> Skills { get; }
 }

@@ -19,6 +19,21 @@
     width: 600px;
 }
 
+/* The boss's portrait to the left of its name */
+.boss-bar__header {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    margin: 0 0 2px 0;
+}
+
+.boss-bar__icon {
+    width: 44px;
+    height: 44px;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
 .boss-bar__name {
     font-size: 24px;
     -unity-font-style: bold;

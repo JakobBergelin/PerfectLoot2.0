@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Puffshroom
   m_EditorClassIdentifier: Assembly-CSharp::Enemies.EnemyDefinition
   Name: Puffshroom
+  GameReady: 1
+  Icon: {fileID: 21300000, guid: d66cf606b26e4ad9a78058dfac340c4a, type: 3}
   Prefab: {fileID: 7900000000000000001, guid: 2dc2d61e8a52a5e478afd888ee8f6ae4, type: 3}
   OverrideColor: 0
   Tint: {r: 0.9, g: 0.88, b: 0.78, a: 1}

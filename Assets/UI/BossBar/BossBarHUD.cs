@@ -131,8 +131,17 @@ public class BossBarHUD : MonoBehaviour
     {
         var bar = new Bar { Element = NewElement("boss-bar") };
         bar.Share = bar.LostShare = Mathf.Clamp01(health.CurrentValue / health.MaxValue);
+        // Its portrait to the left of its name
+        var header = NewElement("boss-bar__header");
+        if (unit != null && unit.Icon != null)
+        {
+            var icon = NewElement("boss-bar__icon");
+            icon.style.backgroundImage = new StyleBackground(unit.Icon);
+            header.Add(icon);
+        }
         var name = new Label(unit != null ? unit.DisplayName : "") { pickingMode = PickingMode.Ignore };
         name.AddToClassList("boss-bar__name");
+        header.Add(name);
         var frame = NewElement("boss-bar__bar");
         frame.Add(bar.Lost = NewElement("boss-bar__lost"));
         frame.Add(bar.Fill = NewElement("boss-bar__fill"));
@@ -149,7 +158,7 @@ public class BossBarHUD : MonoBehaviour
         bar.Value = new Label { pickingMode = PickingMode.Ignore };
         bar.Value.AddToClassList("boss-bar__value");
         frame.Add(bar.Value);
-        bar.Element.Add(name);
+        bar.Element.Add(header);
         bar.Element.Add(frame);
         bar.Element.Add(bar.Effects = NewElement("boss-bar__effects"));
         _bars.Add(bar.Element);

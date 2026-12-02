@@ -1,0 +1,134 @@
+/* TestArena's test panel (TestArenaHUD): a narrow column on the left edge, out of the way of the play area.
+   Variables on the panel's own root so everything inherits them */
+.ta-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    --ta-text: #F2F2F2;
+    --ta-muted: #A8ADB8;
+    --ta-accent: #EEBB4A;
+    --ta-button: rgba(40, 44, 54, 0.95);
+    --ta-button-hover: rgba(70, 76, 92, 0.95);
+}
+
+.ta-panel {
+    position: absolute;
+    left: 10px;
+    top: 140px;
+    width: 232px;
+    padding: 8px;
+    background-color: rgba(8, 9, 12, 0.82);
+    border-width: 1px;
+    border-color: #3A3F4B;
+    border-radius: 6px;
+}
+
+.ta-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ta-title {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: var(--ta-accent);
+    padding: 0;
+    margin: 0;
+}
+
+.ta-body--hidden {
+    display: none;
+}
+
+.ta-section {
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: var(--ta-muted);
+    padding: 0;
+    margin: 8px 0 3px 0;
+}
+
+.ta-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.ta-wrap {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.ta-label {
+    font-size: 12px;
+    color: var(--ta-text);
+    width: 62px;
+    padding: 0;
+    margin: 0;
+}
+
+.ta-value {
+    font-size: 13px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: var(--ta-text);
+    min-width: 30px;
+    padding: 0;
+    margin: 0;
+}
+
+.ta-button {
+    font-size: 12px;
+    color: var(--ta-text);
+    background-color: var(--ta-button);
+    border-width: 1px;
+    border-color: #4A5060;
+    border-radius: 4px;
+    padding: 2px 6px;
+    margin: 2px;
+    height: 22px;
+}
+
+.ta-button:hover {
+    background-color: var(--ta-button-hover);
+}
+
+.ta-button--small {
+    width: 24px;
+    padding: 0;
+}
+
+/* A toggle that is on, or the picked count or time scale */
+.ta-button--on {
+    border-color: var(--ta-accent);
+    color: var(--ta-accent);
+}
+
+.ta-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
+.ta-enemy {
+    width: 50px;
+    height: 50px;
+    margin: 3px;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 8px;
+}
+
+.ta-enemy:hover {
+    border-color: var(--ta-accent);
+}
+
+.ta-hint {
+    font-size: 11px;
+    color: var(--ta-muted);
+    -unity-text-align: middle-center;
+    padding: 0;
+    margin: 2px 0 0 0;
+}

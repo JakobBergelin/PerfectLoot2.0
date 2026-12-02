@@ -13,6 +13,10 @@ namespace Enemies
     public class EnemyDefinition : ScriptableObject, IUnitDescription
     {
         public string Name;
+        [Tooltip("Finished and approved for the game (TestArena's spawn panel lists only these)")]
+        public bool GameReady;
+        [Tooltip("Portrait shown while the unit is hovered (unit panel, boss bar) and as the asset's preview")]
+        public Sprite Icon;
         [Tooltip("Visual-only prefab: mesh, collider, rigidbody and UnitBarsAuthoring (like PlayerVisuals)")]
         public GameObject Prefab;
         [Tooltip("Replace the prefab material's color with Tint")]
@@ -144,6 +148,7 @@ namespace Enemies
         }
 
         public string DisplayName => string.IsNullOrEmpty(Name) ? name : Name;
+        Sprite IUnitDescription.Icon => Icon;
         List<PassiveSkill> IUnitDescription.Passives => Passives;
         List<EnemySkill> IUnitDescription.Skills => Skills;
 

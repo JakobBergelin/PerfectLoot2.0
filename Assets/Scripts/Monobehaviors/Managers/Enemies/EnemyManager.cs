@@ -46,19 +46,20 @@ public class EnemyManager : MonoBehaviour
     public bool IsReady => TryGetPrefabs(out _);
 
     /// <summary>Spawns one enemy at the position. Returns Entity.Null if not ready or the definition isn't registered.</summary>
-    public Entity Spawn(EnemyDefinition definition, Vector3 position, bool riseIn = false)
+    public Entity Spawn(EnemyDefinition definition, Vector3 position, bool riseIn = false, int difficulty = 0)
     {
         using var positions = new NativeArray<Vector3>(1, Allocator.Temp);
         var spawned = positions;
         spawned[0] = position;
-        return SpawnAt(definition, positions, riseIn, huntPlayer: false);
+        return SpawnAt(definition, positions, riseIn, huntPlayer: false, difficulty);
     }
 
     /// <summary>
     /// Spawns count enemies at random points within radius of center (on the same height). riseIn: they rise out of
     /// the ground over RiseDuration instead of appearing at once. huntPlayer: they come for the player from anywhere (HuntsPlayer).
+    /// difficulty: how strong they are (above 0; 0 is the dungeon's, DungeonDifficulty.Current).
     /// </summary>
-    public void SpawnGroup(EnemyDefinition definition, Vector3 center, int count, float radius, bool riseIn = false, bool huntPlayer = false)
+    public void SpawnGroup(EnemyDefinition definition, Vector3 center, int count, float radius, bool riseIn = false, bool huntPlayer = false, int difficulty = 0)
     {
         if (count <= 0) return;
         using var positions = new NativeArray<Vector3>(count, Allocator.Temp);
@@ -78,7 +79,7 @@ public class EnemyManager : MonoBehaviour
                                      : GroundPlacement.TryFindGround(collisionWorld, spawned[i], out _)) break;
             }
         }
-        SpawnAt(definition, positions, riseIn, huntPlayer);
+        SpawnAt(definition, positions, riseIn, huntPlayer, difficulty);
     }
 
     /// <summary>
@@ -86,7 +87,7 @@ public class EnemyManager : MonoBehaviour
     /// removes the template. Adding the gameplay components once instead of per enemy keeps big groups cheap.
     /// Returns the first spawned enemy, or Entity.Null.
     /// </summary>
-    Entity SpawnAt(EnemyDefinition definition, NativeArray<Vector3> positions, bool riseIn, bool huntPlayer)
+    Entity SpawnAt(EnemyDefinition definition, NativeArray<Vector3> positions, bool riseIn, bool huntPlayer, int difficulty)
     {
         if (definition == null) { Debug.LogWarning("EnemyManager.Spawn: no definition.", this); return Entity.Null; }
         // In someone else's game the host spawns the enemies (level spawners and dungeon waves run on every machine)
@@ -105,7 +106,7 @@ public class EnemyManager : MonoBehaviour
         // Template: the baked visual prefab plus the definition's gameplay components, turned back into a prefab
         // (on the whole linked group, so its health bar isn't simulated or drawn either), as strong as the dungeon's difficulty
         var template = entityManager.Instantiate(prefab);
-        EnemyEntitySetup.AddGameplayComponents(entityManager, template, definition, DungeonDifficulty.Current);
+        EnemyEntitySetup.AddGameplayComponents(entityManager, template, definition, difficulty > 0 ? difficulty : DungeonDifficulty.Current);
 
         // Rising out of the ground: start a body height under the spawn point; it doesn't move or act until risen (SpawnRiseSystem)
         float riseDepth = 2f * Mathf.Max(0.01f, definition.Scale);

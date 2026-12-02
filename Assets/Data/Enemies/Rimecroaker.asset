@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Rimecroaker
   m_EditorClassIdentifier: Assembly-CSharp::Enemies.EnemyDefinition
   Name: Rimecroaker
+  GameReady: 1
+  Icon: {fileID: 21300000, guid: bffe96fc31b7411695a6e692d849b66c, type: 3}
   Prefab: {fileID: 3813660731828653617, guid: 71882997266fb004b9b14bc9bec7dba8, type: 3}
   OverrideColor: 0
   Tint: {r: 0.55, g: 0.8, b: 0.95, a: 1}

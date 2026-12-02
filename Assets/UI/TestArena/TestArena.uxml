@@ -1,0 +1,44 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="TestArena.uss" />
+    <ui:VisualElement class="ta-root" picking-mode="Ignore">
+        <ui:VisualElement name="panel" class="ta-panel">
+            <ui:VisualElement class="ta-header">
+                <ui:Label text="Test Arena" class="ta-title" />
+                <ui:Button name="collapse" text="–" class="ta-button ta-button--small" />
+            </ui:VisualElement>
+            <ui:VisualElement name="body" class="ta-body">
+                <ui:Label text="Spawn" class="ta-section" />
+                <ui:VisualElement class="ta-row">
+                    <ui:Label text="Difficulty" class="ta-label" />
+                    <ui:Button name="difficultyDown" text="–" class="ta-button ta-button--small" />
+                    <ui:Label name="difficulty" text="1" class="ta-value" />
+                    <ui:Button name="difficultyUp" text="+" class="ta-button ta-button--small" />
+                </ui:VisualElement>
+                <ui:VisualElement name="counts" class="ta-row">
+                    <ui:Label text="Count" class="ta-label" />
+                </ui:VisualElement>
+                <!-- Enemy tiles are created by TestArenaHUD -->
+                <ui:VisualElement name="enemies" class="ta-grid" />
+                <ui:Label name="hovered" text=" " class="ta-hint" />
+
+                <ui:Label text="Enemies" class="ta-section" />
+                <ui:VisualElement class="ta-row">
+                    <ui:Button name="killAll" text="Kill all" class="ta-button" />
+                    <ui:Button name="clear" text="Clear" class="ta-button" />
+                </ui:VisualElement>
+
+                <ui:Label text="Player" class="ta-section" />
+                <ui:VisualElement class="ta-row">
+                    <ui:Button name="godMode" text="God mode" class="ta-button" />
+                    <ui:Button name="refill" text="Refill" class="ta-button" />
+                </ui:VisualElement>
+
+                <ui:Label text="Teleport" class="ta-section" />
+                <ui:VisualElement name="spots" class="ta-wrap" />
+
+                <ui:Label text="Time" class="ta-section" />
+                <ui:VisualElement name="times" class="ta-row" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
