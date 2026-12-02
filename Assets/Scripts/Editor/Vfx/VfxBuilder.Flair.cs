@@ -644,6 +644,27 @@ public static partial class VfxBuilder
             Shrink(ps);
         });
         yield return (VfxType.StasisRelease, Save(release));
+
+        // Purify: a flash at the cleric and a ring of light washing out along the floor to Purify's 8 m radius, cleansing
+        // motes rising across it as it passes
+        var purify = Root_("VFX_PurifyWave", 1.2f, out _);
+        Ps(purify, "Flash", _additive, ps => Main(ps, 0.2f, 0f, 3f, Hex(GoldWhite, 0.7f), burst: 1));
+        Ps(purify, "Ring", _additive, ps =>
+        {
+            Main(ps, new ParticleSystem.MinMaxCurve(0.5f, 0.55f), new ParticleSystem.MinMaxCurve(14f, 15f), new ParticleSystem.MinMaxCurve(0.35f, 0.5f), Color.white, burst: 60);
+            Shape(ps, ParticleSystemShapeType.Circle, 0.4f, new Vector3(-90f, 0f, 0f), new Vector3(0f, -0.9f, 0f));
+            var s = ps.shape; s.radiusThickness = 0f;
+            Fade(ps, Hex("#FFFFFF"), Hex(Life), Hex(Gold, 0f));
+        });
+        Ps(purify, "Motes", _additive, ps =>
+        {
+            Main(ps, new ParticleSystem.MinMaxCurve(0.6f, 1f), new ParticleSystem.MinMaxCurve(0.2f, 0.6f), new ParticleSystem.MinMaxCurve(0.1f, 0.2f), Color.white, burst: 40);
+            var m = ps.main; m.gravityModifier = -0.5f;
+            Shape(ps, ParticleSystemShapeType.Circle, 8f, new Vector3(-90f, 0f, 0f), new Vector3(0f, -0.9f, 0f));
+            Fade(ps, Hex("#FFFFFF"), Hex(GoldWhite), Hex(Life, 0f));
+            Shrink(ps);
+        });
+        yield return (VfxType.PurifyWave, Save(purify));
     }
 
     static void BoltLine(GameObject parent, string name, Material material, float width, Color start, Color end)

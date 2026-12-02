@@ -24,6 +24,7 @@ public static class VisualPassIcons
         IconRegistry.Reg(Skills, "Immolation", Immolation);
         IconRegistry.Reg(Skills, "Meteor", Meteor);
         IconRegistry.Reg(Skills, "Multishot", Multishot);
+        IconRegistry.Reg(Skills, "RainOfArrows", RainOfArrows);
         IconRegistry.Reg(Skills, "PhantomEdge", PhantomEdge);
         IconRegistry.Reg(Skills, "PlagueArrow", PlagueArrow);
         IconRegistry.Reg(Skills, "Riposte", Riposte);
@@ -276,6 +277,32 @@ public static class VisualPassIcons
             Arrow(c, 128, 26, 170, Pal.Steel, Pal.Candle);
             c.Flush();
         }
+        c.NoXf();
+    }
+
+    // Arrows raining down at a slant in two staggered rows, the first ones already striking dust from the ground
+    static void RainOfArrows(Ic c)
+    {
+        Tiles.Physical(c);
+        c.Glow(128, 120, 120, Pal.Hex("#FFC870"), 90);
+        float[,] arrows = { { 54, 18 }, { 128, 2 }, { 204, 24 } };
+        for (int i = 0; i < arrows.GetLength(0); i++)
+        {
+            float x = arrows[i, 0], y = arrows[i, 1];
+            c.Xf(200, x, y + 60, .9f);
+            Arrow(c, x, y, 120, Pal.Steel, Pal.Candle);
+            c.Flush();
+        }
+        c.NoXf();
+        // Two that landed, half sunk, with dust
+        c.Fill(G.Ell(88, 226, 36, 11), Pal.Hex("#8A8070"), 170);
+        c.Fill(G.Ell(176, 220, 36, 11), Pal.Hex("#8A8070"), 170);
+        c.Xf(200, 92, 196, .9f);
+        Arrow(c, 92, 150, 120, Pal.Steel, Pal.Candle);
+        c.Flush();
+        c.Xf(200, 180, 190, .9f);
+        Arrow(c, 180, 144, 120, Pal.Steel, Pal.Candle);
+        c.Flush();
         c.NoXf();
     }
 

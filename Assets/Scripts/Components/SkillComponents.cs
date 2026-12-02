@@ -104,6 +104,8 @@ public enum SkillType
     Lightbringer,
     Lifeline,
     Stasis,
+    Purify,
+    RainOfArrows,
 }
 
 /// <summary>
@@ -1104,4 +1106,41 @@ public struct Stasis : IComponentData, IEnableableComponent
     public float Range;
     public float Elapsed;           // Since the last cast, up to Cooldown
     public Entity Target;           // The ally the last cast put in stasis (its effects: NetPlayerActions.StasisTarget)
+}
+
+/// <summary>Purify: when off cooldown, takes Burning, Poisoned and Bleeding off the caster and every ally within Radius.</summary>
+public struct Purify : IComponentData, IEnableableComponent
+{
+    public float Cooldown;
+    public float Radius;            // Before the area of effect stat
+    public float Elapsed;           // Since the last cast, up to Cooldown
+}
+
+/// <summary>
+/// Rain of Arrows: when off cooldown and affordable, once the caster faces the cursor it shoots up and ArrowCount
+/// ArrowRainStrikes fall on a square field at the cursor (at most Range away), row by row away from the caster.
+/// </summary>
+public struct RainOfArrows : IComponentData, IEnableableComponent
+{
+    public float Cooldown;
+    public float ResourceCost;
+    public float Range;                 // Meters from the caster the field's centre can be
+    public float Delay;                 // Seconds from the shot to the first row landing
+    public float SweepTime;             // Seconds from the first row landing to the last
+    public int ArrowCount;
+    public float FieldSize;             // Side of the square field, before the area of effect stat
+    public float WeaponDamageMultiplier;
+    public float ArrowRadius;           // Each arrow's hit radius, before the area of effect stat
+    public float Elapsed;               // Since the last cast, up to Cooldown
+}
+
+/// <summary>
+/// A falling Rain of Arrows arrow (with a LocalTransform where it lands and a Source): ArrowRainStrikeSystem counts Delay
+/// down, then it becomes a one-frame physical attack there.
+/// </summary>
+public struct ArrowRainStrike : IComponentData
+{
+    public float Delay;                 // Seconds left until it lands
+    public float Damage;                // Weapon damage × multiplier, rolled at the cast
+    public float Radius;
 }

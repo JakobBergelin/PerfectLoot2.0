@@ -45,6 +45,7 @@ public static class SkillIcons
         IconRegistry.Reg(Dir, "Lightbringer", Lightbringer);
         IconRegistry.Reg(Dir, "Lifeline", Lifeline);
         IconRegistry.Reg(Dir, "Stasis", Stasis);
+        IconRegistry.Reg(Dir, "Purify", Purify);
     }
 
     // A swaying beam of mint-gold light from a bright spark (bottom left) into a glowing heart (top right)
@@ -88,6 +89,26 @@ public static class SkillIcons
         c.Stroke(Pal.Hex("#FFF2C8"), 11, 128, 132, 170, 132);
         c.Fill(G.Circle(128, 132, 11), Pal.Hex("#FFD86A"));
         c.Spark(196, 62, 14, Color.White);
+    }
+
+    // A wave of white-gold light washing out from a bright star, flinging a flame, a blood drop and a poison drop away
+    static void Purify(Ic c)
+    {
+        Tiles.Teal(c);
+        c.Glow(128, 128, 118, Pal.Hex("#FFF2C8"), 150);
+        c.Fill(G.Ring(128, 128, 100, 84), Pal.Hex("#9CF5B0"), 120);
+        c.Add(G.Ring(128, 128, 78, 62), new Pal("#FFFFFF", "#C8F5D4", "#5FBF8A"));
+        c.Flush();
+        // The cleansed afflictions, pushed out past the wave and fading
+        c.Add(G.Flame(42, 82, 34, 46), Pal.Fire);
+        c.Add(G.Drop(214, 92, 15), Pal.Blood);
+        c.Add(G.Drop(196, 216, 15), Pal.Poison);
+        c.Flush();
+        c.Fill(G.Ring(128, 128, 108, 104), Pal.Hex("#2E6A60"), 140);
+        c.Add(G.Star(128, 128, 50, 18, 4, 0), new Pal("#FFFFFF", "#FFF2C8", "#FFD86A"));
+        c.Flush();
+        c.Spark(128, 128, 22, Color.White);
+        c.Spark(70, 196, 10, Color.White);
     }
 
     // A roaring bear's head, front on: round ears, a broad brow, a pale muzzle with the jaw open

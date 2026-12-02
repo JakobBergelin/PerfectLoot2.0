@@ -36,6 +36,8 @@ public static partial class VfxBuilder
         Prewarms[VfxType.CursedHammer] = 6;
         Prewarms[VfxType.CastFlash] = 6;
         Prewarms[VfxType.ShieldHit] = 6;
+        // A Rain of Arrows lands 50 arrows in under a second, each shown for about a second
+        Prewarms[VfxType.ArrowRainFall] = 50;
 
         yield return (VfxType.Flame, SpellLooks.Flame());
         yield return (VfxType.FlameEmbers, SpellLooks.FlameEmbers());
@@ -55,6 +57,8 @@ public static partial class VfxBuilder
         yield return (VfxType.EarthWallBreak, SpellLooks.EarthWallBreak());
         yield return (VfxType.ShieldHit, SpellLooks.ShieldHit());
         yield return (VfxType.Arrow, SpellLooks.Arrow());
+        yield return (VfxType.ArrowVolley, SpellLooks.ArrowVolley());
+        yield return (VfxType.ArrowRainFall, SpellLooks.ArrowRainFall());
         yield return (VfxType.CastFlash, SpellLooks.CastFlash());
         yield return (VfxType.SummonCircle, SpellLooks.SummonCircle());
         yield return (VfxType.CompanionSpawn, SpellLooks.CompanionSpawn());
@@ -546,6 +550,56 @@ public static partial class VfxBuilder
                 var e = ps.emission; e.rateOverDistance = 10f;
                 Fade(ps, Hex(White, 0.7f), Hex(Steel, 0.4f), Hex(Steel, 0f));
                 Shrink(ps);
+            });
+            return Save(root);
+        }
+
+        // Rain of Arrows' volley: a quick steel-white spray of streaks shot straight up from the archer, with a flash
+        public static GameObject ArrowVolley()
+        {
+            var root = Root_("VFX_ArrowVolley", 0.7f, out _);
+            Ps(root, "Flash", _additive, ps => Main(ps, 0.15f, 0f, 1.6f, Hex(Steel, 0.6f), burst: 1));
+            Ps(root, "Streaks", _additive, ps =>
+            {
+                Main(ps, new Curve(0.35f, 0.55f), new Curve(18f, 26f), new Curve(0.08f, 0.13f), Color.white, burst: 24);
+                Shape(ps, ParticleSystemShapeType.Cone, 0.25f, Flat, new Vector3(0f, 0.6f, 0f));
+                var s = ps.shape; s.angle = 10f;
+                Fade(ps, Hex(White), Hex(Steel, 0.8f), Hex(SteelBlue, 0f));
+                Stretch(ps, 3f);
+            });
+            return Save(root);
+        }
+
+        // One of Rain of Arrows' arrows: it drops in steeply from up and behind (the root faces the way the rain sweeps)
+        // for VfxSystem.ArrowFallTime, sticks in the floor for a moment and kicks up a little dust as it lands
+        public static GameObject ArrowRainFall()
+        {
+            var root = Root_("VFX_ArrowRainFall", VfxSystem.ArrowFallTime + 0.6f, out var instance);
+            var from = new Vector3(0f, 7f, -2.5f);
+            var fall = new GameObject("Fall");
+            fall.transform.SetParent(root.transform, false);
+            fall.transform.localPosition = new Vector3(0f, Ground + 0.3f, 0f);
+            fall.transform.localRotation = Quaternion.LookRotation(-from);
+            var slide = fall.AddComponent<VfxSlide>();
+            slide.From = from;
+            slide.Duration = VfxSystem.ArrowFallTime;
+            slide.EaseIn = true;
+            var arrow = MeshPart(fall, "Arrow", ArrowMesh("VFX_RainArrow"), ComicGlow("VFX_RainArrowSteel", "#C8D0DC", Steel, 0.7f, 0f), Vector3.zero, Vector3.one * 1.15f);
+            instance.HideOnRelease = new Renderer[] { arrow };
+            Ps(fall, "Trail", _additive, ps =>
+            {
+                Main(ps, 0.12f, 0f, new Curve(0.08f, 0.12f), Color.white);
+                var e = ps.emission; e.rateOverDistance = 4f;
+                Fade(ps, Hex(White, 0.6f), Hex(Steel, 0.35f), Hex(Steel, 0f));
+                Shrink(ps);
+            });
+            Ps(root, "Dust", _alpha, ps =>
+            {
+                Main(ps, new Curve(0.35f, 0.55f), new Curve(0.6f, 1.6f), new Curve(0.3f, 0.5f), Color.white, burst: 6);
+                var m = ps.main; m.startDelay = VfxSystem.ArrowFallTime;
+                Shape(ps, ParticleSystemShapeType.Circle, 0.2f, Flat, new Vector3(0f, Ground + 0.05f, 0f));
+                Fade(ps, Hex("#8A8070", 0.55f), Hex("#6A6258", 0.35f), Hex("#6A6258", 0f));
+                Grow(ps, 1.5f);
             });
             return Save(root);
         }

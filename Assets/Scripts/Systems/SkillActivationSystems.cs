@@ -196,6 +196,12 @@ public partial class SkillActivationSystem : SystemBase
             case SkillType.Stasis:
                 if (SystemAPI.HasComponent<Stasis>(entity)) SystemAPI.SetComponentEnabled<Stasis>(entity, enabled);
                 break;
+            case SkillType.Purify:
+                if (SystemAPI.HasComponent<Purify>(entity)) SystemAPI.SetComponentEnabled<Purify>(entity, enabled);
+                break;
+            case SkillType.RainOfArrows:
+                if (SystemAPI.HasComponent<RainOfArrows>(entity)) SystemAPI.SetComponentEnabled<RainOfArrows>(entity, enabled);
+                break;
             case SkillType.ShieldWall:
                 if (SystemAPI.HasComponent<ShieldWall>(entity)) SystemAPI.SetComponentEnabled<ShieldWall>(entity, enabled);
                 break;

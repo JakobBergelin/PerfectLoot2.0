@@ -80,6 +80,7 @@ public enum DamageLabel
     Transfusion,    // Transfusion's healing from resource spent
     SoulHarvest,    // Soul Harvest's healing from nearby deaths
     Lifeline,
+    RainOfArrows,
 }
 
 public static class SkillDamageLabel
@@ -113,6 +114,7 @@ public static class SkillDamageLabel
         SkillType.Multishot => DamageLabel.Multishot,
         SkillType.Frenzy => DamageLabel.Frenzy,
         SkillType.Trample => DamageLabel.Trample,
+        SkillType.RainOfArrows => DamageLabel.RainOfArrows,
         _ => DamageLabel.None,
     };
 }

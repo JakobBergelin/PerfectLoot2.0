@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71fed0fd8ab5ac84689267cbf86a0bb1, type: 3}
+  m_Name: RainOfArrows
+  m_EditorClassIdentifier: Assembly-CSharp::ActiveSkills.RainOfArrowsSkill
+  Name: Rain of Arrows
+  Icon: {fileID: 21300000, guid: 08ca3297a0884010a62fd9f21a5b2316, type: 3}
+  Description: Shoot a volley into the sky. Moments later the arrows rain down in a wave over a wide area at the cursor, each striking with your weapon.
+  Tags: 655392
+  CritShake: 0.2
+  HitShake: 0
+  Priority: 0
+  CanWalk: 0
+  StrengthRequirement: 0
+  AgilityRequirement: 30
+  IntelligenceRequirement: 0
+  RequiredGear: 3
+  cooldown: 40
+  resourceCost: 40
+  Range: 20
+  Delay: 2
+  SweepTime: 0.6
+  ArrowCount: 50
+  FieldSize: 30
+  WeaponDamageMultiplier: 6
+  ArrowRadius: 3

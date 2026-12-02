@@ -36,6 +36,9 @@ public struct VfxAttackSeen : IComponentData { }
 /// <summary>A falling meteor whose rock has been sent down (VfxSystem).</summary>
 public struct VfxMeteorRock : IComponentData { }
 
+/// <summary>A Rain of Arrows arrow whose fall has been sent down (VfxSystem).</summary>
+public struct VfxArrowFalling : IComponentData { }
+
 /// <summary>A companion whose arrival burst has played (VfxSystem).</summary>
 public struct VfxArrivalSeen : IComponentData { }
 
@@ -66,6 +69,8 @@ public partial class VfxSystem : SystemBase
 {
     /// <summary>Seconds a meteor's rock takes to fall in: it's sent down this long before the impact (the prefab's VfxSlide).</summary>
     public const float MeteorFallTime = 0.6f;
+    /// <summary>Seconds a Rain of Arrows arrow takes to fall in: sent down this long before it lands (the prefab's VfxSlide).</summary>
+    public const float ArrowFallTime = 0.35f;
 
     const float StatusInterval = 0.4f;
     const int StatusCap = 10;   // Per status and interval, so swarms stay cheap
@@ -93,7 +98,7 @@ public partial class VfxSystem : SystemBase
     };
 
     EntityQuery _newProjectiles, _newPeriodic, _newAttacks, _newSouls, _newBodies, _newPortals, _newMirrors, _newSplits, _newStandIns, _bound, _gone, _unwatched, _charged;
-    EntityQuery _newDelayed, _newMeteors, _fallingMeteors, _newHazards, _newWalls, _newCompanions, _newSweeps;
+    EntityQuery _newDelayed, _newMeteors, _fallingMeteors, _fallingArrows, _newHazards, _newWalls, _newCompanions, _newSweeps;
     readonly List<Entity> _spawned = new List<Entity>();    // From CharacterManager.PlayerSpawned
     readonly List<Vector3> _crits = new List<Vector3>(), _dodges = new List<Vector3>(), _blocks = new List<Vector3>();   // From the damage systems' events
     readonly Dictionary<Entity, float3> _lastSteps = new Dictionary<Entity, float3>();
@@ -151,6 +156,7 @@ public partial class VfxSystem : SystemBase
         _newDelayed = SystemAPI.QueryBuilder().WithAll<DelayedAttack, LocalTransform>().WithNone<VfxBinding>().Build();
         _newMeteors = SystemAPI.QueryBuilder().WithAll<MeteorStrike, LocalTransform>().WithNone<VfxBinding>().Build();
         _fallingMeteors = SystemAPI.QueryBuilder().WithAll<MeteorStrike, LocalTransform>().WithNone<VfxMeteorRock>().Build();
+        _fallingArrows = SystemAPI.QueryBuilder().WithAll<ArrowRainStrike, LocalTransform>().WithNone<VfxArrowFalling>().Build();
         _newHazards = SystemAPI.QueryBuilder().WithAll<Hazard, LocalTransform>().WithNone<VfxBinding>().Build();
         _newWalls = SystemAPI.QueryBuilder().WithAll<EarthWall, LocalTransform>().WithNone<VfxBinding>().Build();
         _newSweeps = SystemAPI.QueryBuilder().WithAll<SweepingAttack, Attack, LocalTransform>().WithNone<VfxBinding>().Build();
@@ -311,6 +317,18 @@ public partial class VfxSystem : SystemBase
                     if (EntityManager.GetComponentData<MeteorStrike>(e).Delay > MeteorFallTime) continue;
                     SharedBurst(vfx, VfxType.MeteorRock, EntityManager.GetComponentData<LocalTransform>(e).Position, quaternion.identity);
                     EntityManager.AddComponent<VfxMeteorRock>(e);
+                }
+            // Rain of Arrows: each arrow falling in for the last ArrowFallTime, turned like the rain sweeps (away from its caster)
+            using (var entities = _fallingArrows.ToEntityArray(Allocator.Temp))
+                foreach (var e in entities)
+                {
+                    if (EntityManager.GetComponentData<ArrowRainStrike>(e).Delay > ArrowFallTime) continue;
+                    var at = EntityManager.GetComponentData<LocalTransform>(e).Position;
+                    var caster = EntityManager.GetComponentData<Source>(e).Entity;
+                    var away = EntityManager.HasComponent<LocalTransform>(caster) ? at - EntityManager.GetComponentData<LocalTransform>(caster).Position : new float3(0f, 0f, 1f);
+                    away.y = 0f;
+                    SharedBurst(vfx, VfxType.ArrowRainFall, at, quaternion.LookRotationSafe(math.normalizesafe(away, new float3(0f, 0f, 1f)), math.up()));
+                    EntityManager.AddComponent<VfxArrowFalling>(e);
                 }
             // ...and the burning ground it leaves
             using (var entities = _newHazards.ToEntityArray(Allocator.Temp))
@@ -648,6 +666,9 @@ public partial class VfxSystem : SystemBase
                 SharedBurst(vfx, VfxType.PhantomAfterimage, at.Position, at.Rotation);
                 return true;
             case DamageLabel.Riposte:
+                return true;
+            case DamageLabel.RainOfArrows:
+                // Its fall ends in its own dust (ArrowRainFall); fifty shockwaves would bury the field
                 return true;
             case DamageLabel.Meteor:
                 // Its fireball only when it really deals fire; converted, the element's own burst carries it
@@ -1062,6 +1083,8 @@ public partial class VfxSystem : SystemBase
         SkillType.MirrorImage or SkillType.Invulnerability => (VfxType.CastFlash, new Color(0.71f, 0.48f, 1f)),                        // Magic violet #B57BFF
         SkillType.EarthBending => (VfxType.CastFlash, new Color(0.89f, 0.91f, 0.94f)),                                                 // Physical steel #E2E8F0
         SkillType.Stasis => (VfxType.CastFlash, new Color(1f, 0.85f, 0.42f)),                                                          // Holy gold #FFD86A
+        SkillType.Purify => (VfxType.PurifyWave, default),
+        SkillType.RainOfArrows => (VfxType.ArrowVolley, default),
         _ => (VfxType.None, default),
     };
 

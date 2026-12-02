@@ -108,4 +108,8 @@ public enum VfxType
     LifelineBeam = 98,
     StasisShell = 99,
     StasisRelease = 100,
+    // Purify's light washing out over the radius; Rain of Arrows' volley shot up, and each arrow falling and landing
+    PurifyWave = 101,
+    ArrowVolley = 102,
+    ArrowRainFall = 103,
 }

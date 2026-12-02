@@ -231,6 +231,7 @@ tr.hot td { background: var(--chip); }
         <li>Fresh character: weapon damage 5, no affixes. Maxed: the highest total each stat can reach on gear (one stat at a time, so not one real set of items).</li>
         <li>A pack is 5 enemies within 3 m. A skill hits all of them once its radius covers 3 m.</li>
         <li>Hit counts I had to guess: Multishot hits one target with 2 arrows, Flamethrower keeps about 5 flames on a target, Frozen Orb hits with 4 shards, a Poison Dart explosion every 4 s, Tesla Coil channels 3 s per use, Trample is held 80% of the time.</li>
+        <li>Rain of Arrows (added 2026-12-02): 600% weapon damage per arrow, about 1.6 arrows on every enemy in its 30 m square, once per 40 s cooldown. Area of effect grows the square and each arrow's splash together, so it adds no hits. A pack counts as 5 enemies here, though a real cast often catches many more.</li>
         <li>Barrage turns resource spent on other skills into missiles; it uses the income (10/s without the limit).</li>
         <li>Resource investment adds up to +11.8 regeneration a second to the income slider and makes skills up to 52% cheaper. Resource on hit is not modeled; it would favour skills that hit many enemies fast.</li>
         <li>Captain's Shield in Proposed: a pack takes 3 hits, plus one per bounce from gear (up to 3 more).</li>
@@ -293,6 +294,7 @@ tr.hot td { background: var(--chip); }
     { n: "Poison Dart", g: "Ranged", t: "Poison", raw: S => 0.25 * S.W / 0.5 * S.AS + 15 * tg(4 * S.A) / 4, cost: () => 0 },
     { n: "Captain's Shield", g: "Ranged", t: "Physical", raw: S => 3 * (1 + S.Bl) * fixed(1, 2) / 0.8 * S.AS, cost: S => 5 / 0.8 * S.AS },
     { n: "Barrage", g: "Ranged", t: "Physical", raw: S => 0.6 * (state.limit ? incomeAt(S) : 10), cost: () => 0 },
+    { n: "Rain of Arrows", g: "Ranged", t: "Physical", raw: S => 6 * S.W * 1.6 * fixed(1, 5) / cdTime(40, S), cost: S => 40 / cdTime(40, S) },
     { n: "Fireball", g: "Spells", t: "Fire", raw: S => 2 / 0.5 * S.AS * tg(0.25 * S.A), cost: S => 2 / 0.5 * S.AS },
     { n: "Flamethrower", g: "Spells", t: "Fire", raw: S => 7.9 * (pack() ? Math.min(5, 2 * S.A) : 1), cost: () => 12 },
     { n: "Meteor", g: "Spells", t: "Fire", raw: S => 37 * tg(3 * S.A) * S.AS, cost: S => 55 * S.AS },

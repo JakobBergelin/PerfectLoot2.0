@@ -48,10 +48,10 @@ public static class SkillClips
         SkillType.CursedHammer or SkillType.CaptainsShield or SkillType.PoisonDart or SkillType.FrozenOrb => RigidClip.Throw,
         SkillType.FrostLance => RigidClip.Thrust,
         SkillType.ColdSnap or SkillType.BloodRite or SkillType.Invulnerability or SkillType.Stances or SkillType.Immolation or SkillType.GaleWard or SkillType.Shadowstep or SkillType.Frenzy
-            or SkillType.BearForm or SkillType.Lightbringer => RigidClip.Nova,
+            or SkillType.BearForm or SkillType.Lightbringer or SkillType.Purify => RigidClip.Nova,
         SkillType.StoneGuardian or SkillType.Wolf or SkillType.Wisp or SkillType.RaiseThrall or SkillType.ElementalHydra or SkillType.MirrorImage
             or SkillType.Meteor or SkillType.Timezone or SkillType.Teleport or SkillType.Stasis => RigidClip.Summon,
-        SkillType.Multishot or SkillType.PlagueArrow => RigidClip.Bow,
+        SkillType.Multishot or SkillType.PlagueArrow or SkillType.RainOfArrows => RigidClip.Bow,
         _ => RigidClip.Idle,
     };
 }
