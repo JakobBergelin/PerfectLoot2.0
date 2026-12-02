@@ -369,6 +369,21 @@ public static class AccountSaves
         return true;
     }
 
+    /// <summary>Whether anything is saved for the account.</summary>
+    public static bool HasAccount(string accountId) => Directory.Exists(FolderOf(accountId));
+
+    /// <summary>Copies everything saved for one account to another that has nothing saved. False if there was nothing to copy.</summary>
+    public static bool CopyAccount(string fromId, string toId)
+    {
+        string from = FolderOf(fromId);
+        if (!Directory.Exists(from) || HasAccount(toId)) return false;
+        string to = FolderOf(toId);
+        Directory.CreateDirectory(to);
+        foreach (string file in Directory.GetFiles(from))
+            File.Copy(file, Path.Combine(to, Path.GetFileName(file)));
+        return true;
+    }
+
     /// <summary>Deletes everything saved for the account. False if there was nothing.</summary>
     public static bool DeleteAccount(string accountId)
     {

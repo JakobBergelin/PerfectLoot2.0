@@ -594,7 +594,7 @@ public class ItemDatabasePanelHUD : MonoBehaviour
     void ShowDetail(TileView tile)
     {
         if (_detailTitle == null) return;
-        bool canDrop = tile != null && AccountManager.Instance != null && AccountManager.Instance.IsDevAccount;
+        bool canDrop = tile != null && AccountManager.DevTools;
         _dropButton.style.display = canDrop ? DisplayStyle.Flex : DisplayStyle.None;
         if (tile == null)
         {

@@ -7,8 +7,8 @@ using Loottables;
 using UnityEngine;
 
 /// <summary>
-/// Account-wide state that outlives scenes: who is playing (the name given in the main menu, standing in for a real
-/// account and used as the ID for saved data), the account's characters and which one is played, the item database
+/// Account-wide state that outlives scenes: who is playing (the platform's account, e.g. Steam, when the platform has
+/// one; otherwise the name given in the main menu, used as the ID for saved data), the account's characters and which one is played, the item database
 /// shared by all characters, and the queue of dropped items waiting for the player (DropPopupHUD). Play mode only for now.
 /// </summary>
 public class AccountManager : MonoBehaviour
@@ -36,15 +36,22 @@ public class AccountManager : MonoBehaviour
     const string LastNameKey = "PerfectLoot.LastAccountName";
 
     string _accountName = DefaultAccountName;
+    string _accountId = ToAccountId(DefaultAccountName);
 
-    /// <summary>The name as the player typed it.</summary>
+    /// <summary>The name shown: the platform's name for the player (e.g. Steam), or the name as the player typed it.</summary>
     public string AccountName => _accountName;
 
-    /// <summary>The ID for saved data: the name in lowercase, so "Matt" and "matt" are the same account.</summary>
-    public string AccountId => ToAccountId(_accountName);
+    /// <summary>
+    /// The ID for saved data: the platform and its player ID (e.g. "steam_7656..."), so renaming the profile keeps the
+    /// saves; or the typed name in lowercase, so "Matt" and "matt" are the same account.
+    /// </summary>
+    public string AccountId => _accountId;
 
-    /// <summary>Signed in as the Dev account, which has developer tools such as the Item Database's Drop button.</summary>
-    public bool IsDevAccount => AccountId == ToAccountId(DefaultAccountName);
+    /// <summary>Signed in through the platform (Steam): the name can't be changed in the main menu.</summary>
+    public bool IsPlatformAccount { get; private set; }
+
+    /// <summary>Developer tools such as the Item Database's Drop button: in the editor and Development Builds only.</summary>
+    public static bool DevTools => Debug.isDebugBuild;
 
     /// <summary>The name last signed in with (on this machine), or empty.</summary>
     public static string LastAccountName => CleanName(PlayerPrefs.GetString(LastNameKey, ""));
@@ -76,9 +83,34 @@ public class AccountManager : MonoBehaviour
     public bool SignIn(string name)
     {
         if (!IsValidName(name)) return false;
-        _accountName = name;
         PlayerPrefs.SetString(LastNameKey, name);
         PlayerPrefs.Save();
+        Use(name, ToAccountId(name), false);
+        return true;
+    }
+
+    /// <summary>
+    /// Plays as the platform's account (Steam) when the platform has one; false otherwise (no Steam: the main menu asks
+    /// for a name). The first time, an account with no saves gets a copy of the Dev account's.
+    /// </summary>
+    public bool SignInWithPlatform()
+    {
+        var platform = Platform.Current;
+        if (platform.PlayerId == 0) return false;
+        string id = $"{platform.Name.ToLowerInvariant()}_{platform.PlayerId}";
+        string dev = ToAccountId(DefaultAccountName);
+        if (!AccountSaves.HasAccount(id) && AccountSaves.CopyAccount(dev, id))
+            Debug.Log($"AccountManager: copied the {DefaultAccountName} account's saves to the {platform.Name} account {id}.");
+        string name = platform.PlayerName;
+        Use(string.IsNullOrEmpty(name) ? platform.Name : name, id, true);
+        return true;
+    }
+
+    void Use(string name, string id, bool platform)
+    {
+        _accountName = name;
+        _accountId = id;
+        IsPlatformAccount = platform;
 
         if (!AccountSaves.HasItemDatabase(AccountId)) AccountSaves.WriteItemDatabase(AccountId, null);
         _itemsInitialized = false;
@@ -93,7 +125,6 @@ public class AccountManager : MonoBehaviour
         GoldChanged?.Invoke();
         PendingDropsChanged?.Invoke();
         CharactersChanged?.Invoke();
-        return true;
     }
 
     // ---------- Characters ----------
@@ -427,6 +458,7 @@ public class AccountManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(transform.root.gameObject);     // Only roots can be kept (usually GameBootstrap's Services)
         _items.ItemChanged += OnItemChanged;
+        SignInWithPlatform();     // Without Steam: the Dev account until the main menu signs in with a name
     }
 
     void OnDestroy()

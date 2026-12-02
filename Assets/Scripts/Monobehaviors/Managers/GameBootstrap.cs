@@ -23,7 +23,7 @@ public class GameBootstrap : ScriptableObject
     public string Town = "SampleScene";
     [Tooltip("Where a new character starts, until it has been in a town (AccountCharacter.NewToTown); empty: the town")]
     public string FirstDungeon = "BrightwaterHollow";
-    [Tooltip("Editor: pressing Play in a game scene plays the Dev account's last played character (else its first), as if " +
+    [Tooltip("Editor: pressing Play in a game scene plays the account's (Steam, else Dev) last played character (else its first), as if " +
              "picked in Character Select. Off: the rig's own Class, Resource and slots, not saved")]
     public bool SelectDevCharacter = true;
 
@@ -109,7 +109,7 @@ public class GameBootstrap : ScriptableObject
     }
 
 #if UNITY_EDITOR
-    // Play pressed in a game scene: the account is still the default (Dev) one, nothing was picked
+    // Play pressed in a game scene: the account is the Steam one (or Dev without Steam), nothing was picked
     static void SelectDevAccountCharacter()
     {
         var account = AccountManager.Instance;

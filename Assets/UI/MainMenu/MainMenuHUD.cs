@@ -5,9 +5,10 @@ using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 /// <summary>
-/// The main menu the game starts in. First the player gives a name, which stands in for an account (AccountManager);
-/// a new name starts a new play-through. Then Character Select (CharacterSelectScreen: pick or create a character and
-/// go on an adventure in the game scene), Options (OptionsHUD), Exit, and Change name back to the name screen. Esc goes
+/// The main menu the game starts in. Signed in through Steam, it starts on the main screen as the Steam account
+/// (AccountManager). Without Steam the player first gives a name, which stands in for an account; a new name starts a
+/// new play-through, and Change name goes back to the name screen. Then Character Select (CharacterSelectScreen: pick or create a character and
+/// go on an adventure in the game scene), Options (OptionsHUD) and Exit. Esc goes
 /// back a step. In Character Select a second player can join (Start on a free controller, Enter on a free keyboard)
 /// and picks one of the account's characters on the right (CoopPicker); the game starts once both are ready.
 /// Changing the name makes player 2 leave.
@@ -40,12 +41,16 @@ public class MainMenuHUD : MonoBehaviour
     CoopPicker _player2;
     bool _player2Shown, _starting;
 
+    // Signed in through Steam: no name to give
+    static bool HasPlatformAccount => AccountManager.Instance != null && AccountManager.Instance.IsPlatformAccount;
+
     // Back from a game scene (the in-game menu's Main menu): still signed in, so the main screen, or Character Select
-    // when player 2 came back too
+    // when player 2 came back too. Signed in through Steam: the main screen from the start
     void Awake()
     {
         if (GameSceneLoader.PreviousScene != null && AccountManager.Instance != null)
             _screen = GameInput.PlayerCount > 1 ? Screen.Characters : Screen.Main;
+        else if (HasPlatformAccount) _screen = Screen.Main;
     }
 
     void OnEnable()
@@ -123,12 +128,13 @@ public class MainMenuHUD : MonoBehaviour
         options.clicked += () => OptionsHUD.Open();
         exit.clicked += Exit;
         changeName.clicked += () => ShowScreen(Screen.Name);
+        changeName.style.display = HasPlatformAccount ? DisplayStyle.None : DisplayStyle.Flex;
         characterBack.clicked += () => ShowScreen(Screen.Main);
 
         // With a controller: what A and B do on each screen
         UiNav.Register(root);
         UiNav.Hint(_nameScreen, "A Continue");
-        UiNav.Hint(_mainScreen, "A Select · B Change name");
+        UiNav.Hint(_mainScreen, HasPlatformAccount ? "A Select" : "A Select · B Change name");
         UiNav.Hint(_characterScreen, "A Select · LT/RT Pages · B Back");
 
         _player2 = new CoopPicker(detailed: true, _characterSelect.Describe);
@@ -148,7 +154,7 @@ public class MainMenuHUD : MonoBehaviour
         if (OptionsHUD.HandlesEscape) return;
         if (_screen == Screen.Characters && MenuPanels.PagePressed != 0) _characterSelect.TurnPage(MenuPanels.PagePressed);
         if (!MenuPanels.BackPressed) return;
-        if (_screen == Screen.Main) ShowScreen(Screen.Name);
+        if (_screen == Screen.Main && !HasPlatformAccount) ShowScreen(Screen.Name);
         else if (_screen == Screen.Characters && !_characterSelect.Cancel()) ShowScreen(Screen.Main);
     }
 
