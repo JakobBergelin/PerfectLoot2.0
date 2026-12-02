@@ -101,7 +101,6 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
     VisualElement _tooltip;
     Label _tooltipTitle, _tooltipSubtitle;
     VisualElement _tooltipBody;
-    float _tooltipTop;
     readonly List<SlotView> _slots = new List<SlotView>();
     readonly List<StatRow> _rows = new List<StatRow>();
     bool _slotsDirty = true;
@@ -201,9 +200,9 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
             return false;
         }
 
-        // Moved up when they'd reach past the bottom of the screen, once their height is known
+        // Moved up when it'd reach past the bottom of the screen, once its height is known
         _picker.RegisterCallback<GeometryChangedEvent>(_ => ClampTop(_picker, _pickerTop));
-        _tooltip.RegisterCallback<GeometryChangedEvent>(_ => ClampTop(_tooltip, _tooltipTop));
+        TooltipBounds.KeepOnScreen(_tooltip, ScreenMargin);
 
         Nav.Register(_root);
         _pickerPager = Pager.After(_pickerList);
@@ -382,7 +381,7 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         ShowTooltip(view.ShownItem, null, position.x, position.y, leftOf: false);
     }
 
-    // At x, or ending at x when leftOf; top at y unless that reaches past the bottom of the screen
+    // At x, or ending at x when leftOf; top at y. TooltipBounds slides it back when it reaches past the screen.
     void ShowTooltip(Item item, Item compareTo, float x, float y, bool leftOf)
     {
         _tooltipTitle.text = item.BaseItem.Name;
@@ -400,7 +399,6 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
             _tooltip.style.right = StyleKeyword.Auto;
             _tooltip.style.left = x;
         }
-        _tooltipTop = y;
         _tooltip.style.top = y;
         _tooltip.AddToClassList(TooltipVisibleClass);
     }

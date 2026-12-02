@@ -43,6 +43,51 @@ public static class SkillIcons
         IconRegistry.Reg(Dir, "Trample", Trample);
         IconRegistry.Reg(Dir, "BearForm", BearForm);
         IconRegistry.Reg(Dir, "Lightbringer", Lightbringer);
+        IconRegistry.Reg(Dir, "Lifeline", Lifeline);
+        IconRegistry.Reg(Dir, "Stasis", Stasis);
+    }
+
+    // A swaying beam of mint-gold light from a bright spark (bottom left) into a glowing heart (top right)
+    static void Lifeline(Ic c)
+    {
+        Tiles.Teal(c);
+        c.Glow(160, 100, 110, Pal.Hex("#9CF5B0"), 150);
+        c.Add(G.Rope(34, 52, 206, 84, 150, 132, 140, 160, 104), new Pal("#FFFFFF", "#9CF5B0", "#3FA878")).Then(() =>
+            c.Stroke(Pal.Hex("#FFFDE8"), 9, 58, 196, 86, 152, 130, 142, 154, 112));
+        c.Flush();
+        c.Add(G.Heart(176, 92, 52), new Pal("#E8FFF0", "#7BE8A0", "#2E9A6A")).Then(() =>
+        {
+            c.Gloss(152, 68, 14, 8, -35, 220);
+            c.Fill(G.RR(170, 70, 12, 40, 4), Pal.Hex("#FFFFFF"));
+            c.Fill(G.RR(156, 84, 40, 12, 4), Pal.Hex("#FFFFFF"));
+        });
+        c.Flush();
+        c.Spark(52, 206, 30, Pal.Hex("#FFF2C8"));
+        c.Spark(214, 44, 12, Color.White);
+        c.Spark(120, 214, 10, Color.White);
+    }
+
+    // A heart held still inside a gold ring, clock hands stopped across it
+    static void Stasis(Ic c)
+    {
+        Tiles.Candle(c);
+        c.Glow(128, 128, 116, Pal.Hex("#FFD86A"), 160);
+        c.Add(G.Ring(128, 128, 108, 88), Pal.Gold).Then(() =>
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                double a = i * Math.PI / 2;
+                c.Ink2(8, 128 + (float)Math.Cos(a) * 91, 128 + (float)Math.Sin(a) * 91, 128 + (float)Math.Cos(a) * 105, 128 + (float)Math.Sin(a) * 105);
+            }
+        });
+        c.Flush();
+        c.Add(G.Heart(128, 136, 58), Pal.Rose).Then(() => c.Gloss(102, 104, 16, 9, -35, 220));
+        c.Flush();
+        // Hands at twelve and three, a pin where they meet
+        c.Stroke(Pal.Hex("#FFF2C8"), 11, 128, 132, 128, 78);
+        c.Stroke(Pal.Hex("#FFF2C8"), 11, 128, 132, 170, 132);
+        c.Fill(G.Circle(128, 132, 11), Pal.Hex("#FFD86A"));
+        c.Spark(196, 62, 14, Color.White);
     }
 
     // A roaring bear's head, front on: round ears, a broad brow, a pale muzzle with the jaw open

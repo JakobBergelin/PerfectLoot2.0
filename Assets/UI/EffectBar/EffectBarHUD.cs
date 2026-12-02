@@ -66,6 +66,7 @@ public class EffectBarHUD : MonoBehaviour, IPerPlayer
         _tooltipFooter = root.Q<Label>("tooltipFooter");
         _bound = _root != null && _buffs != null && _debuffs != null && _tooltip != null;
         if (!_bound) Debug.LogError("EffectBarHUD: EffectBar.uxml is missing elements. Is it the Panel Renderer's Source Asset?", this);
+        else TooltipBounds.KeepOnScreen(_tooltip);
 
         // New tree: the old tiles are gone
         _tiles.Clear();

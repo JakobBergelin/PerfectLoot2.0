@@ -80,7 +80,7 @@ MonoBehaviour:
   TurnSpeed: 2
   TurnAcceleration: 1
   Swims: 1
-  DesiredDistance: 8
+  DesiredDistance: 14
   DistanceTolerance: 1.5
   Skills:
   - {fileID: 11400000, guid: d9098faa9ccfc684194d4594bbf46fc2, type: 2}

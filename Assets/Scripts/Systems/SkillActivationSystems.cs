@@ -190,6 +190,12 @@ public partial class SkillActivationSystem : SystemBase
             case SkillType.Lightbringer:
                 if (SystemAPI.HasComponent<Lightbringer>(entity)) SystemAPI.SetComponentEnabled<Lightbringer>(entity, enabled);
                 break;
+            case SkillType.Lifeline:
+                if (SystemAPI.HasComponent<Lifeline>(entity)) SystemAPI.SetComponentEnabled<Lifeline>(entity, enabled);
+                break;
+            case SkillType.Stasis:
+                if (SystemAPI.HasComponent<Stasis>(entity)) SystemAPI.SetComponentEnabled<Stasis>(entity, enabled);
+                break;
             case SkillType.ShieldWall:
                 if (SystemAPI.HasComponent<ShieldWall>(entity)) SystemAPI.SetComponentEnabled<ShieldWall>(entity, enabled);
                 break;

@@ -132,6 +132,10 @@ public partial class VfxSystem : SystemBase
     struct IceBlock { public int Handle; public quaternion Yaw; public Vector3 Position; }
     readonly Dictionary<Entity, IceBlock> _iceBlocks = new Dictionary<Entity, IceBlock>();
     readonly HashSet<Entity> _frozenSeen = new HashSet<Entity>();
+    readonly Dictionary<Entity, int> _lifelineBeams = new Dictionary<Entity, int>();
+    // By the ally held, not the caster
+    readonly Dictionary<Entity, (int Handle, Vector3 Position)> _stasisShells = new Dictionary<Entity, (int, Vector3)>();
+    readonly HashSet<Entity> _stasisSeen = new HashSet<Entity>();
 
     protected override void OnCreate()
     {
@@ -198,6 +202,8 @@ public partial class VfxSystem : SystemBase
             foreach (var handle in _poisonMarks.Values) vfx.Release(handle);
             foreach (var stance in _stances.Values) vfx.Release(stance.Handle);
             foreach (var block in _iceBlocks.Values) vfx.Release(block.Handle);
+            foreach (var handle in _lifelineBeams.Values) vfx.Release(handle);
+            foreach (var shell in _stasisShells.Values) vfx.Release(shell.Handle);
         }
 
         CharacterManager.PlayerSpawned -= OnPlayerSpawned;
@@ -876,12 +882,15 @@ public partial class VfxSystem : SystemBase
             }
             UpdateStance(vfx, entity, a.Stance, t);
             UpdateHook(vfx, entity, a, t);
+            UpdateLifeline(vfx, entity, a, t);
             UpdateCasts(vfx, entity, a, t);
         }
+        UpdateStasisShells(vfx);
 
         foreach (var map in _playerLooks) ReleaseWithout<NetPlayerActions>(vfx, map);
         ReleaseWithout<NetPlayerActions>(vfx, _hookHeads);
         ReleaseWithout<NetPlayerActions>(vfx, _hookChains);
+        ReleaseWithout<NetPlayerActions>(vfx, _lifelineBeams);
         _stale.Clear();
         foreach (var (entity, stance) in _stances)
             if (!EntityManager.HasComponent<NetPlayerActions>(entity)) { vfx.Release(stance.Handle); _stale.Add(entity); }
@@ -959,6 +968,49 @@ public partial class VfxSystem : SystemBase
             vfx.SetEnds(chain, t.Position + math.rotate(t.Rotation, new float3(0f, 0.37f, 0.6f)), a.HookPoint);   // Both hands, held out (Channel clip)
     }
 
+    // Lifeline: a beam of light from the healer's hand to the ally it heals (to its own chest when that's itself)
+    void UpdateLifeline(VfxManager vfx, Entity entity, in NetPlayerActions a, LocalTransform t)
+    {
+        var target = a.LifelineTarget;
+        bool on = target != Entity.Null && EntityManager.Exists(target) && EntityManager.HasComponent<LocalTransform>(target);
+        Track(vfx, _lifelineBeams, entity, on, VfxType.LifelineBeam, VfxType.None, t);
+        if (!on || !_lifelineBeams.TryGetValue(entity, out int beam)) return;
+        var hand = t.Position + math.rotate(t.Rotation, new float3(0f, 0.37f, 0.6f));
+        var to = target == entity ? t.Position + new float3(0f, 0.25f, 0f) : EntityManager.GetComponentData<LocalTransform>(target).Position + new float3(0f, 0.3f, 0f);
+        vfx.SetEnds(beam, hand, to);
+    }
+
+    // Stasis: a gold shell around every ally a player holds in stasis, sized to it; it bursts when the stasis ends
+    void UpdateStasisShells(VfxManager vfx)
+    {
+        _stasisSeen.Clear();
+        foreach (var actions in SystemAPI.Query<RefRO<NetPlayerActions>>())
+        {
+            var target = actions.ValueRO.StasisTarget;
+            if (target == Entity.Null || _stasisSeen.Contains(target) || !EntityManager.Exists(target) || !EntityManager.HasComponent<LocalTransform>(target)) continue;
+            var t = EntityManager.GetComponentData<LocalTransform>(target);
+            if (!_stasisShells.TryGetValue(target, out var shell))
+            {
+                shell.Handle = vfx.Spawn(VfxType.StasisShell, t.Position, Quaternion.identity);
+                vfx.ScaleUniform(shell.Handle, t.Scale);
+            }
+            shell.Position = t.Position;
+            vfx.Move(shell.Handle, t.Position, Quaternion.identity);
+            _stasisShells[target] = shell;
+            _stasisSeen.Add(target);
+        }
+
+        _stale.Clear();
+        foreach (var (target, shell) in _stasisShells)
+        {
+            if (_stasisSeen.Contains(target)) continue;
+            vfx.Release(shell.Handle);
+            vfx.Burst(VfxType.StasisRelease, shell.Position, Quaternion.identity);
+            _stale.Add(target);
+        }
+        foreach (var target in _stale) _stasisShells.Remove(target);
+    }
+
     // A burst for each skill use (Casts counts up), and puffs where the player vanishes and appears: Teleport (its cast),
     // Phantom Edge (Phasing starting and ending) and Shadowstep's jumps (a jump while Shadowed). From last frame's spot.
     void UpdateCasts(VfxManager vfx, Entity entity, in NetPlayerActions a, LocalTransform t)
@@ -1009,6 +1061,7 @@ public partial class VfxSystem : SystemBase
         SkillType.GaleWard => (VfxType.CastFlash, new Color(0.31f, 0.84f, 0.78f)),                                                     // Wind teal #4FD6C8
         SkillType.MirrorImage or SkillType.Invulnerability => (VfxType.CastFlash, new Color(0.71f, 0.48f, 1f)),                        // Magic violet #B57BFF
         SkillType.EarthBending => (VfxType.CastFlash, new Color(0.89f, 0.91f, 0.94f)),                                                 // Physical steel #E2E8F0
+        SkillType.Stasis => (VfxType.CastFlash, new Color(1f, 0.85f, 0.42f)),                                                          // Holy gold #FFD86A
         _ => (VfxType.None, default),
     };
 

@@ -60,7 +60,8 @@ namespace Enemies
         public float NearMissMargin = 2f;
         [Tooltip("Solid only: gives up after this many seconds without seeing, being hit by or being alerted to the player")]
         public float ForgetTime = 5f;
-        [Tooltip("Distance from the target at which it stops walking. Swarm: also where it attacks, with a hit of half this radius.")]
+        [Tooltip("Distance from the target at which it stops walking. Swarm: also where it attacks, with a hit of half this radius. " +
+                 "Unused for a Solid enemy with a Desired Distance (it uses Desired Distance + Distance Tolerance).")]
         public float AttackRadius = 3f;
         [Tooltip("How fast it turns toward the player")]
         public float TurnSpeed = 2f;

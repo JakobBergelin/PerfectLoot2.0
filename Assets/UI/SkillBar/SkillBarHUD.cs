@@ -175,6 +175,7 @@ public class SkillBarHUD : MonoBehaviour, IPerPlayer
             Debug.LogWarning("SkillBarHUD: SkillBar.uxml has no tooltip elements, so hovering a slot shows nothing.", this);
             _tooltip = null;
         }
+        TooltipBounds.KeepOnScreen(_tooltip);
         _hovered = -1;
         _tooltipSkill = null;
         _labelVersion = -1;

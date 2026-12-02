@@ -102,6 +102,8 @@ public enum SkillType
     Charge,
     BearForm,
     Lightbringer,
+    Lifeline,
+    Stasis,
 }
 
 /// <summary>
@@ -1073,4 +1075,33 @@ public struct Multishot : IComponentData, IEnableableComponent
     public float Range;                     // Meters each arrow flies
     public float Radius;                    // Hit radius of each arrow
     public float HitForce;
+}
+
+/// <summary>
+/// Lifeline: channeled while held. Pays ResourceCost when the channel starts, then drains ResourceCostPerSecond and heals
+/// the ally nearest the cursor (Allies.NearestTo) every TickInterval, while it stays within Range. The unit is slowed meanwhile.
+/// </summary>
+public struct Lifeline : IComponentData, IEnableableComponent
+{
+    public float ResourceCost;
+    public float ResourceCostPerSecond;
+    public float HealPerSecond;
+    public float HealPerSecondPerIntelligence;
+    public float TickInterval;      // Seconds between heals
+    public float Range;             // Meters from the caster an ally can be
+    public float Slow;              // Movement speed taken off while channeling (0.4 = 40%)
+    public float Elapsed;           // Seconds toward the next heal
+    public Entity Target;           // Entity.Null: not channeling
+}
+
+/// <summary>Stasis: when off cooldown and affordable, puts the ally nearest the cursor (within Range) in StasisBuff for Duration.</summary>
+public struct Stasis : IComponentData, IEnableableComponent
+{
+    public float Cooldown;
+    public float ResourceCost;
+    public float Duration;
+    public float GainMultiplier;    // Healing and regeneration taken in stasis count this many times
+    public float Range;
+    public float Elapsed;           // Since the last cast, up to Cooldown
+    public Entity Target;           // The ally the last cast put in stasis (its effects: NetPlayerActions.StasisTarget)
 }

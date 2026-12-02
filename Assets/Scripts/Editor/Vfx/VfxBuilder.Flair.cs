@@ -577,6 +577,75 @@ public static partial class VfxBuilder
         yield return (VfxType.Consecration, Save(nova));
     }
 
+    // Cleric skills, in the heal colours: Lifeline's beam, and Stasis's shell of still gold rings and its release
+    static IEnumerable<(VfxType, GameObject)> ClericSkillEffects()
+    {
+        const string Life = "#9CF5B0", Gold = "#FFD86A", GoldWhite = "#FFF2C8";
+
+        // Two swaying lines (LifelineBeamVfx): a wide green-gold glow and a thin white core, healing motes rising at the far end
+        var line = ParticleMaterial("VFX_LifelineLine", true, null, CullMode.Off);
+        var beam = Root_("VFX_LifelineBeam", 0.6f, out _);
+        var beamVfx = beam.AddComponent<LifelineBeamVfx>();
+        BoltLine(beam, "Glow", line, 0.42f, Hex(Gold, 0.35f), Hex(Life, 0.5f));
+        BoltLine(beam, "Core", line, 0.1f, Hex(GoldWhite, 0.95f), Hex("#FFFFFF", 0.95f));
+        var end = new GameObject("End");
+        end.transform.SetParent(beam.transform, false);
+        beamVfx.End = end.transform;
+        Ps(end, "Glow", _additive, ps => Main(ps, 0.3f, 0f, 1f, Hex(Life, 0.35f), rate: 10f));
+        Ps(end, "Motes", _additive, ps =>
+        {
+            Main(ps, new ParticleSystem.MinMaxCurve(0.5f, 0.8f), new ParticleSystem.MinMaxCurve(0.3f, 0.8f), new ParticleSystem.MinMaxCurve(0.08f, 0.15f), Color.white, rate: 18f);
+            var m = ps.main; m.gravityModifier = -0.4f;
+            Shape(ps, ParticleSystemShapeType.Sphere, 0.45f);
+            Fade(ps, Hex("#FFFFFF"), Hex(Life), Hex(Gold, 0f));
+            Shrink(ps);
+        });
+        yield return (VfxType.LifelineBeam, Save(beam));
+
+        // Sized for a unit of scale 1 (its root about 1 m off the floor); VfxSystem scales it to the unit. Three flat gold
+        // rings at feet, waist and head, like an hourglass, and motes hanging almost still inside: time stopped
+        var ringMesh = Ring("VFX_Ring");
+        var ringGlow = ComicGlow("VFX_StasisRing", Gold, Gold, 2.2f, 0.3f);
+        var shell = Root_("VFX_StasisShell", 0.05f, out var shellInstance);
+        shellInstance.HideOnRelease = new Renderer[]
+        {
+            MeshPart(shell, "Ring Feet", ringMesh, ringGlow, new Vector3(0f, -0.95f, 0f), new Vector3(0.85f, 1f, 0.85f)),
+            MeshPart(shell, "Ring Waist", ringMesh, ringGlow, new Vector3(0f, 0.05f, 0f), new Vector3(0.6f, 1f, 0.6f)),
+            MeshPart(shell, "Ring Head", ringMesh, ringGlow, new Vector3(0f, 1.05f, 0f), new Vector3(0.85f, 1f, 0.85f)),
+        };
+        Ps(shell, "Glow", _additive, ps => Main(ps, 0.4f, 0f, 2.4f, Hex(Gold, 0.12f), local: true, rate: 6f));
+        Ps(shell, "Still Motes", _additive, ps =>
+        {
+            Main(ps, new ParticleSystem.MinMaxCurve(1.2f, 2f), 0f, new ParticleSystem.MinMaxCurve(0.06f, 0.12f), Color.white, rate: 10f, local: true);
+            Shape(ps, ParticleSystemShapeType.Box, 1f);
+            var s = ps.shape; s.scale = new Vector3(1.4f, 2f, 1.4f);
+            var orbit = ps.velocityOverLifetime; orbit.enabled = true; orbit.orbitalY = 0.4f;
+            Fade(ps, Hex(GoldWhite, 0f), Hex(GoldWhite), Hex(Gold, 0f));
+        });
+        yield return (VfxType.StasisShell, Save(shell));
+
+        // Everything held back lands at once: a gold flash, a ring out along the floor and motes thrown up
+        var release = Root_("VFX_StasisRelease", 1f, out _);
+        Ps(release, "Flash", _additive, ps => Main(ps, 0.18f, 0f, 2.6f, Hex(GoldWhite, 0.7f), burst: 1));
+        Ps(release, "Ring", _additive, ps =>
+        {
+            Main(ps, new ParticleSystem.MinMaxCurve(0.35f, 0.55f), new ParticleSystem.MinMaxCurve(2f, 3f), new ParticleSystem.MinMaxCurve(0.15f, 0.25f), Color.white, burst: 28);
+            Shape(ps, ParticleSystemShapeType.Circle, 0.5f, new Vector3(-90f, 0f, 0f), new Vector3(0f, -0.9f, 0f));
+            var s = ps.shape; s.radiusThickness = 0f;
+            Fade(ps, Hex("#FFFFFF"), Hex(Gold), Hex(Gold, 0f));
+            Shrink(ps);
+        });
+        Ps(release, "Motes", _additive, ps =>
+        {
+            Main(ps, new ParticleSystem.MinMaxCurve(0.6f, 0.9f), new ParticleSystem.MinMaxCurve(1f, 2.5f), new ParticleSystem.MinMaxCurve(0.1f, 0.18f), Color.white, burst: 18);
+            var m = ps.main; m.gravityModifier = -0.3f;
+            Shape(ps, ParticleSystemShapeType.Sphere, 0.5f);
+            Fade(ps, Hex("#FFFFFF"), Hex(GoldWhite), Hex(Gold, 0f));
+            Shrink(ps);
+        });
+        yield return (VfxType.StasisRelease, Save(release));
+    }
+
     static void BoltLine(GameObject parent, string name, Material material, float width, Color start, Color end)
     {
         var go = new GameObject(name);

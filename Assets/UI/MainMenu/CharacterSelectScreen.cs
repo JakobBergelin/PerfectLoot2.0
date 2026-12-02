@@ -116,6 +116,7 @@ public class CharacterSelectScreen
         if (_detailSkills == null || _detailPassives == null || _skillTooltip == null || _skillTooltipTitle == null || _skillTooltipBody == null ||
             _startingSkills == null || _startingSkillsLabel == null || _passiveGrid == null || _passiveHint == null || _passiveDescription == null)
             return false;
+        TooltipBounds.KeepOnScreen(_skillTooltip);
         if (_list == null || _noCharacters == null || _noSelection == null || _detailsView == null || _createView == null ||
             _deleteConfirm == null || _detailName == null || _detailClass == null || _detailResource == null ||
             _detailDescription == null || _detailClassInfo == null || _detailResourceInfo == null || _deleteQuestion == null ||
@@ -417,11 +418,12 @@ public class CharacterSelectScreen
         row.Add(element);
     }
 
-    // Right of the icon, in the tooltip's parent's coordinates
+    // Left of the icon (the icons are in the right-hand panel), in the tooltip's parent's coordinates
     void ShowSkillTooltip(VisualElement anchor)
     {
-        var position = anchor.ChangeCoordinatesTo(_skillTooltip.parent, new Vector2(anchor.layout.width + 8f, 0f));
-        _skillTooltip.style.left = position.x;
+        var position = anchor.ChangeCoordinatesTo(_skillTooltip.parent, new Vector2(-8f, 0f));
+        _skillTooltip.style.left = StyleKeyword.Auto;
+        _skillTooltip.style.right = _skillTooltip.parent.layout.width - position.x;
         _skillTooltip.style.top = position.y;
         _skillTooltip.AddToClassList("cs-tooltip--visible");
     }

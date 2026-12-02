@@ -69,6 +69,7 @@ public static partial class VfxBuilder
         foreach (var (type, prefab) in CombatEffects()) prefabs[type] = prefab;
         foreach (var (type, prefab) in ChargeAndFreezeEffects()) prefabs[type] = prefab;
         foreach (var (type, prefab) in ClassPassiveEffects()) prefabs[type] = prefab;
+        foreach (var (type, prefab) in ClericSkillEffects()) prefabs[type] = prefab;
         foreach (var (type, prefab) in StrikeEffects()) prefabs[type] = prefab;
         Prewarms.Clear();
         foreach (var (type, prefab) in SpellEffects()) prefabs[type] = prefab;      // VfxBuilder.Spells.cs

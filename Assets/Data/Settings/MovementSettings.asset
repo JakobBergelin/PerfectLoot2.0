@@ -23,7 +23,7 @@ MonoBehaviour:
     MaxSlope: 50
     OverlapPushSpeed: 4
     FlowCellSize: 1
-    FlowWindowSize: 64
+    FlowWindowSize: 88
     FlowClearance: 0.4
     FlowRecenterDistance: 8
     DrawFlowField: 0

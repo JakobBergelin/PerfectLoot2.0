@@ -43,6 +43,10 @@ Shader "PerfectLoot/Liquid"
         TEXTURE2D(_PL_WaterState);
         SAMPLER(sampler_PL_WaterState);
         float4 _PL_WaterStateRect;  // xy: world xz of the grid's corner, zw: 1 / its size in meters; zero without a level
+        // Rings dropped where swimmers are (WaterRippleSystem): xy world xz, z the time it was dropped, w strength
+        #define PL_MAX_RIPPLES 32
+        float4 _PL_Ripples[PL_MAX_RIPPLES];
+        int _PL_RippleCount;
 
         CBUFFER_START(UnityPerMaterial)
             half4 _DeepColor;
@@ -204,6 +208,18 @@ Shader "PerfectLoot/Liquid"
                 float lap = _EdgeFoam * (1.0 + 0.25 * sin(_Time.y * 2.0 + p.x * 1.3 + p.y));
                 float standing = step(gap, lap);     // The riverbed is deeper than this, so only what stands in it
                 color = lerp(color, _FoamColor.rgb, standing * _PL_WaterDepthFoam);
+                // Swimmers' rings: each grows from the body and thins out over its life, foam while young, then a
+                // ripple line. A moving swimmer leaves a trail of them.
+                for (int r = 0; r < _PL_RippleCount; r++)
+                {
+                    float4 drop = _PL_Ripples[r];
+                    float age = (_Time.y - drop.z) / 1.6;
+                    if (age < 0.0 || age >= 1.0) continue;
+                    float radius = 0.45 + age * 1.5;
+                    float width = 0.07 * drop.w * (1.0 - age);
+                    float stroke = step(abs(length(p - drop.xy) - radius), width);
+                    color = lerp(color, age < 0.4 ? _FoamColor.rgb : _RippleColor.rgb, stroke);
+                }
                 // Foam hugging the bank, with a second thinner ring that breathes in and out
                 float ring = _FoamWidth * (1.6 + 0.4 * sin(_Time.y * 1.3 + p.x * 0.7 + p.y * 0.5));
                 float foam = step(shore + wobble, _FoamWidth) + step(abs(shore + wobble - ring), _FoamWidth * 0.22);

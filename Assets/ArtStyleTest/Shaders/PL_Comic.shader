@@ -492,7 +492,9 @@ Shader "PerfectLoot/Comic"
             ENDHLSL
         }
 
-        // Enemy X-Ray: step 2 for enemies (the renderer's Enemy X-Ray Outline feature, Enemy layer), in their own color
+        // Enemy X-Ray: step 2 for enemies (the renderer's Enemy X-Ray Outline feature, Enemy layer), in their own color.
+        // Water alone doesn't count as hiding them, so a swimmer's body under the surface shows no outline: where the
+        // depth texture has no water (_PL_WaterDepthFoam), it's only drawn when something there is in front too.
         Pass
         {
             Name "PLXRayEnemyOutline"
@@ -513,6 +515,8 @@ Shader "PerfectLoot/Comic"
             #pragma fragment frag
             #pragma multi_compile_instancing
             #pragma multi_compile _ DOTS_INSTANCING_ON
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            float _PL_WaterDepthFoam;   // 1 when the depth texture is drawn without the water (ForestAtmosphereFeature)
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -534,6 +538,12 @@ Shader "PerfectLoot/Comic"
             half4 frag (Varyings input) : SV_Target
             {
                 clip(_PL_XRayEnemyWidth - 0.001);
+                if (_PL_WaterDepthFoam > 0.5)
+                {
+                    float scene = LinearEyeDepth(SampleSceneDepth(input.positionCS.xy / _ScaledScreenParams.xy), _ZBufferParams);
+                    float own = LinearEyeDepth(input.positionCS.z, _ZBufferParams);
+                    clip(own - scene - 0.05);
+                }
                 return half4(_PL_XRayEnemyColor.rgb, 1.0h);
             }
             ENDHLSL

@@ -177,6 +177,7 @@ public class ItemDatabasePanelHUD : MonoBehaviour
             Debug.LogError("ItemDatabasePanelHUD: ItemDatabasePanel.uxml is missing elements. Is it the Panel Renderer's Source Asset?", this);
             return false;
         }
+        TooltipBounds.KeepOnScreen(_tooltip);
 
         UiNav.Register(_root);
         if (_panel.Q(className: "nav-hint") == null) UiNav.Hint(_panel, "A Select · LT/RT Pages · LB/RB Panels · B Close");

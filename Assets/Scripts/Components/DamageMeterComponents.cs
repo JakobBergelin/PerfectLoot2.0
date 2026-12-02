@@ -79,6 +79,7 @@ public enum DamageLabel
     Trample,
     Transfusion,    // Transfusion's healing from resource spent
     SoulHarvest,    // Soul Harvest's healing from nearby deaths
+    Lifeline,
 }
 
 public static class SkillDamageLabel

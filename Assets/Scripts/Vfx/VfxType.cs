@@ -104,4 +104,8 @@ public enum VfxType
     DeathEmbers = 95,
     DeathAshPuff = 96,
     DeathIceBurst = 97,
+    // Cleric: Lifeline's beam from the healer's hand to the ally it heals; Stasis's shell around an ally, and its release
+    LifelineBeam = 98,
+    StasisShell = 99,
+    StasisRelease = 100,
 }

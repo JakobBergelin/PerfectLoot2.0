@@ -18,7 +18,7 @@ MonoBehaviour:
   CooldownOnlyInRange: 0
   ResourceCost: 0
   MinRange: 0
-  MaxRange: 10
+  MaxRange: 18
   NeedsLineOfSight: 1
   Conditions:
     TargetUsingSkill: 0
@@ -35,10 +35,10 @@ MonoBehaviour:
     OnSelf: 0
   Damage: 1.5
   DamageType: 0
-  ProjectileSpeed: 3
+  ProjectileSpeed: 6
   Radius: 0.3
   HitForce: 1
-  MaxDistance: 14
+  MaxDistance: 22
   Count: 3
   ShotInterval: 0.3
   SweepAngle: 15

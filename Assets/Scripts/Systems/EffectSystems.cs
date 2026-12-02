@@ -419,6 +419,11 @@ public partial struct EffectDisplaySystem : ISystem
             var buff = SystemAPI.GetComponent<BearFormBuff>(entity);
             display.Add(new EffectDisplay { Type = EffectType.BearForm, Stacks = 1, TimeRemaining = buff.TimeRemaining, Duration = buff.Duration, Magnitude = buff.Health });
         }
+        if (IsActive<StasisBuff>(ref state, entity))
+        {
+            var buff = SystemAPI.GetComponent<StasisBuff>(entity);
+            display.Add(new EffectDisplay { Type = EffectType.Stasis, Stacks = 1, TimeRemaining = buff.TimeRemaining, Duration = buff.Duration, Magnitude = buff.Pending });
+        }
         if (IsActive<LightbringerBuff>(ref state, entity))
         {
             var buff = SystemAPI.GetComponent<LightbringerBuff>(entity);

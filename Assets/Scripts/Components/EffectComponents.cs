@@ -40,6 +40,7 @@ public enum EffectType
     OutOfCombat,
     BearForm,
     Lightbringer,
+    Stasis,
 }
 
 public enum EffectKind
@@ -445,4 +446,19 @@ public static class EffectApply
         burns[entity].Add(new BurnInstance { DamagePerSecond = damagePerSecond, TimeRemaining = duration, Duration = duration, Source = source });
         burning.SetComponentEnabled(entity, true);
     }
+}
+
+/// <summary>
+/// Stasis skill's buff: health stays at Locked while it lasts. Every change to it is held in Pending instead, gains
+/// multiplied by GainMultiplier, and Pending is applied when it ends (it can kill). Ticks itself (StasisLockSystems), not
+/// through TimedEffectSystem, so it is released at the right point in the frame.
+/// </summary>
+public struct StasisBuff : IComponentData, IEnableableComponent
+{
+    public float TimeRemaining;
+    public float Duration;
+    public float GainMultiplier;
+    public float Locked;    // The health shown meanwhile
+    public float Pending;   // Held-back change, applied at the end
+    public float Shown;     // What CurrentValue was last set to, to measure changes against
 }

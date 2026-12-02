@@ -47,6 +47,10 @@ public struct NetPlayerActions : IComponentData
     [GhostField(Quantization = 100)] public float3 HookPoint;
     /// <summary>The enemy its Quarry passive marks, or Entity.Null.</summary>
     [GhostField] public Entity QuarryTarget;
+    /// <summary>The ally its Lifeline heals while channeling (Channeling is set too), or Entity.Null.</summary>
+    [GhostField] public Entity LifelineTarget;
+    /// <summary>The ally its last Stasis holds while it lasts, or Entity.Null.</summary>
+    [GhostField] public Entity StasisTarget;
     /// <summary>The portal (its scene) the player chose and stands at, or empty (NetPortal; PortalHUD shows it).</summary>
     [GhostField] public FixedString64Bytes Portal;
 
@@ -96,6 +100,9 @@ public partial struct NetPlayerActionsWriteSystem : ISystem
         var lightbringers = SystemAPI.GetComponentLookup<LightbringerBuff>(true);
         var stats = SystemAPI.GetComponentLookup<CalculatedStats>(true);
         var quarries = SystemAPI.GetComponentLookup<Quarry>(true);
+        var lifelines = SystemAPI.GetComponentLookup<Lifeline>(true);
+        var stasises = SystemAPI.GetComponentLookup<Stasis>(true);
+        var stasisBuffs = SystemAPI.GetComponentLookup<StasisBuff>(true);
         var skills = SystemAPI.GetBufferLookup<Skill>(true);
         foreach (var (actions, entity) in SystemAPI.Query<RefRW<NetPlayerActions>>().WithEntityAccess())
         {
@@ -149,10 +156,15 @@ public partial struct NetPlayerActionsWriteSystem : ISystem
                     value.CastSkill = (byte)skill.Type;
                 }
             value.QuarryTarget = quarries.HasComponent(entity) ? quarries[entity].Target : Entity.Null;
+            value.LifelineTarget = lifelines.HasComponent(entity) ? lifelines[entity].Target : Entity.Null;
+            if (value.LifelineTarget != Entity.Null) value.States |= NetPlayerActions.Channeling;
+            var stasisTarget = stasises.HasComponent(entity) ? stasises[entity].Target : Entity.Null;
+            value.StasisTarget = Enabled(stasisBuffs, stasisTarget) ? stasisTarget : Entity.Null;
 
             var old = actions.ValueRO;
             if (value.States != old.States || value.Auras != old.Auras || value.Stance != old.Stance || value.Forms != old.Forms || value.Convert != old.Convert || value.ConvertMelee != old.ConvertMelee || value.Casts != old.Casts ||
-                value.CastSkill != old.CastSkill || !value.HookPoint.Equals(old.HookPoint) || value.QuarryTarget != old.QuarryTarget)
+                value.CastSkill != old.CastSkill || !value.HookPoint.Equals(old.HookPoint) || value.QuarryTarget != old.QuarryTarget ||
+                value.LifelineTarget != old.LifelineTarget || value.StasisTarget != old.StasisTarget)
                 actions.ValueRW = value;
         }
     }

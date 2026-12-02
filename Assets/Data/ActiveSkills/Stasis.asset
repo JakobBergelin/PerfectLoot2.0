@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2440f585ee440f842803378266f11b9f, type: 3}
+  m_Name: Stasis
+  m_EditorClassIdentifier: Assembly-CSharp::ActiveSkills.StasisSkill
+  Name: Stasis
+  Icon: {fileID: 21300000, guid: a188280c1c9b4e0ea9cc18f341b3aecf, type: 3}
+  Description: Hold the health of the ally nearest your cursor, or your own, still. Every change waits until it ends, and healing counts double.
+  Tags: 6176
+  CritShake: 0
+  HitShake: 0
+  Priority: 0
+  CanWalk: 0
+  StrengthRequirement: 8
+  AgilityRequirement: 0
+  IntelligenceRequirement: 22
+  RequiredGear: 0
+  cooldown: 20
+  resourceCost: 25
+  Duration: 5
+  GainMultiplier: 2
+  Range: 12
