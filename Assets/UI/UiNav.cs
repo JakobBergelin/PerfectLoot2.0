@@ -158,12 +158,17 @@ public sealed class PlayerNav
         {
             _nextRepeat = Time.unscaledTime + (direction != _heldDirection ? RepeatDelay : RepeatInterval);
             var next = UiNav.FindNext(top.Root, focused, direction);
-            if (next != null) MoveFocus(next);
+            if (next != null && next != focused)
+            {
+                MoveFocus(next);
+                AudioManager.PlayUi(SoundId.UiHover);
+            }
         }
         _heldDirection = direction;
 
         if (gamepadDevice.buttonSouth.wasPressedThisFrame)
         {
+            if (focused.enabledInHierarchy) AudioManager.PlayUi(SoundId.UiClick);
             using var submit = NavigationSubmitEvent.GetPooled();
             submit.target = focused;
             focused.SendEvent(submit);
@@ -287,6 +292,40 @@ public static class UiNav
         _roots.RemoveAll(entry => entry.Element == root);
         _roots.Add(new Root { Element = root, PlayerIndex = playerIndex });
         root.EnableInClassList(GamepadClass, For(playerIndex).UsingGamepad);
+        AddSounds(root);
+    }
+
+    // ---------- Sounds ----------
+
+    const string SoundsClass = "nav-sounds";        // On a root whose sounds are registered
+    const string ClickableClass = "nav-clickable";  // On elements made clickable with Clickable
+
+    // The pointer's hover and click sounds on buttons and Clickable elements (a controller's are played by PlayerNav)
+    static void AddSounds(VisualElement root)
+    {
+        if (root.ClassListContains(SoundsClass)) return;
+        root.AddToClassList(SoundsClass);
+        VisualElement hovered = null;
+        root.RegisterCallback<PointerOverEvent>(evt =>
+        {
+            var target = ClickableOf(evt.target as VisualElement, root);
+            if (target != null && target != hovered) AudioManager.PlayUi(SoundId.UiHover);
+            hovered = target;
+        }, TrickleDown.TrickleDown);
+        root.RegisterCallback<PointerLeaveEvent>(_ => hovered = null);
+        root.RegisterCallback<ClickEvent>(evt =>
+        {
+            if (ClickableOf(evt.target as VisualElement, root) != null) AudioManager.PlayUi(SoundId.UiClick);
+        }, TrickleDown.TrickleDown);
+    }
+
+    // The enabled button or Clickable element the target is in, or null
+    static VisualElement ClickableOf(VisualElement element, VisualElement root)
+    {
+        for (; element != null && element != root; element = element.parent)
+            if (element is Button || element.ClassListContains(ClickableClass))
+                return element.enabledInHierarchy ? element : null;
+        return null;
     }
 
     /// <summary>Only the shared styles (for Pager outside a registered root).</summary>
@@ -303,6 +342,7 @@ public static class UiNav
     public static void Clickable(VisualElement element, Action onSubmit)
     {
         element.focusable = true;
+        element.AddToClassList(ClickableClass);
         element.RegisterCallback<NavigationSubmitEvent>(evt =>
         {
             onSubmit();

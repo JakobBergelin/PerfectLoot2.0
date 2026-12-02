@@ -21,6 +21,7 @@ public class GroundLootVfx : MonoBehaviour
     readonly List<object> _gone = new List<object>();
     GroundLootManager _manager;
     int _version = -1;
+    bool _quiet;    // The first sync after watching a manager: what is already on the ground makes no drop sound
 
     void OnDisable()
     {
@@ -37,6 +38,8 @@ public class GroundLootVfx : MonoBehaviour
         var vfx = VfxManager.Instance;
         if (_manager == null || vfx == null || _manager.Version == _version) return;
         _version = _manager.Version;
+        bool quiet = _quiet;
+        _quiet = false;
 
         _onGround.Clear();
         foreach (var item in _manager.Items)
@@ -46,6 +49,7 @@ public class GroundLootVfx : MonoBehaviour
             int handle = vfx.Spawn(VfxType.LootBeam, item.Position, Quaternion.identity);
             vfx.Tint(handle, ColorOf(item.Item));
             _beams[item] = handle;
+            if (!quiet && AudioManager.Instance != null) AudioManager.Instance.Play(DropSound(item.Item.Rarity), item.Position);
         }
         foreach (var gold in _manager.Gold)
         {
@@ -77,6 +81,7 @@ public class GroundLootVfx : MonoBehaviour
             _manager.GoldPickedUp -= OnGoldPickedUp;
         }
         _manager = manager;
+        _quiet = true;
         if (_manager != null)
         {
             _manager.ItemPickedUp += OnPickedUp;
@@ -99,6 +104,15 @@ public class GroundLootVfx : MonoBehaviour
         if (vfx == null) return;
         vfx.Tint(vfx.Burst(VfxType.LootPickup, item.Position, Quaternion.identity), ColorOf(item.Item));
     }
+
+    static SoundId DropSound(Rarity rarity) => rarity switch
+    {
+        Rarity.Magic => SoundId.LootMagic,
+        Rarity.Rare => SoundId.LootRare,
+        Rarity.Legendary => SoundId.LootLegendary,
+        Rarity.Unique => SoundId.LootUnique,
+        _ => SoundId.LootNormal,
+    };
 
     Color ColorOf(Item item)
     {

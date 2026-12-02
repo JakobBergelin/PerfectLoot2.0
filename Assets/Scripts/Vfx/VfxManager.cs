@@ -19,6 +19,7 @@ public class VfxManager : MonoBehaviour
         public bool Lit;              // Its lights may shine (counted against MaxLights)
         public bool OneShot;          // A burst (stirs the mist only as it starts)
         public float StartedAt;
+        public int Sound;             // Its looping sound (AudioManager), stopped on Release
     }
 
     /// <summary>Effects whose lights may shine at once (fireballs light up what they pass); the rest go without.</summary>
@@ -61,8 +62,19 @@ public class VfxManager : MonoBehaviour
         return instance != null ? instance : go.AddComponent<VfxInstance>();
     }
 
-    /// <summary>Starts an effect; returns its handle (0 when the type has no prefab).</summary>
+    /// <summary>Starts an effect that follows something, with its sound looping along; returns its handle (0 when the type has no prefab).</summary>
     public int Spawn(VfxType type, Vector3 position, Quaternion rotation)
+    {
+        int handle = Place(type, position, rotation);
+        if (handle != 0 && AudioManager.Instance != null)
+        {
+            var active = _active[handle];
+            active.Sound = AudioManager.Instance.StartEffectLoop(type, active.Instance.transform);
+        }
+        return handle;
+    }
+
+    int Place(VfxType type, Vector3 position, Quaternion rotation)
     {
         if (!_prefabs.ContainsKey(type)) return 0;
         var pool = _pools[type];
@@ -86,7 +98,8 @@ public class VfxManager : MonoBehaviour
     /// </summary>
     public int Burst(VfxType type, Vector3 position, Quaternion rotation)
     {
-        int handle = Spawn(type, position, rotation);
+        int handle = Place(type, position, rotation);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayEffect(type, position);
         if (_active.TryGetValue(handle, out var active))
         {
             active.ReturnAt = Time.time + active.Instance.Linger;
@@ -183,6 +196,8 @@ public class VfxManager : MonoBehaviour
     {
         if (!_active.TryGetValue(handle, out var active) || active.ReturnAt >= 0f) return;
         active.Instance.End();
+        if (active.Sound != 0 && AudioManager.Instance != null) AudioManager.Instance.Stop(active.Sound);
+        active.Sound = 0;
         active.ReturnAt = Time.time + active.Instance.Linger;
     }
 

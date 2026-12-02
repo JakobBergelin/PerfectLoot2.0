@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0ac47784028a764384d9fcac77b6e09, type: 3}
+  m_Name: SoundLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::SoundLibrary
+  Sounds:
+  - Id: 1
+    Sound: {fileID: 11400000, guid: 5e930aec0f6a7f14ea54ae2da260a784, type: 2}
+  - Id: 2
+    Sound: {fileID: 11400000, guid: 0961ae8c648f41041ad8f84c5f2e5a98, type: 2}
+  - Id: 3
+    Sound: {fileID: 11400000, guid: c2989a968738fe644a765beb35e65f21, type: 2}
+  - Id: 4
+    Sound: {fileID: 11400000, guid: 9e141964a7a287541a784b1456e8e95c, type: 2}
+  - Id: 5
+    Sound: {fileID: 11400000, guid: 82a49ba78a4126746b57f4e4d48c75cb, type: 2}
+  - Id: 6
+    Sound: {fileID: 11400000, guid: e75f80d45154fe24683f85fa0b44690e, type: 2}
+  - Id: 7
+    Sound: {fileID: 11400000, guid: c2859df2a20c71f4fb642987cc460109, type: 2}
+  - Id: 8
+    Sound: {fileID: 11400000, guid: 1a8093db1eeec7248bceac047f50a403, type: 2}
+  - Id: 9
+    Sound: {fileID: 11400000, guid: 5ab1a75713333484dad69a0e8501d7e3, type: 2}
+  - Id: 10
+    Sound: {fileID: 11400000, guid: 8b74bbc3d15c835419483d7e99630b11, type: 2}
+  - Id: 11
+    Sound: {fileID: 11400000, guid: 650026cd59dec6b47b4b4c610443994e, type: 2}
+  EffectSounds: []
+  Music: []
+  MusicCrossfade: 1.5

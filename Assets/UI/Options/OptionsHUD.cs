@@ -5,8 +5,9 @@ using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 /// <summary>
-/// The Options window in Options.uxml, opened from the main menu and the in-game menu (Open). One tab for now:
-/// Controls, a row per action with its binding for each device (GameInput's binding groups) and a reset. Click a
+/// The Options window in Options.uxml, opened from the main menu and the in-game menu (Open). Two tabs. Audio: a volume
+/// bar per AudioOptions slider (click or drag it, or -/+ in steps) and the background mute. Controls: a row per action
+/// with its binding for each device (GameInput's binding groups) and a reset. Click a
 /// binding (A with a controller), then press a key or button to bind it; Esc or Start cancels, and Backspace or View
 /// clears it. While open, gameplay input is off (the Player map is disabled, which rebinding needs too) and Esc, Start or
 /// B closes it. The rows are in pages (LT/RT). Lives all session (GameBootstrap's Services), above every other panel.
@@ -24,6 +25,16 @@ public class OptionsHUD : MonoBehaviour
     const string GamepadHint = "Press a controller button. Start cancels, View clears.";
     const string GamepadIdleHint = "A Change · LT/RT Pages · B Close";
     const int RowsPerPage = 20;
+    const string SelectedTabClass = "op-tab--selected";
+    const float VolumeStep = 0.1f;
+
+    // A volume row of the Audio tab
+    class VolumeRow
+    {
+        public AudioOptions.Slider Slider;
+        public VisualElement Fill;
+        public Label Value;
+    }
 
     // A row of the Controls tab. Part is a composite part (Move's keys); a row without a column shows a dash there
     class Row
@@ -57,6 +68,11 @@ public class OptionsHUD : MonoBehaviour
     Pager _pager;
     Label _hint;
     readonly List<Row> _rows = MakeRows();
+    Button _controlsTab, _audioTab;
+    VisualElement _controlsPage, _audioPage;
+    bool _audioShown;
+    readonly List<VolumeRow> _volumes = new List<VolumeRow>();
+    Button _muteButton;
 
     InputActionRebindingExtensions.RebindingOperation _rebinding;
     Row _rebindingRow;
@@ -167,7 +183,13 @@ public class OptionsHUD : MonoBehaviour
         _hint = root.Q<Label>("controlsHint");
         var resetAll = root.Q<Button>("resetAllButton");
         var close = root.Q<Button>("closeButton");
-        if (_root == null || _list == null || _panel == null || _hint == null || resetAll == null || close == null)
+        _controlsTab = root.Q<Button>("controlsTab");
+        _audioTab = root.Q<Button>("audioTab");
+        _controlsPage = root.Q<VisualElement>("controlsPage");
+        _audioPage = root.Q<VisualElement>("audioPage");
+        var audioList = root.Q<VisualElement>("audioList");
+        if (_root == null || _list == null || _panel == null || _hint == null || resetAll == null || close == null
+            || _controlsTab == null || _audioTab == null || _controlsPage == null || _audioPage == null || audioList == null)
         {
             Debug.LogError("OptionsHUD: Options.uxml is missing elements. Is it the Panel Renderer's Source Asset?", this);
             return false;
@@ -182,8 +204,23 @@ public class OptionsHUD : MonoBehaviour
         {
             if (_rebinding != null && _rebindingGroup == GameInput.KeyboardMouse) e.StopImmediatePropagation();
         }, TrickleDown.TrickleDown);
+        _controlsTab.clicked += () => ShowTab(false);
+        _audioTab.clicked += () => ShowTab(true);
         BuildRows();
+        BuildAudio(audioList);
+        ShowTab(_audioShown);
         return true;
+    }
+
+    void ShowTab(bool audio)
+    {
+        if (audio) _rebinding?.Cancel();
+        _audioShown = audio;
+        _controlsPage.EnableInClassList(HiddenClass, audio);
+        _audioPage.EnableInClassList(HiddenClass, !audio);
+        _controlsTab.EnableInClassList(SelectedTabClass, !audio);
+        _audioTab.EnableInClassList(SelectedTabClass, audio);
+        if (audio) RefreshAudio();
     }
 
     void Update()
@@ -220,7 +257,7 @@ public class OptionsHUD : MonoBehaviour
         }
 
         if (Menus.BackPressed) SetOpen(false);
-        else if (Menus.PagePressed != 0) _pager.Turn(Menus.PagePressed);
+        else if (Menus.PagePressed != 0 && !_audioShown) _pager.Turn(Menus.PagePressed);
         _hint.text = Controls.UsingGamepad ? GamepadIdleHint : IdleHint;
     }
 
@@ -250,6 +287,92 @@ public class OptionsHUD : MonoBehaviour
         if (!open) return;
         _hint.text = Controls.UsingGamepad ? GamepadIdleHint : IdleHint;
         RefreshRows();
+        RefreshAudio();
+    }
+
+    // ---------- Audio ----------
+
+    void BuildAudio(VisualElement list)
+    {
+        list.Clear();
+        _volumes.Clear();
+        for (int i = 0; i < AudioOptions.Names.Length; i++)
+        {
+            var row = new VolumeRow { Slider = (AudioOptions.Slider)i };
+            var element = AudioRow(list, AudioOptions.Names[i]);
+            element.Add(StepButton("-", row, -VolumeStep));
+
+            // Click or drag along the bar
+            var bar = new VisualElement();
+            bar.AddToClassList("op-volume");
+            row.Fill = new VisualElement { pickingMode = PickingMode.Ignore };
+            row.Fill.AddToClassList("op-volume-fill");
+            bar.Add(row.Fill);
+            bar.RegisterCallback<PointerDownEvent>(e =>
+            {
+                bar.CapturePointer(e.pointerId);
+                SetVolume(row, e.localPosition.x / Mathf.Max(1f, bar.layout.width));
+            });
+            bar.RegisterCallback<PointerMoveEvent>(e =>
+            {
+                if (bar.HasPointerCapture(e.pointerId)) SetVolume(row, e.localPosition.x / Mathf.Max(1f, bar.layout.width));
+            });
+            bar.RegisterCallback<PointerUpEvent>(e => bar.ReleasePointer(e.pointerId));
+            element.Add(bar);
+
+            element.Add(StepButton("+", row, VolumeStep));
+            row.Value = new Label();
+            row.Value.AddToClassList("op-volume-value");
+            element.Add(row.Value);
+            _volumes.Add(row);
+        }
+
+        var mute = AudioRow(list, "Mute in background");
+        _muteButton = new Button(() =>
+        {
+            AudioOptions.MuteInBackground = !AudioOptions.MuteInBackground;
+            RefreshAudio();
+        });
+        _muteButton.AddToClassList("op-binding");
+        _muteButton.AddToClassList("op-toggle");
+        mute.Add(_muteButton);
+    }
+
+    static VisualElement AudioRow(VisualElement list, string name)
+    {
+        var element = new VisualElement();
+        element.AddToClassList("op-row");
+        var label = new Label(name);
+        label.AddToClassList("op-action");
+        element.Add(label);
+        list.Add(element);
+        return element;
+    }
+
+    Button StepButton(string text, VolumeRow row, float step)
+    {
+        // Rounded to whole steps, so a dragged 73% goes to 80% or 60%
+        var button = new Button(() => SetVolume(row, Mathf.Round((AudioOptions.Get(row.Slider) + step) / VolumeStep) * VolumeStep)) { text = text };
+        button.AddToClassList("op-binding");
+        button.AddToClassList("op-volume-step");
+        return button;
+    }
+
+    void SetVolume(VolumeRow row, float volume)
+    {
+        AudioOptions.Set(row.Slider, volume);
+        RefreshAudio();
+    }
+
+    void RefreshAudio()
+    {
+        foreach (var row in _volumes)
+        {
+            float volume = AudioOptions.Get(row.Slider);
+            row.Fill.style.width = Length.Percent(volume * 100f);
+            row.Value.text = $"{Mathf.RoundToInt(volume * 100f)}%";
+        }
+        if (_muteButton != null) _muteButton.text = AudioOptions.MuteInBackground ? "On" : "Off";
     }
 
     // ---------- Controls ----------
@@ -388,8 +511,15 @@ public class OptionsHUD : MonoBehaviour
         if (index >= 0) GameInput.Reset(action, index);
     }
 
+    // The shown tab's settings
     void ResetAll()
     {
+        if (_audioShown)
+        {
+            AudioOptions.ResetAll();
+            RefreshAudio();
+            return;
+        }
         _rebinding?.Cancel();
         GameInput.ResetAll();
         RefreshRows();

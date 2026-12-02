@@ -5,6 +5,7 @@
             <ui:Label text="Options" class="op-title" />
             <ui:VisualElement class="op-tabs">
                 <ui:Button name="controlsTab" text="Controls" class="op-tab op-tab--selected" />
+                <ui:Button name="audioTab" text="Audio" class="op-tab" />
             </ui:VisualElement>
 
             <!-- Controls: one row per action, a binding per device and a reset; rows are made in OptionsHUD -->
@@ -17,6 +18,11 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="controlsList" class="op-list" />
                 <ui:Label name="controlsHint" class="op-hint" />
+            </ui:VisualElement>
+
+            <!-- Audio: a volume row per slider and the background mute; rows are made in OptionsHUD -->
+            <ui:VisualElement name="audioPage" class="op-page op--hidden">
+                <ui:VisualElement name="audioList" class="op-list" />
             </ui:VisualElement>
 
             <ui:VisualElement class="op-footer">
