@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec8d6269879aba44d94348aa6ce00149, type: 3}
   m_Name: UiHover
   m_EditorClassIdentifier: Assembly-CSharp::SoundDefinition
-  Clips: []
+  Clips:
+  - {fileID: 8300000, guid: 2164f30c7f2f3724a926364410a95102, type: 3}
   Channel: 1
-  Volume: 1
+  Volume: 0.301
   VolumeVariation: 0.1
-  PitchVariation: 0.5
+  PitchVariation: 0.85
   Spatial: 0
   MinDistance: 10
   MaxDistance: 40

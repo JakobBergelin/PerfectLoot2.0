@@ -68,6 +68,17 @@ None exist yet. The ✱ marks a good first batch: sounds the game already trigge
 
 ### Menus (`Assets/Audio/Sounds/Ui*`)
 
+Chosen 2026-12-03 from Kenney's Interface Sounds and RPG Audio (CC0, see `Docs/Credits.md`). The clips are in `Assets/Audio/Clips/Menu/`. The other options are still in the packs, in case a sound needs changing.
+
+| Sound | Clip |
+|---|---|
+| UiHover (volume 0.3) | click_001 |
+| UiClick | click_002 |
+| UiOpen | bookOpen |
+| UiClose | bookOpen |
+| UiBack | select_001 (not played yet) |
+| UiError | error_006 (not played yet) |
+
 | Sound | Notes |
 |---|---|
 | ✱ UiHover | Very short, soft tick. It plays a lot, so keep it quiet and dry. |

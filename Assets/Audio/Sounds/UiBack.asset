@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec8d6269879aba44d94348aa6ce00149, type: 3}
   m_Name: UiBack
   m_EditorClassIdentifier: Assembly-CSharp::SoundDefinition
-  Clips: []
+  Clips:
+  - {fileID: 8300000, guid: b544741c353830e408d503ec6355e307, type: 3}
   Channel: 1
   Volume: 1
   VolumeVariation: 0.1
