@@ -103,9 +103,14 @@ Text entry is the awkward case: `MainMenuHUD` and `CharacterSelectScreen` need t
 
 ## Button prompts
 
-- New `InputGlyphs`: action plus device family (Xbox, PlayStation, Switch, keyboard) gives a sprite or a text fallback. Family comes from the device layout. `GetBindingDisplayString` is already used at `SkillsPanelHUD.cs:266` for text, with the group fixed to keyboard.
-- Places: skill bar key labels, `SkillsPanelHUD.KeyLabel`, portal card, highlighted loot label, Drop Popup, dungeon Leave, a footer in open panels.
-- No glyph art exists. Draw them to fit the art style, or use a CC0 set such as Kenney's input prompts (licence to be checked).
+**Done (2026-12-03), Xbox and PlayStation:**
+- `InputIcons` (`Assets/Scripts/Input/InputIcons.cs`) turns a gamepad control path into an inline `<sprite>` tag. A DualShock or DualSense gets PlayStation icons; every other controller gets Xbox icons.
+- `GameInput.Label` returns that tag for a controller binding, using the player's own gamepad. So every place that shows a key gets icons: skill bar, Skills panel, menu bar, Options controls, loot label, portal card and notices.
+- Art: Kenney's Input Prompts (CC0, see `Docs/Credits.md`) in `Assets/Data/Images/InputIcons`. `Tools/Input/Build input icons` combines the Xbox and PlayStation sheets into one text sprite asset, `InputIcons.asset`, set on `PanelSettings` through `Assets/UI/PanelTextSettings.asset`.
+
+**Still open:**
+- Switch icons.
+- Drop Popup, dungeon Leave and a footer in open panels.
 
 ## Rumble
 

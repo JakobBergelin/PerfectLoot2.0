@@ -6,8 +6,8 @@ using UnityEngine.UIElements;
 /// <summary>
 /// A small label above every item on the ground (GroundLootManager): its name in its rarity's color. Clicking it picks
 /// the item up when the mouse's player is within reach; labels out of everyone's reach are dimmed. Each player's
-/// Interact action picks up the item in reach nearest them, whose label is marked and shows their key (unless a portal
-/// in reach takes their Interact, PortalHUD). Picked-up items are the account's, so both players share them. Labels that
+/// Interact action picks up the item in reach nearest them, whose label is marked and shows their key (portals have
+/// their own Use Portal key, PortalHUD). Picked-up items are the account's, so both players share them. Labels that
 /// would overlap on screen are stacked upward. Gold piles get a gold "12 gold" label that takes no clicks (walking over
 /// the pile picks it up).
 /// </summary>
@@ -93,11 +93,11 @@ public class GroundLootHUD : MonoBehaviour
         if (manager != _manager || (manager != null && manager.Version != _itemsVersion)) Rebuild(manager);
         if (manager == null || _views.Count == 0) return;
 
-        // Each player's Interact takes the item in reach nearest them, unless they're at a portal (PortalHUD)
+        // Each player's Interact takes the item in reach nearest them
         for (int i = 0; i < _next.Length; i++)
         {
             var controls = GameInput.For(i);
-            _next[i] = controls != null && !PortalHUD.AtPortal(i) ? manager.NearestInReach(i) : null;
+            _next[i] = controls != null ? manager.NearestInReach(i) : null;
             _keys[i] = controls != null ? controls.Label(controls.Actions.Player.Interact) : "";
         }
         foreach (var view in _views)
@@ -105,7 +105,8 @@ public class GroundLootHUD : MonoBehaviour
             if (view.Item == null) continue;
             int player = System.Array.IndexOf(_next, view.Item);
             view.Label.EnableInClassList(NextClass, player >= 0);
-            string text = player >= 0 && _keys[player].Length > 0 ? $"{view.Name} ({_keys[player]})" : view.Name;
+            string key = player >= 0 ? _keys[player] : "";
+            string text = key.Length == 0 ? view.Name : key.StartsWith("<sprite") ? $"{view.Name} {key}" : $"{view.Name} ({key})";
             if (view.Label.text != text) view.Label.text = text;
         }
         for (int i = 0; i < _next.Length; i++)

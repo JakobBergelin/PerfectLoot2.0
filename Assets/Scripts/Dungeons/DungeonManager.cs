@@ -15,7 +15,7 @@ using UnityEngine.SceneManagement;
 /// the level's spawners will make, then works through the DungeonDefinition's steps in order, reading kills from the
 /// DungeonRun's DungeonKill buffer (EnemyKillSystem). Every kill rolls the kill loot table onto the ground where the
 /// enemy died (GroundLootManager). After the last step the return portal opens next to the player, the completion loot
-/// table is rolled onto the ground in front of it, and the finish is saved on the character. A Survive step sends waves
+/// table is rolled onto the ground on the player's other side, and the finish is saved on the character. A Survive step sends waves
 /// at the player (they always know where it is). Leave goes back without finishing; the next visit is a new run with a
 /// new layout (every scene load makes a new world). Kept between scenes (GameBootstrap's rig); DungeonHUD shows it.
 ///
@@ -694,7 +694,7 @@ public class DungeonManager : MonoBehaviour
     }
 
     // ReturnPortalDistance from the player (on the side away from the camera), leading to ReturnScene. After a finish by
-    // the player nearest to where it happened (_finishedAt), and the completion loot lands between them and the portal.
+    // the player nearest to where it happened (_finishedAt), and the completion loot lands on their other side, away from it.
     void OpenReturnPortal(EntityManager entityManager)
     {
         if (!TryGetPlayer(entityManager, out var player)) return;
@@ -707,7 +707,7 @@ public class DungeonManager : MonoBehaviour
         }
 
         float3 position = AroundPlayer(entityManager, player, ReturnPortalDistance);
-        if (_state == RunState.Complete) DropLoot(entityManager, NetLootTable.Completion, math.lerp(player, position, 0.5f));
+        if (_state == RunState.Complete) DropLoot(entityManager, NetLootTable.Completion, math.lerp(player, position, -0.5f));
         if (_returnPortalPrefab == Entity.Null || !entityManager.Exists(_returnPortalPrefab)) return;
         float3 toPlayer = new float3(player.x - position.x, 0f, player.z - position.z);
         var turn = quaternion.LookRotationSafe(toPlayer, math.up());

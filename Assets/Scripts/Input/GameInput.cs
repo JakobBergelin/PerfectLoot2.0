@@ -61,8 +61,8 @@ public static class GameInput
         /// <summary>Their keyboard, or null when it's the other player's.</summary>
         public Keyboard KeyboardDevice => Devices.Count == 0 || Devices.Contains(Keyboard.current) ? Keyboard.current : null;
 
-        /// <summary>The key label for the device they used last.</summary>
-        public string Label(InputAction action) => GameInput.Label(action, Group);
+        /// <summary>The key label for the device they used last (a controller's as an icon of its kind).</summary>
+        public string Label(InputAction action) => GameInput.Label(action, Group, null, GamepadDevice);
 
         internal void UseDevices(IReadOnlyList<InputDevice> devices)
         {
@@ -265,7 +265,13 @@ public static class GameInput
             player.LastPointer = pointer;
             if (!moved) return;
         }
-        if (gamepad) player.LastGamepad = (UnityEngine.InputSystem.Gamepad)device;
+        if (gamepad)
+        {
+            // Another kind of controller shows other button icons
+            var pad = (UnityEngine.InputSystem.Gamepad)device;
+            if (player.LastGamepad != null && InputIcons.IsPlayStation(pad) != InputIcons.IsPlayStation(player.LastGamepad)) Version++;
+            player.LastGamepad = pad;
+        }
         if (gamepad == player.UsingGamepad) return;
         player.UsingGamepad = gamepad;
         Version++;
@@ -291,11 +297,19 @@ public static class GameInput
         return -1;
     }
 
-    /// <summary>Short name of what is bound ("LMB", "Q", "RT"), or empty when nothing is.</summary>
-    public static string Label(InputAction action, string group, string part = null)
+    /// <summary>
+    /// Short name of what is bound ("LMB", "Q"), or empty when nothing is. A controller binding is an inline icon of the
+    /// gamepad's kind (InputIcons; player 1's gamepad when none is given), or its name when there's no icon for it.
+    /// </summary>
+    public static string Label(InputAction action, string group, string part = null, UnityEngine.InputSystem.Gamepad gamepad = null)
     {
         int index = BindingIndex(action, group, part);
         if (index < 0 || string.IsNullOrEmpty(action.bindings[index].effectivePath)) return string.Empty;
+        if (group == Gamepad)
+        {
+            string glyph = InputIcons.Glyph(action.bindings[index].effectivePath, gamepad ?? Players[0].GamepadDevice);
+            if (glyph != null) return glyph;
+        }
         return action.GetBindingDisplayString(index, InputBinding.DisplayStringOptions.DontIncludeInteractions);
     }
 

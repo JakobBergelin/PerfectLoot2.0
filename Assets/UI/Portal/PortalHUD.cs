@@ -9,13 +9,13 @@ using UnityEngine.UIElements;
 
 /// <summary>
 /// While a player stands within a Portal's range, shows the portal's name and an Enter button pinned above it on screen
-/// (the nearest portal in range, player 1's first). Enter, or a player's Interact, loads the portal's scene with the
+/// (the nearest portal in range, player 1's first). Enter, or a player's Use Portal key, loads the portal's scene with the
 /// current characters (GameSceneLoader). With several players, couch or online, every living player has to choose it:
-/// each one's Interact (or the mouse's player's click) makes them ready for the portal they stand at, until they walk
+/// each one's Use Portal (or the mouse's player's click) makes them ready for the portal they stand at, until they walk
 /// away (NetPortal keeps the choice on their player, so every machine sees it), and the card says who is ready and who
 /// it waits for. The host enters once everyone is ready, and takes the other machines along. Going into a dungeon it
 /// also warns about equipped skills whose requirements aren't met (they can't be used there). Hidden while player 1 has
-/// a menu panel open. Interact goes to the portal before any loot in reach (AtPortal).
+/// a menu panel open. Use Portal has its own key (Y, G), so Interact is only for loot.
 /// A portal to a dungeon shows its difficulty (DungeonDifficulty): the host's player 1 picks it with the arrows (a controller:
 /// X), from 1 to what their character has unlocked, and a change makes everyone choose the portal again. The other
 /// machines show the host's pick, which the host sends them every second. Its Leaderboard button (a controller: the left
@@ -36,7 +36,7 @@ public class PortalHUD : MonoBehaviour
     readonly FixedString64Bytes[] _portalNames = new FixedString64Bytes[GameInput.MaxPlayers];
     readonly FixedString64Bytes[] _portalDungeons = new FixedString64Bytes[GameInput.MaxPlayers];
 
-    /// <summary>True while this player stands at a portal: their Interact is for it (GroundLootHUD leaves the loot alone).</summary>
+    /// <summary>True while this player stands at a portal: their Use Portal is for it.</summary>
     public static bool AtPortal(int playerIndex) =>
         playerIndex >= 0 && playerIndex < _at.Length && !_at[playerIndex].IsEmpty;
 
@@ -126,12 +126,12 @@ public class PortalHUD : MonoBehaviour
         if (NetSession.IsHost) SendDifficulties();
         if (NetSession.IsHost && !_entering) EnterWhenEveryoneIsReady();
 
-        // Each player's Interact chooses the portal they stand at
+        // Each player's Use Portal chooses the portal they stand at
         for (int i = 0; i < GameInput.PlayerCount; i++)
         {
             var menus = MenuPanels.For(i);
             if (!_entering && AtPortal(i) && !menus.IsPanelOpen && !menus.IsTyping && !UiNav.For(i).HasGamepadInput &&
-                GameInput.For(i).Actions.Player.Interact.WasPressedThisFrame())
+                GameInput.For(i).Actions.Player.UsePortal.WasPressedThisFrame())
                 Choose(i);
         }
         PickDifficultyWithGamepad();
@@ -157,7 +157,9 @@ public class PortalHUD : MonoBehaviour
         _name.text = _portalNames[shown].ToString();
         ShowDifficulty();
         _leaderboard.style.display = _dungeon.IsEmpty ? DisplayStyle.None : DisplayStyle.Flex;
-        string leaderboardText = GameInput.For(shown) != null && GameInput.For(shown).UsingGamepad ? "Leaderboard (LS)" : "Leaderboard";
+        var shownControls = GameInput.For(shown);
+        string leaderboardText = shownControls != null && shownControls.UsingGamepad
+            ? $"Leaderboard {InputIcons.Glyph("<Gamepad>/leftStickPress", shownControls.GamepadDevice)}" : "Leaderboard";
         if (_leaderboard.text != leaderboardText) _leaderboard.text = leaderboardText;
         Vector2 panelPosition = RuntimePanelUtils.CameraTransformWorldToPanel(_card.panel, anchor, camera);
         _card.style.left = panelPosition.x;
@@ -168,8 +170,8 @@ public class PortalHUD : MonoBehaviour
         if (_labelVersion != GameInput.Version)
         {
             _labelVersion = GameInput.Version;
-            string key = GameInput.Label(GameInput.Player.Interact);
-            _enter.text = string.IsNullOrEmpty(key) ? "Enter" : $"Enter ({key})";
+            string key = GameInput.Label(GameInput.Player.UsePortal);
+            _enter.text = string.IsNullOrEmpty(key) ? "Enter" : key.StartsWith("<sprite") ? $"Enter {key}" : $"Enter ({key})";
         }
     }
 
@@ -323,7 +325,8 @@ public class PortalHUD : MonoBehaviour
         bool picks = NetSession.IsHost;
         string text = difficulty > 0 ? $"Difficulty {difficulty}" : "Difficulty ...";
         // Player 1's controller changes it with X
-        if (picks && GameInput.For(0) != null && GameInput.For(0).UsingGamepad && DungeonDifficulty.Unlocked(id) > 1) text += "  (X)";
+        if (picks && GameInput.For(0) != null && GameInput.For(0).UsingGamepad && DungeonDifficulty.Unlocked(id) > 1)
+            text += "  " + InputIcons.Glyph("<Gamepad>/buttonWest", GameInput.For(0).GamepadDevice);
         if (picks && difficulty >= DungeonDifficulty.Unlocked(id)) text += $"\n<size=11>Finish it to unlock {difficulty + 1}</size>";
         if (_difficulty.text != text) _difficulty.text = text;
         _difficultyDown.style.display = picks ? DisplayStyle.Flex : DisplayStyle.None;
