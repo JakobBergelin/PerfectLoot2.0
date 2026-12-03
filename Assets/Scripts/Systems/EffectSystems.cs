@@ -17,6 +17,7 @@ using Unity.Mathematics;
 [assembly: RegisterGenericJobType(typeof(TickTimedEffectJob<PoisonMark>))]
 [assembly: RegisterGenericJobType(typeof(TickTimedEffectJob<AfterglowBuff>))]
 [assembly: RegisterGenericJobType(typeof(TickTimedEffectJob<ThrallMark>))]
+[assembly: RegisterGenericJobType(typeof(TickTimedEffectJob<Exposed>))]
 [assembly: RegisterGenericJobType(typeof(TickTimedEffectJob<FrostLanceBuff>))]
 [assembly: RegisterGenericJobType(typeof(TickTimedEffectJob<BloodRiteBuff>))]
 [assembly: RegisterGenericJobType(typeof(TickTimedEffectJob<Risen>))]
@@ -50,7 +51,7 @@ public struct TickTimedEffectJob<T> : IJobChunk where T : unmanaged, IComponentD
 [BurstCompile]
 public partial struct TimedEffectSystem : ISystem
 {
-    EntityQuery _brokenPromises, _invulnerable, _shadowstep, _poisoned, _chilled, _frozen, _conductive, _sundered, _bloodrush, _prism, _poisonMark, _afterglow, _thrallMark, _frostLance, _bloodRite, _risen, _charge, _bearForm, _lightbringer;
+    EntityQuery _brokenPromises, _invulnerable, _shadowstep, _poisoned, _chilled, _frozen, _conductive, _sundered, _bloodrush, _prism, _poisonMark, _afterglow, _thrallMark, _frostLance, _bloodRite, _risen, _charge, _bearForm, _lightbringer, _exposed;
     ComponentTypeHandle<BrokenPromisesBuff> _brokenPromisesHandle;
     ComponentTypeHandle<Invulnerable> _invulnerableHandle;
     ComponentTypeHandle<ShadowstepBuff> _shadowstepHandle;
@@ -70,6 +71,7 @@ public partial struct TimedEffectSystem : ISystem
     ComponentTypeHandle<BearFormBuff> _bearFormHandle;
     ComponentTypeHandle<LightbringerBuff> _lightbringerHandle;
     ComponentTypeHandle<ThrallMark> _thrallMarkHandle;
+    ComponentTypeHandle<Exposed> _exposedHandle;
 
     public void OnCreate(ref SystemState state)
     {
@@ -92,6 +94,7 @@ public partial struct TimedEffectSystem : ISystem
         _bearForm = SystemAPI.QueryBuilder().WithAllRW<BearFormBuff>().Build();
         _lightbringer = SystemAPI.QueryBuilder().WithAllRW<LightbringerBuff>().Build();
         _thrallMark = SystemAPI.QueryBuilder().WithAllRW<ThrallMark>().Build();
+        _exposed = SystemAPI.QueryBuilder().WithAllRW<Exposed>().Build();
         _brokenPromisesHandle = state.GetComponentTypeHandle<BrokenPromisesBuff>();
         _invulnerableHandle = state.GetComponentTypeHandle<Invulnerable>();
         _shadowstepHandle = state.GetComponentTypeHandle<ShadowstepBuff>();
@@ -111,6 +114,7 @@ public partial struct TimedEffectSystem : ISystem
         _bearFormHandle = state.GetComponentTypeHandle<BearFormBuff>();
         _lightbringerHandle = state.GetComponentTypeHandle<LightbringerBuff>();
         _thrallMarkHandle = state.GetComponentTypeHandle<ThrallMark>();
+        _exposedHandle = state.GetComponentTypeHandle<Exposed>();
     }
 
     [BurstCompile]
@@ -136,6 +140,7 @@ public partial struct TimedEffectSystem : ISystem
         _bearFormHandle.Update(ref state);
         _lightbringerHandle.Update(ref state);
         _thrallMarkHandle.Update(ref state);
+        _exposedHandle.Update(ref state);
 
         // One line per timed effect
         var dependency = state.Dependency;
@@ -158,7 +163,8 @@ public partial struct TimedEffectSystem : ISystem
         var q = new TickTimedEffectJob<ChargeBuff> { Handle = _chargeHandle, DeltaTime = deltaTime }.ScheduleParallel(_charge, dependency);
         var r = new TickTimedEffectJob<BearFormBuff> { Handle = _bearFormHandle, DeltaTime = deltaTime }.ScheduleParallel(_bearForm, dependency);
         var s = new TickTimedEffectJob<LightbringerBuff> { Handle = _lightbringerHandle, DeltaTime = deltaTime }.ScheduleParallel(_lightbringer, dependency);
-        state.Dependency = JobHandle.CombineDependencies(JobHandle.CombineDependencies(a, b, c), JobHandle.CombineDependencies(d, e, f), JobHandle.CombineDependencies(JobHandle.CombineDependencies(g, h, k), JobHandle.CombineDependencies(JobHandle.CombineDependencies(i, j, l), JobHandle.CombineDependencies(JobHandle.CombineDependencies(m, n, o), JobHandle.CombineDependencies(p, q), JobHandle.CombineDependencies(r, s)))));
+        var t = new TickTimedEffectJob<Exposed> { Handle = _exposedHandle, DeltaTime = deltaTime }.ScheduleParallel(_exposed, dependency);
+        state.Dependency = JobHandle.CombineDependencies(JobHandle.CombineDependencies(a, b, c), JobHandle.CombineDependencies(d, e, f), JobHandle.CombineDependencies(JobHandle.CombineDependencies(g, h, k), JobHandle.CombineDependencies(JobHandle.CombineDependencies(i, j, l), JobHandle.CombineDependencies(JobHandle.CombineDependencies(m, n, o), JobHandle.CombineDependencies(p, q), JobHandle.CombineDependencies(r, s, t)))));
     }
 }
 
@@ -482,6 +488,11 @@ public partial struct EffectDisplaySystem : ISystem
         {
             var mark = SystemAPI.GetComponent<ThrallMark>(entity);
             display.Add(new EffectDisplay { Type = EffectType.ThrallMark, Stacks = 1, TimeRemaining = mark.TimeRemaining, Duration = mark.Duration });
+        }
+        if (IsActive<Exposed>(ref state, entity))
+        {
+            var exposed = SystemAPI.GetComponent<Exposed>(entity);
+            display.Add(new EffectDisplay { Type = EffectType.Exposed, Stacks = 1, TimeRemaining = exposed.TimeRemaining, Duration = exposed.Duration, Magnitude = exposed.CriticalChanceBonus });
         }
         if (IsActive<Chilled>(ref state, entity))
         {

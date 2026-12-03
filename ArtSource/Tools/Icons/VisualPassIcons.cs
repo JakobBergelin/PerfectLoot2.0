@@ -33,6 +33,8 @@ public static class VisualPassIcons
         IconRegistry.Reg(Skills, "Swipe", Swipe);
         IconRegistry.Reg(Skills, "Upheaval", Upheaval);
         IconRegistry.Reg(Skills, "Leap", Leap);
+        IconRegistry.Reg(Skills, "Lunge", Lunge);
+        IconRegistry.Reg(Skills, "LightningFamiliar", LightningFamiliar);
 
         IconRegistry.Reg(Skills, "Ambidextrous", Ambidextrous);
         IconRegistry.Reg(Skills, "FrostAura", FrostAura);
@@ -401,6 +403,41 @@ public static class VisualPassIcons
         c.Add(G.RR(114, 210, 30, 26, 8), Pal.Bronze);
         c.Flush();
         c.NoXf();
+    }
+
+    // A rapier thrusting up and to the right, speed streaks behind it and a spark at its point
+    static void Lunge(Ic c)
+    {
+        Tiles.Teal(c);
+        c.Glow(176, 80, 96, Pal.Hex("#A8F0E4"), 130);
+        for (int i = 0; i < 3; i++)
+            c.Add(G.Rope(10, 28 + i * 22, 208 - i * 34, 92 + i * 22, 144 - i * 34), Pal.Mirror).Flat();
+        c.Flush();
+        c.Xf(45, 128, 128, 1f);
+        Rapier(c, 128, 136, Pal.Silver, Pal.Gold);
+        c.NoXf();
+        c.Spark(206, 50, 26, Pal.Hex("#FFFFFF"));
+    }
+
+    // A lightning ball on its figure-8 path
+    static void LightningFamiliar(Ic c)
+    {
+        Tiles.Lightning(c);
+        c.Glow(170, 96, 100, Pal.Hex("#FFE85A"), 140);
+        // The figure 8 it flies around a lone enemy
+        var path = new float[34];
+        for (int i = 0; i < 17; i++)
+        {
+            float t = i / 16f * 6.2832f;
+            path[i * 2] = 124 + 92 * (float)System.Math.Cos(t);
+            path[i * 2 + 1] = 164 + 70 * (float)System.Math.Sin(2 * t);
+        }
+        c.Add(G.Rope(9, path), Pal.Frost).Flat();
+        c.Flush();
+        c.Add(G.Circle(176, 96, 44), new Pal("#D0F6FF", "#4CC4E8", "#2478B8")).Then(() => c.Gloss(160, 78, 12, 7, -35, 210));
+        c.Flush();
+        c.Add(G.Bolt(156, 68, 42, 58), Pal.Lightning).Thin();
+        c.Flush();
     }
 
     // An armoured boot coming down at the end of a jump's arc, rocks thrown up where it lands

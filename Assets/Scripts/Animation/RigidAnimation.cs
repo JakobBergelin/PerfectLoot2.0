@@ -21,7 +21,7 @@ public enum RigidClip : byte
     Slash = 13,     // Swipe, Riposte, Phantom Edge strikes
     Slam = 14,      // Upheaval, Earth Bending, Leap (landing)
     Throw = 15,     // Cursed Hammer, Captain's Shield, Poison Dart, Frozen Orb
-    Thrust = 16,    // Frost Lance
+    Thrust = 16,    // Frost Lance, Lunge (on its hit)
     Nova = 17,      // Self casts: Cold Snap, Blood Rite, Invulnerability, Stances, Immolation, Gale Ward, Bear Form, Lightbringer
     Summon = 18,    // Companions, Thrall, Hydra, Mirror Image, Meteor, Timezone, Teleport
     Bow = 19,       // Multishot, Plague Arrow
@@ -46,11 +46,11 @@ public static class SkillClips
         SkillType.Swipe or SkillType.Riposte or SkillType.PhantomEdge => RigidClip.Slash,
         SkillType.Upheaval or SkillType.EarthBending or SkillType.Leap => RigidClip.Slam,
         SkillType.CursedHammer or SkillType.CaptainsShield or SkillType.PoisonDart or SkillType.FrozenOrb => RigidClip.Throw,
-        SkillType.FrostLance => RigidClip.Thrust,
+        SkillType.FrostLance or SkillType.Lunge => RigidClip.Thrust,
         SkillType.ColdSnap or SkillType.BloodRite or SkillType.Invulnerability or SkillType.Stances or SkillType.Immolation or SkillType.GaleWard or SkillType.Shadowstep or SkillType.Frenzy
             or SkillType.BearForm or SkillType.Lightbringer or SkillType.Purify => RigidClip.Nova,
         SkillType.StoneGuardian or SkillType.Wolf or SkillType.Wisp or SkillType.RaiseThrall or SkillType.ElementalHydra or SkillType.MirrorImage
-            or SkillType.Meteor or SkillType.Timezone or SkillType.Teleport or SkillType.Stasis => RigidClip.Summon,
+            or SkillType.Meteor or SkillType.Timezone or SkillType.Teleport or SkillType.Stasis or SkillType.LightningFamiliar => RigidClip.Summon,
         SkillType.Multishot or SkillType.PlagueArrow or SkillType.RainOfArrows => RigidClip.Bow,
         _ => RigidClip.Idle,
     };

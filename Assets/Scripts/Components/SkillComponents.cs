@@ -107,6 +107,8 @@ public enum SkillType
     Purify,
     RainOfArrows,
     Leap,
+    Lunge,
+    LightningFamiliar,
 }
 
 /// <summary>
@@ -376,6 +378,54 @@ public struct Leap : IComponentData, IEnableableComponent
     public float AirElapsed;
     public float3 Start;
     public float3 Target;
+}
+
+/// <summary>Lunge (LungeSystem): a fast thrust toward the cursor that stops at the first enemy, hits it and leaves it Exposed.</summary>
+public struct Lunge : IComponentData, IEnableableComponent
+{
+    public float Cooldown;
+    public float Range;
+    public float Speed;                     // Meters per second
+    public float WeaponDamageMultiplier;
+    public float CriticalChanceBonus;       // The Exposed debuff's, 0.2 = +20%
+    public float ExposedDuration;
+    public float Elapsed;                   // Since the last use, up to Cooldown
+
+    public bool Lunging;
+    public float3 End;                      // Where it stops if no enemy is in the way
+}
+
+/// <summary>Lightning Familiar (LightningFamiliarSystem): sends out a lightning ball that flies between enemies for Duration seconds.</summary>
+public struct LightningFamiliar : IComponentData, IEnableableComponent
+{
+    public float Cooldown;
+    public float ResourceCost;
+    public float Duration;          // Seconds the ball flies
+    public float Speed;             // Meters per second
+    public float TurnRate;          // Degrees per second
+    public float SeekRadius;        // Meters around the caster it picks enemies in
+    public float Damage;            // Per hit, lightning
+    public float Elapsed;           // Since the last cast, up to Cooldown
+    public float ActiveRemaining;   // Seconds the ball has left (for the skill bar)
+}
+
+/// <summary>
+/// The Lightning Familiar's ball (LightningFamiliarSystem). It only turns one way at a time (TurnSign) and switches after
+/// each hit, so around a single enemy it flies a figure 8. Its caster is its Source.
+/// </summary>
+public struct LightningFamiliarBall : IComponentData
+{
+    public float TimeRemaining;
+    public float Speed;
+    public float TurnRate;          // Degrees per second
+    public float SeekRadius;
+    public float Damage;
+    public float3 Heading;          // Flat, normalized
+    public float TurnSign;          // 1 counter-clockwise (seen from above), -1 clockwise
+    public Entity Target;           // Entity.Null: none, it circles its caster
+    public Entity LastHit;
+    public float Rearm;             // Seconds until it can strike again (it flies on through the enemy it hit)
+    public Random Random;
 }
 
 /// <summary>Grants the Invulnerable buff for Duration seconds.</summary>

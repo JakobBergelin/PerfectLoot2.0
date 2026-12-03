@@ -24,7 +24,7 @@ namespace Characters
         [Header("Skills a new character is eased into")]
         [Tooltip("The only skill a new character has equipped. Should be usable at level 1.")]
         public ActiveSkills.ActiveSkill StartingSkill;
-        [Tooltip("Given once, into the first empty slot, at the level this class can use it (SecondSkillLevel, at least 2). Usually a Mobility skill.")]
+        [Tooltip("Given once, into the first empty slot, at the level this class can use it (SecondSkillLevel, at least 2). Usually the first skill on the class's own line of the skill wheel; no two classes share the same pair.")]
         public ActiveSkills.ActiveSkill SecondSkill;
 
         /// <summary>The level a new character gets its SecondSkill: when its requirements are met, at least level 2.</summary>

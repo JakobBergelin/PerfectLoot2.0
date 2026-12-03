@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c4d2b298f4159241a83a7a1a6b9197b, type: 3}
   m_Name: Purify
   m_EditorClassIdentifier: Assembly-CSharp::ActiveSkills.PurifySkill
+  Paused: 0
   Name: Purify
   Icon: {fileID: 21300000, guid: 5e169a0eae424fd6b8749ff7b0cefcd5, type: 3}
   Description: Wash away Burning, Poison and Bleeding from yourself and every ally close by.
@@ -22,7 +23,7 @@ MonoBehaviour:
   CanWalk: 0
   StrengthRequirement: 2
   AgilityRequirement: 0
-  IntelligenceRequirement: 5
+  IntelligenceRequirement: 4
   RequiredGear: 0
   cooldown: 20
   Radius: 8

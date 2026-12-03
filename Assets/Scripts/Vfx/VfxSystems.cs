@@ -148,7 +148,7 @@ public partial class VfxSystem : SystemBase
         _newPeriodic = SystemAPI.QueryBuilder().WithAll<PeriodicAttack, LocalTransform>().WithNone<VfxBinding>().Build();
         _newAttacks = SystemAPI.QueryBuilder().WithAll<Attack, LocalTransform>().WithNone<VfxAttackSeen, Projectile>().Build();
         _newSouls = SystemAPI.QueryBuilder().WithAll<Soul, LocalTransform>().WithNone<VfxBinding>().Build();
-        _newBodies = SystemAPI.QueryBuilder().WithAny<ElementalHydraUnit, TimezoneField>().WithAll<LocalTransform>().WithNone<VfxBinding>().Build();
+        _newBodies = SystemAPI.QueryBuilder().WithAny<ElementalHydraUnit, TimezoneField, LightningFamiliarBall>().WithAll<LocalTransform>().WithNone<VfxBinding>().Build();
         _newPortals = SystemAPI.QueryBuilder().WithAll<Portal, LocalTransform>().WithNone<VfxBinding>().Build();
         _newMirrors = SystemAPI.QueryBuilder().WithAll<MirrorImageUnit, LocalTransform>().WithNone<VfxBinding>().Build();
         _newStandIns = SystemAPI.QueryBuilder().WithAll<NetVfx, LocalTransform>().WithNone<VfxBinding>().Build();
@@ -413,6 +413,7 @@ public partial class VfxSystem : SystemBase
                     var t = EntityManager.GetComponentData<LocalTransform>(e);
                     var look = EntityManager.HasComponent<TimezoneField>(e)
                         ? new NetVfx { Type = VfxType.TimezoneField, Scale = EntityManager.GetComponentData<TimezoneField>(e).Radius }
+                        : EntityManager.HasComponent<LightningFamiliarBall>(e) ? new NetVfx { Type = VfxType.BallLightningBody, Impact = VfxType.LightningHit }
                         : new NetVfx { Type = VfxType.ElementalHydra };
                     bindings.Add((e, Bind(vfx, look, t)));
                     standIns.Add((e, look));
@@ -1078,7 +1079,7 @@ public partial class VfxSystem : SystemBase
         SkillType.StoneGuardian or SkillType.Wolf or SkillType.Wisp or SkillType.ElementalHydra or SkillType.RaiseThrall => (VfxType.SummonCircle, default),
         SkillType.Meteor or SkillType.Immolation => (VfxType.CastFlash, new Color(1f, 0.48f, 0.1f)),                                   // Fire #FF7A1A
         SkillType.FrozenOrb or SkillType.ColdSnap or SkillType.FrostLance or SkillType.Timezone => (VfxType.CastFlash, new Color(0.5f, 0.9f, 1f)),   // Frost #7FE6FF
-        SkillType.TeslaCoil or SkillType.CursedHammer or SkillType.Tornado => (VfxType.CastFlash, new Color(0.29f, 0.49f, 1f)),       // Lightning sapphire #4A7CFF
+        SkillType.TeslaCoil or SkillType.CursedHammer or SkillType.Tornado or SkillType.LightningFamiliar => (VfxType.CastFlash, new Color(0.29f, 0.49f, 1f)),       // Lightning sapphire #4A7CFF
         SkillType.PlagueArrow => (VfxType.CastFlash, new Color(0.55f, 1f, 0.23f)),                                                     // Poison #8CFF3A
         SkillType.GaleWard => (VfxType.CastFlash, new Color(0.31f, 0.84f, 0.78f)),                                                     // Wind teal #4FD6C8
         SkillType.MirrorImage or SkillType.Invulnerability => (VfxType.CastFlash, new Color(0.71f, 0.48f, 1f)),                        // Magic violet #B57BFF
@@ -1094,7 +1095,7 @@ public partial class VfxSystem : SystemBase
     {
         SkillType.Meteor or SkillType.Immolation => DamageType.Fire,
         SkillType.FrozenOrb or SkillType.ColdSnap or SkillType.FrostLance or SkillType.Timezone => DamageType.Cold,
-        SkillType.TeslaCoil or SkillType.CursedHammer or SkillType.Tornado => DamageType.Lightning,
+        SkillType.TeslaCoil or SkillType.CursedHammer or SkillType.Tornado or SkillType.LightningFamiliar => DamageType.Lightning,
         SkillType.PlagueArrow => DamageType.Poison,
         _ => null,
     };

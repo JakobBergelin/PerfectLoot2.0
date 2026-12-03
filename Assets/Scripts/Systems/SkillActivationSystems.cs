@@ -136,6 +136,12 @@ public partial class SkillActivationSystem : SystemBase
             case SkillType.Leap:
                 if (SystemAPI.HasComponent<Leap>(entity)) SystemAPI.SetComponentEnabled<Leap>(entity, enabled);
                 break;
+            case SkillType.Lunge:
+                if (SystemAPI.HasComponent<Lunge>(entity)) SystemAPI.SetComponentEnabled<Lunge>(entity, enabled);
+                break;
+            case SkillType.LightningFamiliar:
+                if (SystemAPI.HasComponent<LightningFamiliar>(entity)) SystemAPI.SetComponentEnabled<LightningFamiliar>(entity, enabled);
+                break;
             case SkillType.Invulnerability:
                 if (SystemAPI.HasComponent<Invulnerability>(entity)) SystemAPI.SetComponentEnabled<Invulnerability>(entity, enabled);
                 break;

@@ -43,6 +43,7 @@ public partial struct PredictedMoveStateSystem : ISystem
                        || (SystemAPI.HasComponent<Charge>(entity) && SystemAPI.GetComponent<Charge>(entity).Charging)
                        || (SystemAPI.HasComponent<Teleport>(entity) && SystemAPI.GetComponent<Teleport>(entity).Casting)
                        || (SystemAPI.HasComponent<Leap>(entity) && SystemAPI.GetComponent<Leap>(entity).Airborne)
+                       || (SystemAPI.HasComponent<Lunge>(entity) && SystemAPI.GetComponent<Lunge>(entity).Lunging)
                        || (SystemAPI.HasComponent<BallLightning>(entity) && SystemAPI.GetComponent<BallLightning>(entity).Flying)
                        || (SystemAPI.HasComponent<SonicBall>(entity) && SystemAPI.GetComponent<SonicBall>(entity).Rolling)
                        || (SystemAPI.HasComponent<HookshotSlash>(entity) && SystemAPI.GetComponent<HookshotSlash>(entity).State != HookshotState.Idle)

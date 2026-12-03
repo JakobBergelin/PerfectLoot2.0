@@ -27,7 +27,7 @@ public partial class AttackSystem : SystemBase
             var sourceStats = entityManager.GetComponentData<CalculatedStats>(source);
             var randomValue = random.NextFloat();
 
-            if(randomValue < sourceStats.Value.CriticalChance + chanceBonus + FesteringWoundsChance(source, target, type, entityManager) || IsAmbush(source, target, entityManager))
+            if(randomValue < sourceStats.Value.CriticalChance + chanceBonus + FesteringWoundsChance(source, target, type, entityManager) + ExposedChance(target, entityManager) || IsAmbush(source, target, entityManager))
             {
                 isCrit = true;
                 damage *= 1.0f + sourceStats.Value.CriticalDamage;
@@ -41,6 +41,13 @@ public partial class AttackSystem : SystemBase
         if(type != DamageType.Physical || !entityManager.HasComponent<FesteringWounds>(source)) return 0f;
         if(!entityManager.HasComponent<Poisoned>(target) || !entityManager.IsComponentEnabled<Poisoned>(target)) return 0f;
         return entityManager.GetComponentData<FesteringWounds>(source).CriticalChanceBonus;
+    }
+
+    // Lunge's Exposed debuff on the target: more critical chance for every hit against it, from anyone
+    static float ExposedChance(Entity target, EntityManager entityManager)
+    {
+        if(target == Entity.Null || !entityManager.HasComponent<Exposed>(target) || !entityManager.IsComponentEnabled<Exposed>(target)) return 0f;
+        return entityManager.GetComponentData<Exposed>(target).CriticalChanceBonus;
     }
 
     // Ambush legendary power: the target is still at (or above) the power's share of its max health

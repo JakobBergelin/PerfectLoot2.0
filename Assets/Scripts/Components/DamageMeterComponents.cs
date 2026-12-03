@@ -82,6 +82,8 @@ public enum DamageLabel
     Lifeline,
     RainOfArrows,
     Leap,
+    Lunge,
+    LightningFamiliar,
 }
 
 public static class SkillDamageLabel
@@ -117,6 +119,8 @@ public static class SkillDamageLabel
         SkillType.Trample => DamageLabel.Trample,
         SkillType.RainOfArrows => DamageLabel.RainOfArrows,
         SkillType.Leap => DamageLabel.Leap,
+        SkillType.Lunge => DamageLabel.Lunge,
+        SkillType.LightningFamiliar => DamageLabel.LightningFamiliar,
         _ => DamageLabel.None,
     };
 }

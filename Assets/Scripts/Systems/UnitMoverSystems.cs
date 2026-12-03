@@ -110,6 +110,7 @@ public partial struct UnitMoverSystem : ISystem
             Hookshots = SystemAPI.GetComponentLookup<HookshotSlash>(true),
             Leaps = SystemAPI.GetComponentLookup<EnemyLeap>(true),
             PlayerLeaps = SystemAPI.GetComponentLookup<Leap>(true),
+            Lunges = SystemAPI.GetComponentLookup<Lunge>(true),
             Phaseds = SystemAPI.GetComponentLookup<Phased>(true),
             PlayerPhased = !SystemAPI.QueryBuilder().WithAll<Player, Phased>().Build().IsEmpty,
             WaterWalkers = SystemAPI.GetComponentLookup<WaterWalking>(true),
@@ -133,6 +134,7 @@ public partial struct UnitMoverSystem : ISystem
         [ReadOnly] public ComponentLookup<HookshotSlash> Hookshots;
         [ReadOnly] public ComponentLookup<EnemyLeap> Leaps;
         [ReadOnly] public ComponentLookup<Leap> PlayerLeaps;
+        [ReadOnly] public ComponentLookup<Lunge> Lunges;
         [ReadOnly] public ComponentLookup<Phased> Phaseds;
         [ReadOnly] public ComponentLookup<WaterWalking> WaterWalkers;
         [ReadOnly] public ComponentLookup<Swimmer> Swimmers;
@@ -150,7 +152,8 @@ public partial struct UnitMoverSystem : ISystem
             if ((Dashes.HasComponent(entity) && Dashes[entity].Dashing) || (Charges.HasComponent(entity) && Charges[entity].Charging) || (Teleports.HasComponent(entity) && Teleports[entity].Casting) ||
                 (BallLightnings.HasComponent(entity) && BallLightnings[entity].Flying) || (SonicBalls.HasComponent(entity) && SonicBalls[entity].Rolling) ||
                 (Hookshots.HasComponent(entity) && Hookshots[entity].State != HookshotState.Idle) ||
-                (Leaps.HasComponent(entity) && Leaps[entity].Airborne) || (PlayerLeaps.HasComponent(entity) && PlayerLeaps[entity].Airborne))
+                (Leaps.HasComponent(entity) && Leaps[entity].Airborne) || (PlayerLeaps.HasComponent(entity) && PlayerLeaps[entity].Airborne) ||
+                (Lunges.HasComponent(entity) && Lunges[entity].Lunging))
             {
                 motion.Actual = float3.zero;
                 return;

@@ -41,6 +41,7 @@ public enum EffectType
     BearForm,
     Lightbringer,
     Stasis,
+    Exposed,
 }
 
 public enum EffectKind
@@ -461,4 +462,14 @@ public struct StasisBuff : IComponentData, IEnableableComponent
     public float Locked;    // The health shown meanwhile
     public float Pending;   // Held-back change, applied at the end
     public float Shown;     // What CurrentValue was last set to, to measure changes against
+}
+
+/// <summary>Lunge's debuff on the enemy it hits: every hit against it gets CriticalChanceBonus more critical chance (AttackSystem.CalculateCrit).</summary>
+public struct Exposed : IComponentData, IEnableableComponent, ITimedEffect
+{
+    public float TimeRemaining;
+    public float Duration;
+    public float CriticalChanceBonus;
+    float ITimedEffect.TimeRemaining { get => TimeRemaining; set => TimeRemaining = value; }
+    float ITimedEffect.Duration { get => Duration; set => Duration = value; }
 }

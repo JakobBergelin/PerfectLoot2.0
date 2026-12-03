@@ -90,6 +90,7 @@ public partial struct NetPlayerActionsWriteSystem : ISystem
         var flurries = SystemAPI.GetComponentLookup<PhantomEdgeFlurry>(true);
         var hookshots = SystemAPI.GetComponentLookup<HookshotSlash>(true);
         var leaps = SystemAPI.GetComponentLookup<Leap>(true);
+        var lunges = SystemAPI.GetComponentLookup<Lunge>(true);
         var invulnerables = SystemAPI.GetComponentLookup<Invulnerable>(true);
         var immolations = SystemAPI.GetComponentLookup<Immolation>(true);
         var galeWards = SystemAPI.GetComponentLookup<GaleWard>(true);
@@ -109,7 +110,8 @@ public partial struct NetPlayerActionsWriteSystem : ISystem
         {
             var value = actions.ValueRO;
             value.States = 0;
-            if (dashes.HasComponent(entity) && dashes[entity].Dashing || charges.HasComponent(entity) && charges[entity].Charging) value.States |= NetPlayerActions.Dashing;
+            if (dashes.HasComponent(entity) && dashes[entity].Dashing || charges.HasComponent(entity) && charges[entity].Charging
+                || lunges.HasComponent(entity) && lunges[entity].Lunging) value.States |= NetPlayerActions.Dashing;
             if (whirlwinds.HasComponent(entity) && whirlwinds[entity].Spinning) value.States |= NetPlayerActions.Spinning;
             if (fireballs.HasComponent(entity) && fireballs.IsComponentEnabled(entity)) value.States |= NetPlayerActions.Winding;
             if (flamethrowers.HasComponent(entity) && flamethrowers[entity].Spraying || teslaCoils.HasComponent(entity) && teslaCoils[entity].Channeling
