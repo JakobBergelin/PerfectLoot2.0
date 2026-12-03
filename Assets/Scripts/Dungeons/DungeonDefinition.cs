@@ -57,7 +57,8 @@ public class DungeonDefinition : ScriptableObject
     [Tooltip("Given to every player when the dungeon is finished")]
     [Min(0)] public int CompletionExperience = 1000;
     [Tooltip("Seconds to finish the dungeon in; running out fails it and no further step starts. The clock stops in " +
-             "Survive steps (they have their own). Deaths in Kill steps take time off it. 0: no limit.")]
+             "Survive steps (they have their own). Deaths in Kill steps take time off it. 0: no limit. A dungeon of only Kill " +
+             "steps has no limit at difficulty 1.")]
     [Min(0f)] public float TimeLimit = 300f;
     [Tooltip("Done in order; the last one finishes the dungeon")]
     public List<DungeonStep> Steps = new List<DungeonStep>();
@@ -76,6 +77,22 @@ public class DungeonDefinition : ScriptableObject
     [Min(0f)] public float MaxEnemyMultiplier = 3f;
 
     public string DisplayName => string.IsNullOrWhiteSpace(Name) ? name : Name;
+
+    /// <summary>
+    /// Seconds to finish in at a difficulty (0: no limit): TimeLimit, except that a dungeon of only Kill Enemies and Kill
+    /// Boss steps has none at difficulty 1.
+    /// </summary>
+    public float TimeLimitAt(int difficulty) => difficulty <= 1 && OnlyKillSteps ? 0f : TimeLimit;
+
+    bool OnlyKillSteps
+    {
+        get
+        {
+            foreach (var step in Steps)
+                if (step.Kind is not (DungeonStepKind.KillEnemies or DungeonStepKind.KillBoss)) return false;
+            return true;
+        }
+    }
 
     /// <summary>How many enemies a group of count has at a difficulty (at least one of a group that has any).</summary>
     public int EnemyCount(int count, int difficulty)

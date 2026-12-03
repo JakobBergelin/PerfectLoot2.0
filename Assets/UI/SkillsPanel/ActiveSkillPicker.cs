@@ -204,8 +204,7 @@ public sealed class ActiveSkillPicker
         if (_class == null) return "Needs more attributes";
         string className = string.IsNullOrWhiteSpace(_class.Name) ? _class.name : _class.Name;
         int level = SkillRequirements.UnlockLevel(requirements, _class);
-        if (level == int.MaxValue) return $"A {className} never reaches it alone: it needs items";
-        return level <= Experience.MaxLevel ? $"A {className} reaches it at level {level}" : $"Needs items: a {className} would need level {level}";
+        return level <= Experience.MaxLevel ? $"A {className} reaches it at level {level}" : $"A {className} never reaches it by levelling: it needs attributes from items";
     }
 
     static Label NewLabel(string className, string text = "")

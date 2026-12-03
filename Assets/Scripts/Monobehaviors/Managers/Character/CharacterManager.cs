@@ -436,9 +436,10 @@ public class CharacterManager : MonoBehaviour, IPerPlayer
     Vector3 _groundWaitPosition;
 
     /// <summary>
-    /// Next to this machine's other living player, who shares the camera (player 2 joining, anyone respawning); else a
-    /// respawn is next to another machine's living player, except in a dungeon's Reach Exit step
-    /// (DungeonManager.RespawnAtStart); else the level's player start (or this object's position without a level).
+    /// Next to this machine's other living player, who shares the camera (player 2 joining, anyone respawning); else the
+    /// first spawn is next to another machine's living player, and a respawn next to a nearby one or at the last safe
+    /// checkpoint (RespawnCheckpoints.TryFind), except in a dungeon's Reach Exit step (DungeonManager.RespawnAtStart);
+    /// else the level's player start (or this object's position without a level).
     /// Standing on the ground below it. False while the ground isn't in the physics world yet (e.g. the frame the level
     /// appears); after MaxGroundWait at the same position it gives up and uses the plain position, with the player's feet
     /// at its height.
@@ -447,8 +448,11 @@ public class CharacterManager : MonoBehaviour, IPerPlayer
     {
         position = transform.position;
         if (LevelGeneration.LevelState.TryGetPlayerStart(entityManager, out var playerStart)) position = playerStart;
-        if (NetPlayerSetup.TryFindPartner(entityManager, NetPlayerSetup.HostNetworkId(entityManager), _hasSpawned && !DungeonManager.RespawnAtStart, out var partner))
+        int networkId = NetPlayerSetup.HostNetworkId(entityManager);
+        if (NetPlayerSetup.TryFindPartner(entityManager, networkId, !_hasSpawned, out var partner))
             position = (Vector3)partner + (PlayerIndex > 0 ? JoinOffset : -JoinOffset);
+        else if (_hasSpawned && !DungeonManager.RespawnAtStart && RespawnCheckpoints.TryFind(entityManager, networkId, PlayerIndex, out var checkpoint))
+            position = checkpoint;
         // Time spent waiting for ground somewhere else doesn't count
         if (position != _groundWaitPosition)
         {

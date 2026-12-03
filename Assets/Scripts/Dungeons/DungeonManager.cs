@@ -22,7 +22,7 @@ using UnityEngine.SceneManagement;
 /// A run is at the difficulty picked at the dungeon's portal (DungeonDifficulty): its enemies spawn stronger and in larger
 /// numbers, its Kill Enemies target counts them, and finishing it unlocks the next difficulty for the players' characters.
 ///
-/// The dungeon's TimeLimit runs out (Fail, no further step starts) unless it's finished first; its clock stops in
+/// The dungeon's time limit at the run's difficulty (TimeLimitAt) runs out (Fail, no further step starts) unless it's finished first; its clock stops in
 /// Survive steps, which have their own. What a death of any player (this machine's or another's) does depends on the
 /// step: in Kill steps it takes DeathPenalty × (1 + the run's earlier deaths) seconds off the clock, in Reach Exit
 /// steps the player respawns at the level's start, unless their couch partner lives (RespawnAtStart), and in Survive
@@ -104,13 +104,16 @@ public class DungeonManager : MonoBehaviour
     public float SurviveTimeLeft => CurrentStep is { Kind: DungeonStepKind.Survive } step ? Mathf.Max(0f, step.SurviveSeconds - _survived) : 0f;
 
     /// <summary>The dungeon has a time limit.</summary>
-    public bool HasTimeLimit => _dungeon != null && _dungeon.TimeLimit > 0f;
+    public bool HasTimeLimit => TimeLimit > 0f;
+
+    /// <summary>Seconds the run has to finish in at its difficulty (DungeonDefinition.TimeLimitAt), 0: no limit.</summary>
+    public float TimeLimit => _dungeon != null ? _dungeon.TimeLimitAt(_difficulty) : 0f;
 
     /// <summary>Seconds left of the time limit.</summary>
     public float TimeLeft => Mathf.Max(0f, _timeLeft);
 
     /// <summary>The time the run used for the leaderboards: of the time limit, death costs included (the clock stops in Survive steps); without one, since it started.</summary>
-    public float TimeUsed => HasTimeLimit ? Mathf.Max(0f, _dungeon.TimeLimit - _timeLeft) : _elapsed;
+    public float TimeUsed => HasTimeLimit ? Mathf.Max(0f, TimeLimit - _timeLeft) : _elapsed;
 
     /// <summary>The time limit's clock runs now: running, and not in a Survive step (it has its own).</summary>
     public bool ClockRunning => HasTimeLimit && CurrentStep is { } step && step.Kind != DungeonStepKind.Survive;
@@ -308,14 +311,14 @@ public class DungeonManager : MonoBehaviour
         _returnScene = FindReturnScene();
         _state = RunState.Running;
         _step = 0;
-        _timeLeft = _dungeon.TimeLimit;
+        _timeLeft = TimeLimit;
         _deaths = 0;
         _newDeaths = 0;
         _elapsed = 0f;
         _group.Clear();
         ResetStep();
         Debug.Log($"DungeonManager: {_dungeon.DisplayName} started at difficulty {_difficulty}, {_totalEnemies} enemies in its spawners, " +
-                  $"{_dungeon.Steps.Count} steps, {(HasTimeLimit ? $"{_dungeon.TimeLimit:0} s" : "no")} time limit. Returns to {_returnScene}.", this);
+                  $"{_dungeon.Steps.Count} steps, {(HasTimeLimit ? $"{TimeLimit:0} s" : "no")} time limit. Returns to {_returnScene}.", this);
     }
 
     // This machine's players' characters remember the difficulty they last ran the dungeon at

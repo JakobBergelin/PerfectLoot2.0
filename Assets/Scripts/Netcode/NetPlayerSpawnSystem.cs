@@ -8,8 +8,8 @@ using UnityEngine;
 /// <summary>
 /// On the host: makes the player ghosts of each remote client that joined (JoinedPlayers), next to the host's first
 /// player, set up by the same PlayerEntitySetup as the host's own, and owned by that client's connection. The first time
-/// at once; one that went missing (died) is made again after the host's CharacterManager.RespawnDelay, where the host's
-/// own would be (CharacterManager.TryFindSpawnPosition). A couch player joining later appears next to their machine's
+/// at once; one that went missing (died) is made again after the host's CharacterManager.RespawnDelay, next to their couch
+/// partner, else where RespawnCheckpoints.TryFind says, else at the level's start. A couch player joining later appears next to their machine's
 /// other player. Each takes a free flow field slot after the host's couch players'. Their loadout is the client's own,
 /// sent once it has the ghost (NetLoadoutReceiveSystem). The players of a client that left or lost its connection are
 /// removed, and a couch player who left or plays another character now.
@@ -126,9 +126,12 @@ public partial class NetPlayerSpawnSystem : SystemBase
     {
         var entityManager = EntityManager;
         var prefab = SystemAPI.GetSingleton<PlayerPrefab>().Value;
-        // On the other player (players don't block each other), so never inside a wall next to them
-        if (NetPlayerSetup.TryFindPartner(entityManager, networkId, !respawn || !DungeonManager.RespawnAtStart, out var position))
+        // On the other player (players don't block each other), so never inside a wall next to them: the first time anyone's,
+        // on a respawn only a couch partner's
+        if (NetPlayerSetup.TryFindPartner(entityManager, networkId, !respawn, out var position))
             position += new float3(0.3f * (localIndex + 1), 0f, 0f);
+        // A respawn: next to a nearby player, or at the last safe checkpoint (not in a Reach Exit step)
+        else if (respawn && !DungeonManager.RespawnAtStart && RespawnCheckpoints.TryFind(entityManager, networkId, localIndex, out position)) { }
         // Or standing at the level's start
         else if (!LevelGeneration.LevelState.TryGetPlayerStart(entityManager, out var start) ||
                  !LevelGeneration.GroundPlacement.TryGetCollisionWorld(entityManager, out var collisionWorld) ||

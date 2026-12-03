@@ -94,7 +94,7 @@ public static class BrightwaterHollowSetup
         }
         dungeon.Name = "Brightwater Hollow";
         dungeon.CompletionExperience = 250;
-        dungeon.TimeLimit = 0f;                       // A first dungeon: take your time
+        dungeon.TimeLimit = 300f;                     // From difficulty 2; difficulty 1 has none (only Kill steps)
         dungeon.ExtraEnemiesPerDifficulty = 0f;       // Learning, not a swarm
         dungeon.MaxEnemyMultiplier = 1f;
         dungeon.LeaveOnlyOnceFinished = true;         // A new character can't skip it
