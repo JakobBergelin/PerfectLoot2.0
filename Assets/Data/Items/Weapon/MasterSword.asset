@@ -18,6 +18,11 @@ MonoBehaviour:
   Flavor: It hums with a swing you haven't made yet.
   VisualBase: {fileID: 11400000, guid: 67bb9dcccf9e4824bb0b8dfedf5e0bbf, type: 2}
   BaseAffixes:
+  - Affix: 29
+    RollRange:
+      Min: 0.5
+      Max: 1
+  RollableAffixes:
   - Affix: 26
     RollRange:
       Min: 5
@@ -26,7 +31,6 @@ MonoBehaviour:
     RollRange:
       Min: 0.5
       Max: 1
-  RollableAffixes:
   - Affix: 9
     RollRange:
       Min: 0.03
@@ -35,14 +39,6 @@ MonoBehaviour:
     RollRange:
       Min: 0.2
       Max: 0.5
-  - Affix: 43
-    RollRange:
-      Min: 0.1
-      Max: 0.25
-  - Affix: 7
-    RollRange:
-      Min: 0.02
-      Max: 0.05
   - Affix: 20
     RollRange:
       Min: 0.02

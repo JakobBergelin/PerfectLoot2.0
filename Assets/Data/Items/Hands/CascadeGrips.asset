@@ -18,15 +18,19 @@ MonoBehaviour:
   Flavor: Every spark wants to be a storm.
   VisualBase: {fileID: 11400000, guid: 25922c2cb59d4f42a6ed0be5bbf05a65, type: 2}
   BaseAffixes:
-  - Affix: 4
+  - Affix: 21
     RollRange:
-      Min: 6
-      Max: 10
-  - Affix: 25
-    RollRange:
-      Min: 0.5
-      Max: 1
+      Min: -0.3
+      Max: -0.2
   RollableAffixes:
+  - Affix: 20
+    RollRange:
+      Min: 0.02
+      Max: 0.04
+  - Affix: 16
+    RollRange:
+      Min: 0.03
+      Max: 0.05
   - Affix: 0
     RollRange:
       Min: 2
@@ -38,13 +42,5 @@ MonoBehaviour:
   - Affix: 6
     RollRange:
       Min: 0.02
-      Max: 0.05
-  - Affix: 20
-    RollRange:
-      Min: 0.02
-      Max: 0.04
-  - Affix: 16
-    RollRange:
-      Min: 0.03
       Max: 0.05
   LegendaryPower: {fileID: 11400000, guid: 7cdd18da184207245bda831e34686056, type: 2}

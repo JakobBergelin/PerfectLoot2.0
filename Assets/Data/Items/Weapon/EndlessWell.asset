@@ -18,27 +18,19 @@ MonoBehaviour:
   Flavor: Drop a coin. You'll never hear it land.
   VisualBase: {fileID: 0}
   BaseAffixes:
-  - Affix: 7
-    RollRange:
-      Min: 0.1
-      Max: 0.15
   - Affix: 26
     RollRange:
-      Min: -20
-      Max: -10
+      Min: -40
+      Max: -30
+  - Affix: 23
+    RollRange:
+      Min: 1
+      Max: 1.5
   RollableAffixes:
   - Affix: 16
     RollRange:
       Min: 0.03
       Max: 0.08
-  - Affix: 23
-    RollRange:
-      Min: 0.2
-      Max: 0.5
-  - Affix: 43
-    RollRange:
-      Min: 0.1
-      Max: 0.25
   - Affix: 20
     RollRange:
       Min: 0.02

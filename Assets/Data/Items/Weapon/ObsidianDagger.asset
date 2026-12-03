@@ -26,27 +26,11 @@ MonoBehaviour:
     RollRange:
       Min: 0.03
       Max: 0.06
-  RollableAffixes:
-  - Affix: 9
+  - Affix: 24
     RollRange:
-      Min: 0.03
-      Max: 0.07
-  - Affix: 20
-    RollRange:
-      Min: 0.02
-      Max: 0.06
-  - Affix: 23
-    RollRange:
-      Min: 0.2
-      Max: 0.5
-  - Affix: 43
-    RollRange:
-      Min: 0.1
-      Max: 0.25
-  - Affix: 26
-    RollRange:
-      Min: 5
-      Max: 15
+      Min: -15
+      Max: -10
+  RollableAffixes: []
   Kind: 4
   WeaponDamage:
     Min: 2

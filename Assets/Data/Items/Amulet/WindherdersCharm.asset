@@ -18,15 +18,19 @@ MonoBehaviour:
   Flavor: The storm goes where it is told. Mostly.
   VisualBase: {fileID: 0}
   BaseAffixes:
-  - Affix: 36
+  - Affix: 3
     RollRange:
-      Min: 0.05
-      Max: 0.1
+      Min: 0.08
+      Max: 0.12
   RollableAffixes:
   - Affix: 16
     RollRange:
       Min: 0.03
-      Max: 0.08
+      Max: 0.05
+  - Affix: 36
+    RollRange:
+      Min: 0.05
+      Max: 0.1
   - Affix: 20
     RollRange:
       Min: 0.02
@@ -39,8 +43,4 @@ MonoBehaviour:
     RollRange:
       Min: 0.3
       Max: 0.8
-  - Affix: 19
-    RollRange:
-      Min: 5
-      Max: 15
   LegendaryPower: {fileID: 11400000, guid: f08b2f17613f4001afaaf9ff98e35fca, type: 2}

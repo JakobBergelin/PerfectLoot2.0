@@ -18,15 +18,19 @@ MonoBehaviour:
   Flavor: Mind your pockets.
   VisualBase: {fileID: 0}
   BaseAffixes:
+  - Affix: 40
+    RollRange:
+      Min: 3
+      Max: 5
+  - Affix: 3
+    RollRange:
+      Min: -0.08
+      Max: -0.05
+  RollableAffixes:
   - Affix: 13
     RollRange:
-      Min: 2
-      Max: 3
-  RollableAffixes:
-  - Affix: 32
-    RollRange:
-      Min: 0.03
-      Max: 0.06
+      Min: 1
+      Max: 1
   - Affix: 20
     RollRange:
       Min: 0.02
@@ -35,10 +39,6 @@ MonoBehaviour:
     RollRange:
       Min: 0.02
       Max: 0.07
-  - Affix: 6
-    RollRange:
-      Min: 0.02
-      Max: 0.05
   - Affix: 9
     RollRange:
       Min: 0.03

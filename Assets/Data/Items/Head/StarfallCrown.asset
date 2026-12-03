@@ -18,23 +18,27 @@ MonoBehaviour:
   Flavor: Wish on one star and the rest come to listen.
   VisualBase: {fileID: 0}
   BaseAffixes:
-  - Affix: 22
+  - Affix: 3
     RollRange:
-      Min: 1
-      Max: 3
+      Min: -0.15
+      Max: -0.1
+  RollableAffixes:
   - Affix: 9
     RollRange:
       Min: 0.03
       Max: 0.05
-  RollableAffixes:
   - Affix: 34
     RollRange:
       Min: 0.03
       Max: 0.06
-  - Affix: 27
+  - Affix: 16
     RollRange:
-      Min: 0.5
-      Max: 1
+      Min: 0.03
+      Max: 0.05
+  - Affix: 22
+    RollRange:
+      Min: 1
+      Max: 3
   - Affix: 24
     RollRange:
       Min: 5
@@ -43,8 +47,4 @@ MonoBehaviour:
     RollRange:
       Min: 0.01
       Max: 0.03
-  - Affix: 16
-    RollRange:
-      Min: 0.03
-      Max: 0.08
   LegendaryPower: {fileID: 11400000, guid: 009e3b4be0961724aa86538abb1bd6c3, type: 2}

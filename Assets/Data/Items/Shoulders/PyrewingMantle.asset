@@ -18,19 +18,19 @@ MonoBehaviour:
   Flavor: Not recommended near hay.
   VisualBase: {fileID: 11400000, guid: ea992f3b04014c00a41ce39b276804f4, type: 2}
   BaseAffixes:
-  - Affix: 22
+  - Affix: 18
     RollRange:
-      Min: 1
-      Max: 3
+      Min: 30
+      Max: 40
+  RollableAffixes:
   - Affix: 34
     RollRange:
-      Min: 0.05
-      Max: 0.1
+      Min: 0.03
+      Max: 0.05
   - Affix: 27
     RollRange:
       Min: 0.5
       Max: 1
-  RollableAffixes:
   - Affix: 2
     RollRange:
       Min: 2
