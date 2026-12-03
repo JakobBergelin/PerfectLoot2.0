@@ -25,7 +25,7 @@ MonoBehaviour:
   AgilityRequirement: 0
   IntelligenceRequirement: 0
   RequiredGear: 0
-  cooldown: 8
+  cooldown: 15
   Range: 10
   AirTime: 0.5
   Height: 2.5

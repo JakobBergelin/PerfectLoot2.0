@@ -12,16 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4dc4f1057f5f4b2a9a9665f8167ae49d, type: 3}
   m_Name: Teleport
   m_EditorClassIdentifier: Assembly-CSharp::ActiveSkills.TeleportSkill
+  Paused: 0
   Name: Teleport
   Icon: {fileID: 21300000, guid: 73beb9ace14644a98512bc67b5c787af, type: 3}
   Description: A short pause, then you appear at the cursor. Walls are no obstacle.
   Tags: 36
   CritShake: 0
+  HitShake: 0
   Priority: 1
+  CanWalk: 0
   StrengthRequirement: 0
   AgilityRequirement: 0
   IntelligenceRequirement: 3
-  cooldown: 5
+  RequiredGear: 0
+  cooldown: 10
   resourceCost: 10
   Range: 12
   CastTime: 0.2

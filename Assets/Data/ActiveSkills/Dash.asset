@@ -12,14 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03ef42df478231a65d52b35af3ddc592, type: 3}
   m_Name: Dash
   m_EditorClassIdentifier: Assembly-CSharp::ActiveSkills.DashSkill
+  Paused: 0
   Name: Dash
   Icon: {fileID: 21300000, guid: 1ff07bc96e2843b082f00b2147e65eef, type: 3}
   Description: A quick dash toward the cursor, straight through enemies and over water, but not through walls. The more Agility you have, the sooner you can go again.
   Tags: 36
   CritShake: 0
+  HitShake: 0
   Priority: 1
+  CanWalk: 0
   StrengthRequirement: 0
   AgilityRequirement: 4
   IntelligenceRequirement: 0
-  cooldown: 2
+  RequiredGear: 0
+  cooldown: 5
   cooldownPerAgility: 0.01
