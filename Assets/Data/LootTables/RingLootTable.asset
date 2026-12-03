@@ -37,3 +37,5 @@ MonoBehaviour:
     Value: 20
   - Entry: {fileID: 11400000, guid: d44600ca60eb08d428725562407680cb, type: 2}
     Value: 20
+  - Entry: {fileID: 11400000, guid: 7366edd100894543841e46b9ca6bafc6, type: 2}
+    Value: 5

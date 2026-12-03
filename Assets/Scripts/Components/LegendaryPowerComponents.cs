@@ -88,3 +88,21 @@ public struct ArrowRing : IComponentData
 {
     public int ExtraArrows;
 }
+
+/// <summary>
+/// Band of Echoes: skills whose cooldown, after cooldown reduction, is above CooldownThreshold seconds get a spare charge
+/// with its own cooldown, so they can be cast twice (SkillChargeSystem).
+/// </summary>
+public struct ExtraCharge : IComponentData
+{
+    public float CooldownThreshold;
+}
+
+/// <summary>
+/// Salaz Locket: every main Physical hit the wearer lands also deals a separate PoisonDamage poison hit (the wearer's
+/// Poison damage % applies, never a crit, it poisons). The wearer itself is kept Poisoned (SalazVenomSystems).
+/// </summary>
+public struct SalazVenom : IComponentData
+{
+    public float PoisonDamage;
+}

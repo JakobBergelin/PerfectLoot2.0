@@ -21,6 +21,8 @@ public class SkillBarHUD : MonoBehaviour, IPerPlayer
     const string NoResourceClass = "skill-slot--no-resource";
     const string LockedClass = "skill-slot--locked";
     const string ReadyClass = "skill-slot--ready";   // A short pop when a cooldown ends
+    const string ChargesShownClass = "skill-slot__charges--shown";
+    const string ChargesEmptyClass = "skill-slot__charges--empty";
     const long ReadyFlashMs = 260;
     // Stances: the border in the current stance's attribute colour (ActiveSkillSlot.Variant)
     static readonly string[] StanceClasses = { "skill-slot--stance-str", "skill-slot--stance-agi", "skill-slot--stance-int" };
@@ -31,6 +33,7 @@ public class SkillBarHUD : MonoBehaviour, IPerPlayer
         public VisualElement Icon;
         public Label Fallback;
         public Label CooldownText;
+        public Label Charges;
         public CooldownSweep Sweep;
         public Label Key;
 
@@ -38,6 +41,7 @@ public class SkillBarHUD : MonoBehaviour, IPerPlayer
         public ActiveSkill ShownSkill;
         public Sprite ShownIcon;
         public int ShownCooldownTenths = -1;
+        public int ShownCharges = -1;
         public bool WasOnCooldown;
     }
 
@@ -158,6 +162,7 @@ public class SkillBarHUD : MonoBehaviour, IPerPlayer
                 Icon = slot.Q<VisualElement>("icon"),
                 Fallback = slot.Q<Label>("fallback"),
                 CooldownText = slot.Q<Label>("cooldownText"),
+                Charges = slot.Q<Label>("charges"),
                 Sweep = slot.Q<CooldownSweep>("cooldownSweep"),
                 Key = slot.parent.Q<Label>("key"),
             };
@@ -226,6 +231,16 @@ public class SkillBarHUD : MonoBehaviour, IPerPlayer
         view.WasOnCooldown = onCooldown;
 
         view.Sweep.Fraction = onCooldown ? slot.CooldownFraction : 0f;
+
+        // Ready charges, only for a skill with a spare one (Band of Echoes)
+        int charges = !empty && slot.MaxCharges > 1 ? slot.ChargesReady : -1;
+        if (view.Charges != null && charges != view.ShownCharges)
+        {
+            view.ShownCharges = charges;
+            view.Charges.text = charges >= 0 ? charges.ToString() : string.Empty;
+            view.Charges.EnableInClassList(ChargesShownClass, charges >= 0);
+            view.Charges.EnableInClassList(ChargesEmptyClass, charges == 0);
+        }
 
         // Whole seconds above 1s, tenths below; only rebuild the string when the shown value changes
         int tenths = onCooldown ? Mathf.CeilToInt(slot.CooldownRemaining * 10f) : 0;

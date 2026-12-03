@@ -84,6 +84,7 @@ public enum DamageLabel
     Leap,
     Lunge,
     LightningFamiliar,
+    SalazLocket,    // Salaz Locket's poison hit on every Physical hit
 }
 
 public static class SkillDamageLabel

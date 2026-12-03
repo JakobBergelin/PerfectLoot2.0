@@ -33,3 +33,5 @@ MonoBehaviour:
     Value: 5
   - Entry: {fileID: 11400000, guid: 072ab326893a4557aa48eb275e954a6a, type: 2}
     Value: 5
+  - Entry: {fileID: 11400000, guid: 0fcaac01c09d43dba5c96fa53b88135c, type: 2}
+    Value: 5

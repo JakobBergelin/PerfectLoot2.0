@@ -19,11 +19,13 @@ public static class ItemIcons
         Reg("Amulet", "RimeheartLocket", RimeheartLocket);
         Reg("Amulet", "StormcallersTorc", StormcallersTorc);
         Reg("Amulet", "VipersFang", VipersFang);
+        Reg("Amulet", "SalazLocket", SalazLocket);
         Reg("Ring", "CopperRing", CopperRing);
         Reg("Ring", "SilverRing", SilverRing);
         Reg("Ring", "GoldRing", GoldRing);
         Reg("Ring", "EmberheartRing", EmberheartRing);
         Reg("Ring", "SignetOfTheSage", SignetOfTheSage);
+        Reg("Ring", "BandOfEchoes", BandOfEchoes);
         Reg("Belt", "Sash", Sash);
         Reg("Belt", "PlatedBelt", PlatedBelt);
         Reg("Belt", "GirdleOfGiants", GirdleOfGiants);
@@ -308,6 +310,27 @@ public static class ItemIcons
         c.Outer = 7;
     }
 
+    // A dark oval locket holding a venom-green stone, still seeping
+    static void SalazLocket(Ic c)
+    {
+        Tiles.Poison(c);
+        c.Glow(128, 160, 100, Pal.Hex("#8CFF3A"), 140);
+        Cord(c, Pal.Iron);
+        c.Add(G.Ring(128, 98, 13, 5), Pal.Iron).Thin();
+        c.Add(G.Ell(128, 162, 56, 68), Pal.Iron);
+        c.Flush();
+        c.Add(G.Ell(128, 158, 34, 44), Pal.Poison).Then(() =>
+        {
+            c.Fill(G.Ell(128, 158, 10, 30), Pal.Hex("#2E6A1E"));
+            c.Gloss(114, 136, 7, 11, -20, 230);
+        }).Thin();
+        c.Flush();
+        c.Add(G.Drop(146, 240, 10), Pal.Poison).Thin();
+        c.Outer = 5;
+        c.Flush();
+        c.Outer = 7;
+    }
+
     // ---------- Rings ----------
 
     static void Band(Ic c, Pal p)
@@ -354,6 +377,24 @@ public static class ItemIcons
         c.Add(G.Poly(92, 84, 104, 66, 152, 66, 164, 84), Pal.Iron);
         c.Flush();
         c.Add(G.Flame(128, 88, 84, 84), Pal.Fire).Then(() => c.Fill(G.Flame(128, 88, 40, 46), Pal.Hex("#FFF4C0")));
+        c.Flush();
+    }
+
+    // A silver band with two fading echoes of itself
+    static void BandOfEchoes(Ic c)
+    {
+        Tiles.Arcane(c);
+        c.Glow(128, 120, 110, Pal.Hex("#C9A2FF"), 120);
+        c.Add(G.Arc(80, 150, 58, 14, 0, 360), Pal.Shadow).Thin();
+        c.Add(G.Arc(176, 150, 58, 14, 0, 360), Pal.Shadow).Thin();
+        c.Flush();
+        c.Add(G.Arc(102, 150, 62, 20, 0, 360), Pal.Arcane).Thin();
+        c.Add(G.Arc(154, 150, 62, 20, 0, 360), Pal.Arcane).Thin();
+        c.Flush();
+        Band(c, Pal.Silver);
+        c.Add(G.Poly(92, 86, 104, 56, 152, 56, 164, 86), Pal.Silver);
+        c.Flush();
+        Gem(c, 128, 58, 40, Pal.Arcane);
         c.Flush();
     }
 

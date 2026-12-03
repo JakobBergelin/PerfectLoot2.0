@@ -22,6 +22,8 @@ public class ActiveSkillSlot : MonoBehaviour
     public int Variant;                     // The skill's own mode (Stances' stance), kept here through deaths and scenes
     public float CooldownRemaining;
     public float CooldownDuration;
+    public int MaxCharges;                  // 2 while the skill has a spare charge (Band of Echoes), else 0
+    public int ChargesReady;                // Casts ready now, out of MaxCharges
 
     public bool IsEmpty => EquippedSkill == null;
     public bool IsOnCooldown => CooldownRemaining > 0f;
@@ -51,6 +53,8 @@ public class ActiveSkillSlot : MonoBehaviour
         Variant = state.Variant;
         CooldownRemaining = state.CooldownRemaining;
         CooldownDuration = state.CooldownDuration;
+        MaxCharges = state.MaxCharges;
+        ChargesReady = state.ChargesReady;
     }
 
     internal void ClearState()
@@ -58,6 +62,7 @@ public class ActiveSkillSlot : MonoBehaviour
         IsPressed = IsActive = false;
         HasEnoughResource = MeetsRequirements = Usable = true;
         CooldownRemaining = CooldownDuration = 0f;
+        MaxCharges = ChargesReady = 0;
     }
 
     // Lets skills be swapped in the Inspector during play mode

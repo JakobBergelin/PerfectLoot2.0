@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 291d628e85d8ee5429a6be3ca422064d, type: 3}
+  m_Name: BandOfEchoes
+  m_EditorClassIdentifier: Assembly-CSharp::Equipment.RollableUniqueRingItem
+  Name: Band of Echoes
+  Id: 7366edd100894543841e46b9ca6bafc6
+  Icon: {fileID: 21300000, guid: 5bb0046a01854db0b195ee7f211f89d0, type: 3}
+  Flavor: Everything worth doing is worth doing twice. Eventually.
+  VisualBase: {fileID: 0}
+  BaseAffixes:
+  - Affix: 6
+    RollRange:
+      Min: -0.3
+      Max: -0.2
+  RollableAffixes:
+  - Affix: 0
+    RollRange:
+      Min: 2
+      Max: 8
+  - Affix: 1
+    RollRange:
+      Min: 2
+      Max: 8
+  - Affix: 2
+    RollRange:
+      Min: 2
+      Max: 8
+  - Affix: 20
+    RollRange:
+      Min: 0.02
+      Max: 0.06
+  - Affix: 21
+    RollRange:
+      Min: 0.05
+      Max: 0.15
+  - Affix: 26
+    RollRange:
+      Min: 5
+      Max: 15
+  LegendaryPower: {fileID: 11400000, guid: e3fedf40086c4d5f9bb951ed36cd4084, type: 2}

@@ -20,6 +20,8 @@ public struct Skill : IBufferElementData
     [GhostField] public SkillState State;
 
     [GhostField(SendData = false)] public float CooldownReduction; // Seconds to take off the remaining cooldown, used up by the skill's system (SkillUtil.ApplyCooldownReduction)
+    [GhostField(SendData = false)] public bool HasSpareCharge;          // A second charge with its own cooldown (Band of Echoes, SkillChargeSystem)
+    [GhostField(SendData = false)] public float SpareChargeRemaining;   // Seconds until the spare charge is ready; 0 = ready
 
     [GhostField(SendData = false)] public DamageLabel Label;       // What its hits carry (SkillDamageLabel)
     [GhostField(SendData = false)] public float CritShake;         // Camera shake when one of its hits crits, 0 to 1 (HitShakeSystem)
@@ -53,6 +55,8 @@ public struct SkillState
     public bool MeetsRequirements;      // The unit's attributes cover Skill.Requirements and its gear Skill.RequiredGear (SkillActivationSystem)
     public bool Usable;                 // MeetsRequirements, or anywhere but a dungeon: else it can't be used (SkillActivationSystem)
     public int Variant;                 // A skill's own mode, kept by its slot through deaths and scenes (Stances: 0 Strength, 1 Agility, 2 Intelligence)
+    public int MaxCharges;              // 2 while it has a spare charge (SkillChargeSystem), else 0: the skill bar shows ChargesReady only then
+    public int ChargesReady;            // Casts ready now, out of MaxCharges
 }
 
 public enum SkillType

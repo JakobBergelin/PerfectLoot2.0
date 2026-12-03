@@ -94,6 +94,35 @@
     display: none;
 }
 
+/* Ready charges of a skill with a spare charge (Band of Echoes); hidden for other skills */
+.skill-slot__charges {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    min-width: 20px;
+    height: 20px;
+    padding-left: 4px;
+    padding-right: 4px;
+    background-color: var(--slot-bg);
+    border-width: 1px;
+    border-color: var(--slot-border-active);
+    border-radius: 10px;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: var(--text-color);
+    -unity-text-align: middle-center;
+    display: none;
+}
+
+.skill-slot__charges--shown {
+    display: flex;
+}
+
+.skill-slot__charges--empty {
+    color: var(--text-muted);
+    border-color: var(--slot-border);
+}
+
 .skill-slot__key {
     margin-top: 6px;
     min-width: 22px;

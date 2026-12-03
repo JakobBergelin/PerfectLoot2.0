@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 /// <summary>
 /// One-call helpers for play-mode tests, made to be run from `unity command script eval` (or the Immediate window), best
 /// in TestArena's test range (TestRangeBuilder). Everything acts on this machine's world and its first local player, and
-/// nothing here touches assets or saves: close-ups use CameraMonoBehavior.TestFieldOfView, god mode refills health.
+/// nothing here touches assets or saves except EquipItem: close-ups use CameraMonoBehavior.TestFieldOfView, god mode refills health.
 /// Leaving play mode switches everything off again.
 /// </summary>
 [InitializeOnLoad]
@@ -209,6 +209,25 @@ public static class TestTools
         target.EquipSkill(asset);
         manager.PushSkills();
         return $"{skill} in slot {slot}";
+    }
+
+    /// <summary>
+    /// Rolls a new item (its asset name in Assets/Data/Items/&lt;Slot&gt;, e.g. "SalazLocket") and equips it on player 1.
+    /// Unlike the other helpers this writes to the account's saves (it's stored in the item database): back them up first.
+    /// </summary>
+    public static string EquipItem(string item)
+    {
+        var inventory = InventoryManager.Instance;
+        if (inventory == null) return "no inventory";
+        var guids = AssetDatabase.FindAssets($"{item} t:RollableItem", new[] { "Assets/Data/Items" });
+        foreach (var guid in guids)
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<Equipment.RollableItem>(AssetDatabase.GUIDToAssetPath(guid));
+            if (asset == null || asset.name != item) continue;
+            inventory.RollAndEquip(asset);
+            return $"{asset.Name} equipped";
+        }
+        return $"no item {item}";
     }
 
     /// <summary>Gives this machine's first player an area of effect bonus on top of its own (0.5 = +50%; 0 takes it away).</summary>

@@ -8,6 +8,7 @@
                     <ui:Label name="fallback" class="skill-slot__fallback" picking-mode="Ignore" />
                     <CooldownSweep name="cooldownSweep" class="skill-slot__cooldown-sweep" picking-mode="Ignore" />
                     <ui:Label name="cooldownText" class="skill-slot__cooldown-text" picking-mode="Ignore" />
+                    <ui:Label name="charges" class="skill-slot__charges" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:Label name="key" class="skill-slot__key" picking-mode="Ignore" />
             </ui:VisualElement>
@@ -17,6 +18,7 @@
                     <ui:Label name="fallback" class="skill-slot__fallback" picking-mode="Ignore" />
                     <CooldownSweep name="cooldownSweep" class="skill-slot__cooldown-sweep" picking-mode="Ignore" />
                     <ui:Label name="cooldownText" class="skill-slot__cooldown-text" picking-mode="Ignore" />
+                    <ui:Label name="charges" class="skill-slot__charges" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:Label name="key" class="skill-slot__key" picking-mode="Ignore" />
             </ui:VisualElement>
@@ -26,6 +28,7 @@
                     <ui:Label name="fallback" class="skill-slot__fallback" picking-mode="Ignore" />
                     <CooldownSweep name="cooldownSweep" class="skill-slot__cooldown-sweep" picking-mode="Ignore" />
                     <ui:Label name="cooldownText" class="skill-slot__cooldown-text" picking-mode="Ignore" />
+                    <ui:Label name="charges" class="skill-slot__charges" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:Label name="key" class="skill-slot__key" picking-mode="Ignore" />
             </ui:VisualElement>
@@ -35,6 +38,7 @@
                     <ui:Label name="fallback" class="skill-slot__fallback" picking-mode="Ignore" />
                     <CooldownSweep name="cooldownSweep" class="skill-slot__cooldown-sweep" picking-mode="Ignore" />
                     <ui:Label name="cooldownText" class="skill-slot__cooldown-text" picking-mode="Ignore" />
+                    <ui:Label name="charges" class="skill-slot__charges" picking-mode="Ignore" />
                 </ui:VisualElement>
                 <ui:Label name="key" class="skill-slot__key" picking-mode="Ignore" />
             </ui:VisualElement>

@@ -359,17 +359,19 @@ public class InventoryManager : MonoBehaviour, IPerPlayer
     [Tooltip("Rolled and equipped by the \"Roll and equip test item\" context menu item (Play mode)")]
     public RollableItem TestItem;
 
-    // Rolls TestItem, stores it in the account database (replacing the item there) and equips it
     [ContextMenu("Roll and equip test item")]
-    void RollAndEquipTestItem()
+    void RollAndEquipTestItem() => RollAndEquip(TestItem);
+
+    /// <summary>Testing: rolls a new item of this base, stores it in the account database (replacing the item there) and equips it.</summary>
+    public void RollAndEquip(RollableItem baseItem)
     {
-        if (!Application.isPlaying || TestItem == null || LootGenerationManager.Instance == null || AccountManager.Instance == null)
+        if (!Application.isPlaying || baseItem == null || LootGenerationManager.Instance == null || AccountManager.Instance == null)
         {
-            Debug.LogWarning("Needs Play mode, a TestItem, a LootGenerationManager and an AccountManager.", this);
+            Debug.LogWarning("Needs Play mode, an item, a LootGenerationManager and an AccountManager.", this);
             return;
         }
 
-        var item = LootGenerationManager.Instance.RollItem(TestItem);
+        var item = LootGenerationManager.Instance.RollItem(baseItem);
         if (!AccountManager.Instance.Items.Store(item)) return;
         var key = ItemKey.Of(item);
 
@@ -379,13 +381,13 @@ public class InventoryManager : MonoBehaviour, IPerPlayer
         {
             foreach (var (_, slot) in NamedSlots)
             {
-                if (slot == null || slot.SlotType != TestItem.ItemType) continue;
+                if (slot == null || slot.SlotType != baseItem.ItemType) continue;
                 if (target == null) target = slot;
                 if (slot.IsEmpty) { target = slot; break; }
             }
             if (target == null)
             {
-                Debug.LogWarning($"No {TestItem.ItemType} slot to equip {TestItem.name} in. It's stored in the database.", this);
+                Debug.LogWarning($"No {baseItem.ItemType} slot to equip {baseItem.name} in. It's stored in the database.", this);
                 return;
             }
             Equip(target, key);

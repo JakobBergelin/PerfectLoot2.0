@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9426cb20e3297eb4cb601567b1883b14, type: 3}
+  m_Name: SalazLocket
+  m_EditorClassIdentifier: Assembly-CSharp::Equipment.RollableUniqueAmuletItem
+  Name: Salaz Locket
+  Id: 0fcaac01c09d43dba5c96fa53b88135c
+  Icon: {fileID: 21300000, guid: d6c96dc25ebf4548a8838bf6353a384d, type: 3}
+  Flavor: A little every day, until nothing else could hurt.
+  VisualBase: {fileID: 0}
+  BaseAffixes:
+  - Affix: 28
+    RollRange:
+      Min: 51
+      Max: 51
+  RollableAffixes:
+  - Affix: 20
+    RollRange:
+      Min: 0.02
+      Max: 0.06
+  - Affix: 26
+    RollRange:
+      Min: 5
+      Max: 15
+  - Affix: 27
+    RollRange:
+      Min: 0.3
+      Max: 0.8
+  - Affix: 7
+    RollRange:
+      Min: 0.02
+      Max: 0.05
+  - Affix: 37
+    RollRange:
+      Min: 0.03
+      Max: 0.05
+  LegendaryPower: {fileID: 11400000, guid: 09416b6ff5ee4167954c2e77a2093ffb, type: 2}
