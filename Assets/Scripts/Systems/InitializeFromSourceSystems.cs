@@ -78,11 +78,12 @@ public partial class InitializeFromSourceSystem : SystemBase
         commandBuffer.RemoveComponent<InitializeFromSource>(SystemAPI.QueryBuilder().WithPresent<InitializeFromSource>().Build(), EntityQueryCaptureMode.AtPlayback);
     }
 
-    // The tags of the caster's skill whose hits carry this label (SkillDamageLabel), for Lightbringer's melee
-    // conversion; only looked up while the caster has it
+    // The tags of the caster's skill whose hits carry this label (SkillDamageLabel), for Lightbringer's melee conversion
+    // and the elemental conversion powers (Elemental skills only); only looked up while the caster has one. Hits that
+    // aren't a skill's (item powers, status effects) get none, so they keep their element
     SkillTags TagsOf(Entity source, DamageLabel label, in StatBlock stats)
     {
-        if (!stats.ConvertsMelee || label == DamageLabel.None || !EntityManager.HasBuffer<Skill>(source)) return SkillTags.None;
+        if (!(stats.ConvertsMelee || stats.ConvertsDamage) || label == DamageLabel.None || !EntityManager.HasBuffer<Skill>(source)) return SkillTags.None;
         foreach (var skill in EntityManager.GetBuffer<Skill>(source, true))
             if (skill.Label == label) return skill.BaseTags;
         return SkillTags.None;

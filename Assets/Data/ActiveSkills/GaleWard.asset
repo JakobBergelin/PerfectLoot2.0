@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 065c819f6ffe48d9b824080d561ec478, type: 3}
   m_Name: GaleWard
   m_EditorClassIdentifier: Assembly-CSharp::ActiveSkills.GaleWardSkill
+  Paused: 0
   Name: Gale Ward
   Icon: {fileID: 21300000, guid: d601f31c87094f369697b80c398ec9b1, type: 3}
   Description: Toggle. A band of wind circles you, bending every projectile that flies through it, yours and the enemies', and chilling enemies caught in it. Press again to turn the wind the other way, and a third time to stop. Drains resource while on.
@@ -25,8 +26,8 @@ MonoBehaviour:
   IntelligenceRequirement: 4
   RequiredGear: 0
   resourceCostPerSecond: 3
-  InnerRadius: 6
-  OuterRadius: 9
+  InnerRadius: 5
+  OuterRadius: 7
   TurnSpeed: 120
-  ChillPerTick: 1
+  ChillPerTick: 10
   TickRate: 0.5

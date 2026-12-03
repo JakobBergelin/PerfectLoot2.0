@@ -22,7 +22,7 @@ public struct CounterStrike : IComponentData
 /// <summary>
 /// Counter Strike: every main hit the wearer takes that still deals damage (after armor, block, Refraction and
 /// Invulnerable) counts; at HitsNeeded the wearer spins and enemies within Radius take Damage as a normal main physical
-/// hit by the wearer: damage %, element conversion, crits and bleeding apply. Several hits in one frame set it off once
+/// hit by the wearer: damage %, crits and bleeding apply (no element conversion). Several hits in one frame set it off once
 /// and the rest carry over. The count is shown on the HUD (CounterStrikeCharge). Between working out the damage and
 /// dealing it, so blocked and absorbed hits are already 0; its own hits are dealt next frame.
 /// </summary>
@@ -83,7 +83,7 @@ public partial struct CounterStrikeSystem : ISystem
     void Strike(ref SystemState state, in PhysicsWorldSingleton physicsWorld, NativeList<DistanceHit> hits, CollisionFilter filter, Entity entity,
                 in CounterStrike counterStrike, in StatBlock stats, float3 position)
     {
-        var type = stats.ConvertedType(DamageType.Physical);
+        var type = DamageType.Physical;
         float baseDamage = counterStrike.Damage * stats.DamageMultiplier(type);
 
         hits.Clear();

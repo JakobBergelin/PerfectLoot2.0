@@ -222,7 +222,7 @@ public static class TestTools
         return $"area of effect +{bonus * 100f:0}% (base)";
     }
 
-    /// <summary>Turns all of the first player's skill damage into an element, like an elemental conversion legendary; null stops it.</summary>
+    /// <summary>Turns the first player's Elemental skills' damage into an element, like an elemental conversion legendary; null stops it.</summary>
     public static string Convert(DamageType? element)
     {
         var player = Player();

@@ -18,7 +18,7 @@ public struct ColdBlooded : IComponentData
 /// <summary>
 /// Cold Blooded: the wearer's health regeneration doesn't heal it (HealthRegenerationSystem skips it); every TickRate
 /// seconds enemies within Radius take that regeneration as cold damage instead. A normal main hit by the wearer:
-/// damage %, element conversion, crits and chill apply. Nothing while regeneration is 0 or negative.
+/// damage %, crits and chill apply (no element conversion: it stays Cold). Nothing while regeneration is 0 or negative.
 /// </summary>
 [UpdateInGroup(typeof(AttackSystemGroup))]
 [BurstCompile]
@@ -57,7 +57,7 @@ public partial struct ColdBloodedSystem : ISystem
             float perSecond = regeneration.ValueRO.Value * coldBlooded.ValueRO.DamageMultiplier;
             if (perSecond <= 0f) continue;
 
-            var type = stats.ValueRO.Value.ConvertedType(DamageType.Cold);
+            var type = DamageType.Cold;
             float baseDamage = perSecond * tickRate * stats.ValueRO.Value.DamageMultiplier(type);
             var position = transform.ValueRO.Position;
 

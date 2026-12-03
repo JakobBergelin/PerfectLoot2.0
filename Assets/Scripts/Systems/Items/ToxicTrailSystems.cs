@@ -18,7 +18,7 @@ public struct ToxicTrail : IComponentData
 
 /// <summary>
 /// Toxic Trail: each time the wearer has moved Spacing from the last one, leaves a poison Hazard where it stands
-/// (HazardSystem deals the damage). Damage %, element conversion and area of effect are taken when it is left.
+/// (HazardSystem deals the damage). Damage % and area of effect (no element conversion) are taken when it is left.
 /// </summary>
 [UpdateInGroup(typeof(AttackSystemGroup))]
 [UpdateBefore(typeof(HazardSystem))]
@@ -48,7 +48,7 @@ public partial struct ToxicTrailSystem : ISystem
 
             t.LastHazard = position;
             var s = stats.ValueRO.Value;
-            var type = s.ConvertedType(DamageType.Poison);
+            var type = DamageType.Poison;
             hazards.Add(new Spawn
             {
                 Source = entity, Position = position,

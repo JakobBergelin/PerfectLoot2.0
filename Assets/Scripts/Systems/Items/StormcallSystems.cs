@@ -19,7 +19,7 @@ public struct Stormcall : IComponentData
 
 /// <summary>
 /// Stormcall: while the wearer is Channeling (Whirlwind, Flamethrower), every Interval lightning strikes a random enemy
-/// within Range with a normal main hit (damage %, conversion and crits apply; lightning's Charged too, as its only
+/// within Range with a normal main hit (damage %, crits apply, no element conversion; lightning's Charged too, as its only
 /// target). The time only runs while channeling; a strike that is ready waits for an enemy in range.
 /// </summary>
 [UpdateInGroup(typeof(AttackSystemGroup))]
@@ -72,7 +72,7 @@ public partial struct StormcallSystem : ISystem
             s.Elapsed = 0f;
 
             var targetPosition = SystemAPI.GetComponent<LocalTransform>(target).Position;
-            var type = stats.ValueRO.Value.ConvertedType(DamageType.Lightning);
+            var type = DamageType.Lightning;
             float damage = s.Damage * stats.ValueRO.Value.DamageMultiplier(type);
             bool isCrit = false;
             AttackSystem.CalculateCrit(entity, target, type, state.EntityManager, ref _random, ref damage, ref isCrit);

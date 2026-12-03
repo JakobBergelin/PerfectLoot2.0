@@ -59,8 +59,8 @@ public struct Cascade : IComponentData
 }
 
 /// <summary>
-/// Elemental conversion (Pyromancy, Frostbound, Stormborn, Venomous): every skill hit and area of the wearer deals Type
-/// damage instead, status effect included (ElementalConversionSystem sets it on the stats, InitializeFromSourceSystem converts).
+/// Elemental conversion (Pyromancy, Frostbound, Stormborn, Venomous): every hit and area of the wearer's Elemental skills deals Type
+/// damage instead, status effect included. Other skills and item powers keep their element (ElementalConversionSystem sets it on the stats, InitializeFromSourceSystem converts).
 /// </summary>
 public struct ElementalConversion : IComponentData
 {

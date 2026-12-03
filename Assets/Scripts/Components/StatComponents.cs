@@ -63,7 +63,7 @@ public struct StatBlock
     public float MeleeDamageReduction;         // Less damage from enemies' melee hits, the same way
     public float AgilityForStrength;           // Share of Agility that also counts toward Strength requirements (Ambidextrous: 0.5); not an affix
 
-    // Elemental conversion legendary powers: every skill hit and area of this unit deals ConvertDamageTo instead.
+    // Elemental conversion legendary powers: every hit and area of this unit's Elemental skills deals ConvertDamageTo instead.
     // Set each frame by ElementalConversionSystem, not by items' stats (Add leaves them alone).
     [System.NonSerialized] public bool ConvertsDamage;
     [System.NonSerialized] public DamageType ConvertDamageTo;
@@ -77,12 +77,16 @@ public struct StatBlock
     [System.NonSerialized] public bool ConvertsMelee;
     [System.NonSerialized] public DamageType ConvertMeleeTo;
 
-    /// <summary>The damage type this unit's skills deal instead of type (type itself without a conversion).</summary>
+    /// <summary>The damage type a hit of type from one of this unit's Elemental skills deals (type itself without a conversion).</summary>
     public DamageType ConvertedType(DamageType type) => ConvertsDamage ? ConvertDamageTo : type;
 
-    /// <summary>The damage type a hit of type from a skill with these tags deals: Melee Physical skills' first take ConvertMeleeTo.</summary>
+    /// <summary>
+    /// The damage type a hit of type from a skill with these tags deals: Melee Physical skills' first take ConvertMeleeTo,
+    /// and only Elemental skills take the elemental conversion. Anything else (item powers, untagged hits) keeps type.
+    /// </summary>
     public DamageType ConvertedType(DamageType type, SkillTags tags) =>
-        ConvertsMelee && type == DamageType.Physical && (tags & MeleePhysical) == MeleePhysical ? ConvertMeleeTo : ConvertedType(type);
+        ConvertsMelee && type == DamageType.Physical && (tags & MeleePhysical) == MeleePhysical ? ConvertMeleeTo
+        : (tags & SkillTags.Elemental) != 0 ? ConvertedType(type) : type;
 
     const SkillTags MeleePhysical = SkillTags.Melee | SkillTags.Physical;
 

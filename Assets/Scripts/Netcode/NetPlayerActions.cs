@@ -58,11 +58,14 @@ public struct NetPlayerActions : IComponentData
     public bool HasAura(byte aura) => (Auras & aura) != 0;
     public bool HasForm(byte form) => (Forms & form) != 0;
 
-    /// <summary>The element a hit of type from one of the player's skills (with these tags) really deals: StatBlock.ConvertedType, on every machine.</summary>
-    public DamageType ConvertedType(DamageType type, SkillTags tags = SkillTags.None) =>
+    /// <summary>The element a hit of type from one of the player's Elemental skills really deals: StatBlock.ConvertedType, on every machine.</summary>
+    public DamageType ConvertedType(DamageType type) => Convert > 0 ? (DamageType)(Convert - 1) : type;
+
+    /// <summary>The element a hit of type from one of the player's skills with these tags really deals: StatBlock.ConvertedType, on every machine.</summary>
+    public DamageType ConvertedType(DamageType type, SkillTags tags) =>
         ConvertMelee > 0 && type == DamageType.Physical && (tags & (SkillTags.Melee | SkillTags.Physical)) == (SkillTags.Melee | SkillTags.Physical)
             ? (DamageType)(ConvertMelee - 1)
-            : Convert > 0 ? (DamageType)(Convert - 1) : type;
+            : (tags & SkillTags.Elemental) != 0 ? ConvertedType(type) : type;
 }
 
 /// <summary>

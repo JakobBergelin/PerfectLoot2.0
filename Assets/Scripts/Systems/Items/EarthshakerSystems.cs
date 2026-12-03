@@ -16,7 +16,7 @@ public struct Earthshaker : IComponentData
 
 /// <summary>
 /// Earthshaker: a wearer that used a skill tagged Cooldown this frame sends out a shockwave. Enemies within Radius take
-/// Damage + Strength * DamagePerStrength as a normal main physical hit by the wearer: damage %, element conversion,
+/// Damage + Strength * DamagePerStrength as a normal main physical hit by the wearer: damage %, no element conversion,
 /// crits and bleeding apply. A reaction, after every skill has run, so it goes off where the skill left the wearer.
 /// </summary>
 [UpdateInGroup(typeof(SkillReactionSystemGroup))]
@@ -55,7 +55,7 @@ public partial struct EarthshakerSystem : ISystem
             var e = earthshaker.ValueRO;
             var statBlock = stats.ValueRO.Value;
             var position = transform.ValueRO.Position;
-            var type = statBlock.ConvertedType(DamageType.Physical);
+            var type = DamageType.Physical;
             float baseDamage = (e.Damage + statBlock.Strength * e.DamagePerStrength) * statBlock.DamageMultiplier(type);
 
             hits.Clear();

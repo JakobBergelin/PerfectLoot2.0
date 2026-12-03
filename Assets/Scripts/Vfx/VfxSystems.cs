@@ -565,7 +565,7 @@ public partial class VfxSystem : SystemBase
         _blocks.Clear();
     }
 
-    // The element a hit of type from an entity's source really deals (its conversions), for effects shown before the hit exists
+    // The element a hit of type from an entity's source really deals (its conversions, as an Elemental skill's hit), for effects shown before the hit exists
     DamageType ConvertedOf(Entity e, DamageType type)
     {
         if (!EntityManager.HasComponent<Source>(e)) return type;

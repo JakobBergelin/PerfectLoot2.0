@@ -18,7 +18,7 @@ public struct Shatter : IComponentData
 /// <summary>
 /// Shatter: when a frozen enemy dies, whatever killed it, ShardCount cold shards fly out from it in a fan, the way its
 /// killing blow went (a main hit that frame, LastHit), or a random way if it died to damage over time. The shards are
-/// the wearer's normal projectiles (damage %, conversion, crits, pierce, bounce and projectile speed apply), so a shard
+/// the wearer's normal projectiles (damage %, crits, pierce, bounce and projectile speed apply), so a shard
 /// that kills another frozen enemy shatters it too. After the damage is dealt and before CheckDeathSystem removes the
 /// dead, while they are still frozen.
 /// </summary>

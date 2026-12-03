@@ -1,7 +1,7 @@
 using Unity.Burst;
 using Unity.Entities;
 
-/// <summary>Elemental conversion: marks the wearer's stats so its skills deal the power's element (InitializeFromSourceSystem, tooltips).</summary>
+/// <summary>Elemental conversion: marks the wearer's stats so its Elemental skills deal the power's element (InitializeFromSourceSystem, tooltips).</summary>
 [UpdateInGroup(typeof(FlatStatsSystemGroup))]
 [BurstCompile]
 public partial struct ElementalConversionSystem : ISystem
