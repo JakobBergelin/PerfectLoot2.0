@@ -7,7 +7,8 @@ using UnityEngine.UIElements;
 
 /// <summary>
 /// The active skills on a wheel by their requirements (SkillRequirements). Six spokes outside the middle circle:
-/// Strength, Agility and Intelligence, and between them the skills that need two of them; the further out, the more
+/// Strength, Agility and Intelligence, and between them the skills that need two of them (turned off the spoke toward the
+/// one they need more of, LeanOf); the further out, the more
 /// they need in total, on a log scale so the many low ones get room (rings at 5, 10, 20 and 30). Skills that need all
 /// three sit inside the middle circle, placed by which way they lean. Skills that would overlap move sideways within
 /// their spoke's sector, then outward. Each skill is a node with its icon and name, all alike (the panel's Available
@@ -18,18 +19,19 @@ using UnityEngine.UIElements;
 /// </summary>
 public sealed class SkillWheel : VisualElement
 {
-    public const float Size = 640f;
+    public const float Size = 720f;
     const float Center = Size * 0.5f;
-    const float MiddleRadius = 72f;     // The circle the all-three skills sit in
+    const float MiddleRadius = 96f;     // The circle the all-three skills sit in (room for about six)
     const float RingStart = MiddleRadius + 22f;
-    const float MaxRadius = 276f;       // Where a total of MaxTotal lands; beyond it they stop here
+    const float MaxRadius = 316f;       // Where a total of MaxTotal lands; beyond it they stop here
     const float MaxTotal = 32f;
-    const float LabelRadius = 304f;     // The attribute names, outside every skill
+    const float LabelRadius = 346f;     // The attribute names, outside every skill
     const float RingLabelDegrees = -60f;   // Ring totals go between two spokes, where no skill sits
     const float Lean = 2.2f;            // How much an all-three skill's lean is exaggerated, so small leans show
     const float NodeSize = 40f;
     const float MinGap = 60f;           // Centres closer than this overlap (the node and its name under it)
     const float SectorHalf = 27f;       // Degrees a skill may move to either side of its spoke
+    const float LeanDegrees = 26f;      // Two-attribute skills: how far off the spoke a skill needing only one of them would sit
     const float FillWidth = 10f;
 
     static readonly float[] Directions = { -90f, 150f, 30f };     // Strength up, Agility lower left, Intelligence lower right
@@ -149,7 +151,7 @@ public sealed class SkillWheel : VisualElement
             foreach (var skill in onSpoke)
             {
                 var position = middle ? PlaceFree(MiddlePoint(skill.Requirements), placed)
-                                      : PlaceOnSpoke(Spokes[spoke].Degrees, RadiusOf(SkillRequirements.Total(skill.Requirements)), placed);
+                                      : PlaceOnSpoke(Spokes[spoke].Degrees, LeanOf(Spokes[spoke], skill.Requirements), RadiusOf(SkillRequirements.Total(skill.Requirements)), placed);
                 placed.Add(position);
                 bool canUse = usable(skill);
                 AddNode(skill, position, badge(skill));
@@ -229,22 +231,40 @@ public sealed class SkillWheel : VisualElement
         return new Vector2(Center + Mathf.Cos(radians) * radius, Center + Mathf.Sin(radians) * radius);
     }
 
-    // On its spoke if that's free; else the nearest free spot to either side within the sector, then a little further out
-    static Vector2 PlaceOnSpoke(float degrees, float radius, List<Vector2> placed)
+    // At its lean from the spoke if that's free; else the nearest free spot to either side within the sector, then a
+    // little further out. A leaning skill stays on its own half of the sector, so it never lands among the other lean's.
+    static Vector2 PlaceOnSpoke(float degrees, float lean, float radius, List<Vector2> placed)
     {
+        float low = lean > 1f ? 0f : -SectorHalf, high = lean < -1f ? 0f : SectorHalf;
         for (float r = radius; r <= MaxRadius + MinGap; r += MinGap * 0.4f)
         {
             float step = MinGap / r * Mathf.Rad2Deg * 0.75f;
-            for (int k = 0; k * step <= SectorHalf; k++)
+            for (int k = 0; k * step <= SectorHalf * 2f; k++)
             {
                 foreach (float side in k == 0 ? new[] { 0f } : new[] { 1f, -1f })
                 {
-                    var candidate = Point(degrees + side * k * step, r);
+                    // Past the edge of its range: the edge itself, which a coarse step would skip
+                    float offset = Mathf.Clamp(lean + side * k * step, low, high);
+                    var candidate = Point(degrees + offset, r);
                     if (IsFree(candidate, placed)) return candidate;
                 }
             }
         }
-        return Point(degrees, radius);
+        return Point(degrees + lean, radius);
+    }
+
+    // Two-attribute spokes: degrees off the spoke toward the attribute the skill needs more of, so the two classes
+    // that share a spoke (Paladin Str 2:1, Cleric Int 2:1) get a line each; 2:1 is about LeanDegrees / 2, an equal need 0
+    static float LeanOf(Spoke spoke, int3 requirements)
+    {
+        int first = -1, second = -1;
+        for (int i = 0; i < 3; i++)
+            if (spoke.Mask[i] == 1) { if (first < 0) first = i; else second = i; }
+        if (second < 0) return 0f;
+        float total = requirements[first] + requirements[second];
+        if (total <= 0f) return 0f;
+        float lean = Mathf.Clamp((requirements[first] - requirements[second]) / total * 1.5f, -1f, 1f);
+        return lean * LeanDegrees * Mathf.Sign(Mathf.DeltaAngle(spoke.Degrees, Directions[first]));
     }
 
     // Inside the middle: the nearest free spot, searched in growing circles around where it leans

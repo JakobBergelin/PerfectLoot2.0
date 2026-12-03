@@ -19,9 +19,9 @@ MonoBehaviour:
   CritShake: 0
   HitShake: 0.1
   Priority: 0
-  StrengthRequirement: 1
-  AgilityRequirement: 0
-  IntelligenceRequirement: 1
+  StrengthRequirement: 2
+  AgilityRequirement: 1
+  IntelligenceRequirement: 3
   RequiredGear: 0
   AttackSpeed: 0.55
   WeaponDamageMultiplier: 0.4

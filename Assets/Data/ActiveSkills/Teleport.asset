@@ -20,7 +20,7 @@ MonoBehaviour:
   Priority: 1
   StrengthRequirement: 0
   AgilityRequirement: 0
-  IntelligenceRequirement: 4
+  IntelligenceRequirement: 3
   cooldown: 5
   resourceCost: 10
   Range: 12

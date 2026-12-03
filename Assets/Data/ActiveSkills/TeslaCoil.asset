@@ -17,9 +17,9 @@ MonoBehaviour:
   Description: Root yourself and charge the air around you. Enemies inside take lightning damage and enemy projectiles are reflected back as your own, but the cost climbs for every second you hold it.
   Tags: 70760
   CritShake: 0
-  StrengthRequirement: 4
+  StrengthRequirement: 0
   AgilityRequirement: 0
-  IntelligenceRequirement: 12
+  IntelligenceRequirement: 14
   cooldown: 10
   resourceCostPerSecond: 8
   resourceCostIncrease: 6

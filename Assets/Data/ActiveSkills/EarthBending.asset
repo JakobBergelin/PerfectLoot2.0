@@ -18,9 +18,9 @@ MonoBehaviour:
   Tags: 135200
   CritShake: 0
   Priority: 0
-  StrengthRequirement: 10
-  AgilityRequirement: 0
-  IntelligenceRequirement: 6
+  StrengthRequirement: 7
+  AgilityRequirement: 3
+  IntelligenceRequirement: 4
   cooldown: 8
   resourceCost: 15
   Range: 12

@@ -20,9 +20,9 @@ MonoBehaviour:
   HitShake: 0
   Priority: 0
   CanWalk: 0
-  StrengthRequirement: 4
+  StrengthRequirement: 5
   AgilityRequirement: 0
-  IntelligenceRequirement: 12
+  IntelligenceRequirement: 10
   RequiredGear: 0
   resourceCost: 4
   resourceCostPerSecond: 10

@@ -20,9 +20,9 @@ MonoBehaviour:
   HitShake: 0
   Priority: 0
   CanWalk: 1
-  StrengthRequirement: 2
-  AgilityRequirement: 2
-  IntelligenceRequirement: 5
+  StrengthRequirement: 3
+  AgilityRequirement: 3
+  IntelligenceRequirement: 3
   RequiredGear: 0
   SwitchCooldown: 0.5
   Bonus: 5

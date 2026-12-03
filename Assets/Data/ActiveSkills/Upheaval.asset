@@ -18,7 +18,7 @@ MonoBehaviour:
   Tags: 524290
   CritShake: 0.45
   Priority: 0
-  StrengthRequirement: 5
+  StrengthRequirement: 6
   AgilityRequirement: 0
   IntelligenceRequirement: 0
   RequiredGear: 0

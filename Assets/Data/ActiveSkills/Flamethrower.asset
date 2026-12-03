@@ -22,7 +22,7 @@ MonoBehaviour:
   CanWalk: 1
   StrengthRequirement: 0
   AgilityRequirement: 0
-  IntelligenceRequirement: 6
+  IntelligenceRequirement: 8
   RequiredGear: 0
   resourceCost: 3
   resourceCostPerSecond: 8

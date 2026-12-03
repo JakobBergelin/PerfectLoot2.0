@@ -19,7 +19,7 @@ MonoBehaviour:
   CritShake: 0
   HitShake: 0
   Priority: 1
-  StrengthRequirement: 4
+  StrengthRequirement: 3
   AgilityRequirement: 0
   IntelligenceRequirement: 0
   RequiredGear: 0

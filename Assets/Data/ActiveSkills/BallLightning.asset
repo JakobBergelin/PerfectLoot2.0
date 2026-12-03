@@ -19,8 +19,8 @@ MonoBehaviour:
   CritShake: 0.35
   Priority: 1
   StrengthRequirement: 0
-  AgilityRequirement: 5
-  IntelligenceRequirement: 20
+  AgilityRequirement: 10
+  IntelligenceRequirement: 5
   RequiredGear: 0
   cooldown: 2
   resourceCost: 10

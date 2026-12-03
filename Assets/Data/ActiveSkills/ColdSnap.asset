@@ -22,7 +22,7 @@ MonoBehaviour:
   CanWalk: 1
   StrengthRequirement: 0
   AgilityRequirement: 0
-  IntelligenceRequirement: 5
+  IntelligenceRequirement: 6
   RequiredGear: 0
   cooldown: 12
   Damage: 5

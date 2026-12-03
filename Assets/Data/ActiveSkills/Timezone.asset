@@ -21,8 +21,8 @@ MonoBehaviour:
   Priority: 0
   CanWalk: 1
   StrengthRequirement: 0
-  AgilityRequirement: 6
-  IntelligenceRequirement: 18
+  AgilityRequirement: 10
+  IntelligenceRequirement: 20
   RequiredGear: 0
   cooldown: 20
   Duration: 10

@@ -20,8 +20,8 @@ MonoBehaviour:
   HitShake: 0
   Priority: 0
   CanWalk: 1
-  StrengthRequirement: 0
-  AgilityRequirement: 15
+  StrengthRequirement: 6
+  AgilityRequirement: 6
   IntelligenceRequirement: 0
   RequiredGear: 0
   cooldown: 20

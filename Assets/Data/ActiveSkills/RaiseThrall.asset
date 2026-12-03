@@ -21,8 +21,8 @@ MonoBehaviour:
   Priority: 0
   CanWalk: 1
   StrengthRequirement: 6
-  AgilityRequirement: 0
-  IntelligenceRequirement: 16
+  AgilityRequirement: 4
+  IntelligenceRequirement: 8
   RequiredGear: 0
   CriticalChancePenalty: 0.2
   MarkDuration: 5

@@ -21,7 +21,7 @@ MonoBehaviour:
   HitShake: 0.15
   Priority: 1
   CanWalk: 0
-  StrengthRequirement: 12
+  StrengthRequirement: 10
   AgilityRequirement: 0
   IntelligenceRequirement: 0
   RequiredGear: 0
