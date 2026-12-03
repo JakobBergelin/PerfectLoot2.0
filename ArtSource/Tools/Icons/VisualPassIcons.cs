@@ -32,6 +32,7 @@ public static class VisualPassIcons
         IconRegistry.Reg(Skills, "Stances", Stances);
         IconRegistry.Reg(Skills, "Swipe", Swipe);
         IconRegistry.Reg(Skills, "Upheaval", Upheaval);
+        IconRegistry.Reg(Skills, "Leap", Leap);
 
         IconRegistry.Reg(Skills, "Ambidextrous", Ambidextrous);
         IconRegistry.Reg(Skills, "FrostAura", FrostAura);
@@ -399,6 +400,36 @@ public static class VisualPassIcons
             c.Fill(G.Poly(200, 30, 226, 96, 210, 154, 196, 150), Pal.Steel.L, 140));
         c.Add(G.RR(114, 210, 30, 26, 8), Pal.Bronze);
         c.Flush();
+        c.NoXf();
+    }
+
+    // An armoured boot coming down at the end of a jump's arc, rocks thrown up where it lands
+    static void Leap(Ic c)
+    {
+        Tiles.Physical(c);
+        c.Glow(170, 210, 104, Pal.Hex("#FFC870"), 150);
+        // The arc it jumped along, in dashes rising from the left and coming down on the right
+        c.Add(G.Arc(140, 200, 104, 22, 196, 24), Pal.Candle).Flat();
+        c.Add(G.Arc(140, 200, 104, 22, 232, 24), Pal.Candle).Flat();
+        c.Add(G.Arc(140, 200, 104, 22, 268, 22), Pal.Gold).Flat();
+        c.Flush();
+        // Ground, cracked and thrown up where it lands
+        c.Add(G.Round(10, 70, 214, 250, 214, 246, 242, 74, 242), Pal.Stone);
+        c.Add(G.Poly(84, 216, 100, 170, 120, 214), Pal.Stone);
+        c.Add(G.Poly(222, 214, 242, 164, 252, 214), Pal.Stone);
+        c.Flush();
+        c.Add(Rock(92, 140, 12, 20), Pal.Stone);
+        c.Add(Rock(240, 128, 10, -30), Pal.Stone);
+        c.Flush();
+        // The boot coming down, leaning along the arc
+        c.Xf(18, 168, 170, 1f);
+        c.Add(G.Round(12, 146, 42, 192, 42, 190, 132, 148, 132), Pal.Iron).Then(() =>
+        {
+            c.Ink2(4, 148, 72, 190, 72);
+            c.Ink2(4, 148, 100, 190, 100);
+        });
+        c.Add(G.Soft(138, 124, 196, 124, 214, 150, 240, 164, 244, 196, 138, 196), Pal.Steel).Then(() => c.Gloss(168, 146, 18, 8, 0, 140));
+        c.Add(G.RR(134, 192, 114, 14, 5), Pal.DarkLeather);
         c.NoXf();
     }
 

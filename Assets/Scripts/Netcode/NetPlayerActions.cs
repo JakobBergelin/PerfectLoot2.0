@@ -14,7 +14,7 @@ public struct NetPlayerActions : IComponentData
 {
     // States: what the player is doing (held or lasting actions)
     public const ushort Dashing = 1, Spinning = 2, Winding = 4, Channeling = 8, Guarding = 16, Rolling = 32, Flying = 64,
-        Phasing = 128, Hooking = 256;
+        Phasing = 128, Hooking = 256, Leaping = 512;
     // Auras: lasting effects on the player
     public const byte Invulnerable = 1, Immolating = 2, GaleWard = 4, GaleWardReversed = 8, BarrageOn = 16, Empowered = 32,
         Shadowed = 64, Frenzied = 128;
@@ -89,6 +89,7 @@ public partial struct NetPlayerActionsWriteSystem : ISystem
         var ballLightnings = SystemAPI.GetComponentLookup<BallLightning>(true);
         var flurries = SystemAPI.GetComponentLookup<PhantomEdgeFlurry>(true);
         var hookshots = SystemAPI.GetComponentLookup<HookshotSlash>(true);
+        var leaps = SystemAPI.GetComponentLookup<Leap>(true);
         var invulnerables = SystemAPI.GetComponentLookup<Invulnerable>(true);
         var immolations = SystemAPI.GetComponentLookup<Immolation>(true);
         var galeWards = SystemAPI.GetComponentLookup<GaleWard>(true);
@@ -118,6 +119,7 @@ public partial struct NetPlayerActionsWriteSystem : ISystem
             if (sonicBalls.HasComponent(entity) && sonicBalls[entity].Rolling) value.States |= NetPlayerActions.Rolling;
             if (ballLightnings.HasComponent(entity) && ballLightnings[entity].Flying) value.States |= NetPlayerActions.Flying;
             if (flurries.HasComponent(entity) && flurries[entity].Active) value.States |= NetPlayerActions.Phasing;
+            if (leaps.HasComponent(entity) && leaps[entity].Airborne) value.States |= NetPlayerActions.Leaping;
             if (hookshots.HasComponent(entity) && hookshots[entity].State != HookshotState.Idle)
             {
                 value.States |= NetPlayerActions.Hooking;

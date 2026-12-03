@@ -40,6 +40,8 @@ public class ActiveSkillManager : MonoBehaviour, IPerPlayer
     {
         if (For(PlayerIndex) != null && For(PlayerIndex) != this) { Destroy(gameObject); return; }
         _players[PlayerIndex] = this;
+        // Paused skills aren't in the game: every menu, save and loadout looks skills up here
+        AllSkills.RemoveAll(s => s != null && s.Paused);
 
         foreach (var slot in Slots)
             if (slot != null) slot.Changed += OnSlotChanged;

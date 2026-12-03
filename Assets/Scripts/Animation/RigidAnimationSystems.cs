@@ -87,7 +87,7 @@ public partial struct RigidAnimationSystem : ISystem
             // The loop of what the player is doing, or Idle for nothing held
             var held = actions.Has(NetPlayerActions.Dashing) ? RigidClip.Dash
                 : actions.Has(NetPlayerActions.Spinning) ? RigidClip.Spin
-                : actions.Has(NetPlayerActions.Rolling | NetPlayerActions.Flying) ? RigidClip.Tuck
+                : actions.Has(NetPlayerActions.Rolling | NetPlayerActions.Flying | NetPlayerActions.Leaping) ? RigidClip.Tuck
                 : actions.Has(NetPlayerActions.Guarding) ? RigidClip.Guard
                 : actions.Has(NetPlayerActions.Channeling | NetPlayerActions.Hooking) ? RigidClip.Channel
                 : RigidClip.Idle;

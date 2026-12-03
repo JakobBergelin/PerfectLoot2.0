@@ -19,7 +19,7 @@ public enum RigidClip : byte
     Dash = 11,
     Sweep = 12,     // Tornado cast
     Slash = 13,     // Swipe, Riposte, Phantom Edge strikes
-    Slam = 14,      // Upheaval, Earth Bending
+    Slam = 14,      // Upheaval, Earth Bending, Leap (landing)
     Throw = 15,     // Cursed Hammer, Captain's Shield, Poison Dart, Frozen Orb
     Thrust = 16,    // Frost Lance
     Nova = 17,      // Self casts: Cold Snap, Blood Rite, Invulnerability, Stances, Immolation, Gale Ward, Bear Form, Lightbringer
@@ -27,7 +27,7 @@ public enum RigidClip : byte
     Bow = 19,       // Multishot, Plague Arrow
     Channel = 20,   // Flamethrower, Tesla Coil, Hookshot Slash (loops while channeling or hooking)
     Guard = 21,     // Shield Wall (loops while raised)
-    Tuck = 22,      // Ball Lightning, Sonic Ball (loops while flying or rolling)
+    Tuck = 22,      // Ball Lightning, Sonic Ball, Leap (loops while flying, rolling or in the air)
 }
 
 /// <summary>
@@ -44,7 +44,7 @@ public static class SkillClips
         SkillType.Tornado => RigidClip.Sweep,
         SkillType.FistOfThunder => RigidClip.PunchL,    // PunchR on every other cast
         SkillType.Swipe or SkillType.Riposte or SkillType.PhantomEdge => RigidClip.Slash,
-        SkillType.Upheaval or SkillType.EarthBending => RigidClip.Slam,
+        SkillType.Upheaval or SkillType.EarthBending or SkillType.Leap => RigidClip.Slam,
         SkillType.CursedHammer or SkillType.CaptainsShield or SkillType.PoisonDart or SkillType.FrozenOrb => RigidClip.Throw,
         SkillType.FrostLance => RigidClip.Thrust,
         SkillType.ColdSnap or SkillType.BloodRite or SkillType.Invulnerability or SkillType.Stances or SkillType.Immolation or SkillType.GaleWard or SkillType.Shadowstep or SkillType.Frenzy

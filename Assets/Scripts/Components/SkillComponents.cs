@@ -106,6 +106,7 @@ public enum SkillType
     Stasis,
     Purify,
     RainOfArrows,
+    Leap,
 }
 
 /// <summary>
@@ -355,6 +356,25 @@ public struct Teleport : IComponentData, IEnableableComponent
 
     public bool Casting;
     public float CastElapsed;
+    public float3 Target;
+}
+
+/// <summary>Leap (LeapSystem): jumps to the cursor in an arc and hits around where it lands.</summary>
+public struct Leap : IComponentData, IEnableableComponent
+{
+    public float Cooldown;
+    public float Range;
+    public float AirTime;                   // Seconds from takeoff to landing
+    public float Height;                    // Meters at the top of the arc
+    public float WeaponDamageMultiplier;
+    public float DamagePerStrength;         // Damage × (1 + Strength × this)
+    public float Radius;
+    public float HitForce;
+    public float Elapsed;                   // Since the last landing, up to Cooldown
+
+    public bool Airborne;
+    public float AirElapsed;
+    public float3 Start;
     public float3 Target;
 }
 

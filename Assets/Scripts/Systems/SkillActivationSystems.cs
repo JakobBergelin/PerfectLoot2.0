@@ -133,6 +133,9 @@ public partial class SkillActivationSystem : SystemBase
             case SkillType.Teleport:
                 if (SystemAPI.HasComponent<Teleport>(entity)) SystemAPI.SetComponentEnabled<Teleport>(entity, enabled);
                 break;
+            case SkillType.Leap:
+                if (SystemAPI.HasComponent<Leap>(entity)) SystemAPI.SetComponentEnabled<Leap>(entity, enabled);
+                break;
             case SkillType.Invulnerability:
                 if (SystemAPI.HasComponent<Invulnerability>(entity)) SystemAPI.SetComponentEnabled<Invulnerability>(entity, enabled);
                 break;

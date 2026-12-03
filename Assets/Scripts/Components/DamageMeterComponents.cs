@@ -81,6 +81,7 @@ public enum DamageLabel
     SoulHarvest,    // Soul Harvest's healing from nearby deaths
     Lifeline,
     RainOfArrows,
+    Leap,
 }
 
 public static class SkillDamageLabel
@@ -115,6 +116,7 @@ public static class SkillDamageLabel
         SkillType.Frenzy => DamageLabel.Frenzy,
         SkillType.Trample => DamageLabel.Trample,
         SkillType.RainOfArrows => DamageLabel.RainOfArrows,
+        SkillType.Leap => DamageLabel.Leap,
         _ => DamageLabel.None,
     };
 }

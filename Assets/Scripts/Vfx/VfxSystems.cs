@@ -611,7 +611,7 @@ public partial class VfxSystem : SystemBase
         foreach (var (transform, actions, entity) in SystemAPI.Query<RefRO<LocalTransform>, RefRO<NetPlayerActions>>().WithEntityAccess())
         {
             var position = transform.ValueRO.Position;
-            bool dashing = actions.ValueRO.Has(NetPlayerActions.Dashing);
+            bool dashing = actions.ValueRO.Has(NetPlayerActions.Dashing | NetPlayerActions.Leaping);
             if (!_lastSteps.TryGetValue(entity, out var last) || dashing || math.distance(last.xz, position.xz) > StepLength * 4f)
             {
                 _lastSteps[entity] = position;
@@ -631,7 +631,7 @@ public partial class VfxSystem : SystemBase
 
     /// <summary>
     /// Skills whose hits have a look of their own: true when it replaces the generic Strike. Swipe's blade follows its hit
-    /// circle instead (bound like a projectile); Upheaval's slam and quake and Trample's stomps (as the quake) sized to
+    /// circle instead (bound like a projectile); Upheaval's slam and quake, and Trample's stomps and Leap's landing (as the quake), sized to
     /// their radius; Phantom Edge's slash
     /// and the afterimage where its caster blinked to; Riposte's flash plays with its cast (CastLook); Meteor's impact
     /// adds a fireball burst to the generic shockwave.
@@ -651,6 +651,7 @@ public partial class VfxSystem : SystemBase
                 SharedBurst(vfx, quake ? VfxType.UpheavalQuake : VfxType.UpheavalSlam, t.Position, facing, math.max(attack.Radius, 0.5f));
                 return true;
             case DamageLabel.Trample:
+            case DamageLabel.Leap:
                 SharedBurst(vfx, VfxType.UpheavalQuake, t.Position, quaternion.identity, math.max(attack.Radius, 0.5f));
                 return true;
             case DamageLabel.PhantomEdge:

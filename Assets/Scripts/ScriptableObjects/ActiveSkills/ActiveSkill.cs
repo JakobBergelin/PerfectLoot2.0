@@ -8,6 +8,8 @@ namespace ActiveSkills
     /// <summary>A usable skill. One asset per SkillType, equipped in an ActiveSkillSlot through ActiveSkillManager.</summary>
     public abstract class ActiveSkill : ScriptableObject
     {
+        [Tooltip("Taken out of the game: no menu, character or save sees it (ActiveSkillManager drops it), but its code and asset stay to bring it back")]
+        public bool Paused;
         public string Name;
         public Sprite Icon;
         [TextArea] public string Description;

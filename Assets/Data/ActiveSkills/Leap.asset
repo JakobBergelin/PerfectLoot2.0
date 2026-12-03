@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 842878c91510155439e01fc52d2e1681, type: 3}
+  m_Name: Leap
+  m_EditorClassIdentifier: Assembly-CSharp::ActiveSkills.LeapSkill
+  Paused: 0
+  Name: Leap
+  Icon: {fileID: 21300000, guid: 563a26c467524a4da2ed65ff456c341f, type: 3}
+  Description: Jump toward the cursor, over walls, and crash down on every enemy around where you land. Hits harder the more Strength you have.
+  Tags: 655396
+  CritShake: 0.3
+  HitShake: 0.15
+  Priority: 1
+  CanWalk: 0
+  StrengthRequirement: 12
+  AgilityRequirement: 0
+  IntelligenceRequirement: 0
+  RequiredGear: 0
+  cooldown: 8
+  Range: 10
+  AirTime: 0.5
+  Height: 2.5
+  WeaponDamageMultiplier: 1
+  DamagePerStrength: 0.05
+  Radius: 3
+  HitForce: 8
