@@ -9,14 +9,14 @@ using UnityEngine;
 /// <summary>
 /// Account-wide state that outlives scenes: who is playing (the platform's account, e.g. Steam, when the platform has
 /// one; otherwise the name given in the main menu, used as the ID for saved data), the account's characters and which one is played, the item database
-/// shared by all characters, and the queue of dropped items waiting for the player (DropPopupHUD). Play mode only for now.
+/// shared by all characters, and the queue of dropped items waiting for the player (reviewed in ItemDatabasePanelHUD). Play mode only for now.
 /// </summary>
 public class AccountManager : MonoBehaviour
 {
     public enum DropKind
     {
-        NewItem,    // The entry was empty: the item is already stored, the popup just shows it
-        Compare,    // The entry has an item: the player takes the new one or keeps the current one
+        NewItem,    // The entry was empty: the item is already stored, the review just shows it
+        Compare,    // The entry has copies: the player keeps it (room permitting), salvages it or replaces a copy with it
     }
 
     public class PendingDrop
@@ -303,7 +303,9 @@ public class AccountManager : MonoBehaviour
                 continue;
             }
             if (character.Equipped.Any(equipped => equipped.BaseItemId == baseItem.Id && equipped.Rarity == Rarity.Normal)) continue;
-            if (Items.Get(key) == null && !Items.Store(loot.RollItem(baseItem, Rarity.Normal))) continue;
+            // The account's first copy, found or rolled now
+            if (Items.CopiesOf(key).Count == 0 && !Items.Add(loot.RollItem(baseItem, Rarity.Normal))) continue;
+            var copy = Items.CopiesOf(key)[0];
 
             string slot = InventoryManager.SlotNamesFor(baseItem.ItemType).FirstOrDefault(name => character.Equipped.All(equipped => equipped.Slot != name));
             if (slot == null)
@@ -311,7 +313,7 @@ public class AccountManager : MonoBehaviour
                 Debug.LogWarning($"AccountManager: no free {baseItem.ItemType} slot for {character.Name}'s starting item {key}.", this);
                 continue;
             }
-            character.Equipped.Add(new AccountCharacter.EquippedItem { Slot = slot, BaseItemId = baseItem.Id, Rarity = Rarity.Normal });
+            character.Equipped.Add(new AccountCharacter.EquippedItem { Slot = slot, ItemGuid = copy.Guid, BaseItemId = baseItem.Id, Rarity = Rarity.Normal });
         }
     }
 
@@ -360,6 +362,24 @@ public class AccountManager : MonoBehaviour
         _charactersLoaded = true;
         // An unreadable save leaves the account without characters; it was copied aside before the next save replaces it
         AccountSaves.ReadCharacters(AccountId, _characters, out _lastPlayedGuid);
+        if (_itemsInitialized) FillEquippedCopies();
+    }
+
+    // Saves from before copies say what a character wears by kind and rarity only: that's the entry's first copy
+    void FillEquippedCopies()
+    {
+        bool changed = false;
+        foreach (var character in _characters)
+            foreach (var equipped in character.Equipped)
+            {
+                if (equipped.ItemGuid != null && _items.Find(equipped.ItemGuid) != null) continue;
+                var kind = FindBaseItem(equipped.BaseItemId);
+                var copies = kind != null ? _items.CopiesOf(new ItemKey(kind, equipped.Rarity)) : null;
+                if (copies == null || copies.Count == 0 || equipped.ItemGuid == copies[0].Guid) continue;
+                equipped.ItemGuid = copies[0].Guid;
+                changed = true;
+            }
+        if (changed) SaveCharacters();
     }
 
     void SaveCharacters() => AccountSaves.WriteCharacters(AccountId, _characters, _lastPlayedGuid);
@@ -398,13 +418,16 @@ public class AccountManager : MonoBehaviour
     {
         get
         {
-            if (!_goldLoaded)
-            {
-                _goldLoaded = true;
-                _gold = AccountSaves.ReadWallet(AccountId);
-            }
+            LoadWallet();
             return _gold;
         }
+    }
+
+    void LoadWallet()
+    {
+        if (_goldLoaded) return;
+        _goldLoaded = true;
+        _gold = AccountSaves.ReadWallet(AccountId);
     }
 
     /// <summary>Raised after the gold changed, or the account did.</summary>
@@ -414,12 +437,18 @@ public class AccountManager : MonoBehaviour
     public void AddGold(long amount)
     {
         if (amount <= 0) return;
-        _gold = Gold + amount;
+        LoadWallet();
+        _gold += amount;
+        SaveWallet();
+    }
+
+    void SaveWallet()
+    {
         AccountSaves.WriteWallet(AccountId, _gold);
         GoldChanged?.Invoke();
     }
 
-    [SerializeField, Tooltip("Read-only: one entry per item kind and rarity, empty until found")]
+    [SerializeField, Tooltip("Read-only: one entry per item kind and rarity, with the copies found")]
     ItemDatabase _items = new ItemDatabase();
     bool _itemsInitialized;
     bool _loadingItems;     // Storing saved items doesn't save them again
@@ -458,6 +487,7 @@ public class AccountManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(transform.root.gameObject);     // Only roots can be kept (usually GameBootstrap's Services)
         _items.ItemChanged += OnItemChanged;
+        _items.ItemReplaced += OnItemReplaced;
         SignInWithPlatform();     // Without Steam: the Dev account until the main menu signs in with a name
     }
 
@@ -483,6 +513,7 @@ public class AccountManager : MonoBehaviour
         _items.Initialize(_sources.Keys);
         LoadItems(loot.GenerationSettings);
         _itemsInitialized = true;
+        if (_charactersLoaded) FillEquippedCopies();
     }
 
     // Fills the freshly built database from the account's save (a new account gets its empty database saved)
@@ -522,6 +553,68 @@ public class AccountManager : MonoBehaviour
         if (!_loadingItems && _itemsInitialized) AccountSaves.WriteItemDatabase(AccountId, _items);
     }
 
+    // Every character that wore the replaced copy wears the new one (the loaded ones' InventoryManagers move theirs too)
+    void OnItemReplaced(string oldGuid, string newGuid)
+    {
+        bool changed = false;
+        foreach (var character in Characters ?? Array.Empty<AccountCharacter>())
+            foreach (var equipped in character.Equipped)
+                if (equipped.ItemGuid == oldGuid)
+                {
+                    equipped.ItemGuid = newGuid;
+                    changed = true;
+                }
+        if (changed) SaveCharacters();
+    }
+
+    /// <summary>True when any of the account's characters (or a local player's slots) has this copy equipped.</summary>
+    public bool IsWorn(string guid)
+    {
+        if (string.IsNullOrEmpty(guid)) return false;
+        foreach (var character in Characters ?? Array.Empty<AccountCharacter>())
+            if (character.Equipped.Any(equipped => equipped.ItemGuid == guid)) return true;
+        for (int i = 0; i < GameInput.MaxPlayers; i++)
+        {
+            var inventory = InventoryManager.For(i);
+            if (inventory != null && inventory.SlotWith(guid) != null) return true;
+        }
+        return false;
+    }
+
+    /// <summary>Why this copy can't be salvaged (favorite, worn), or null when it can.</summary>
+    public string CantSalvage(Item item)
+    {
+        if (item == null) return "No item";
+        if (item.Favorite) return "Favorites can't be salvaged";
+        if (IsWorn(item.Guid)) return "Worn by a character";
+        return null;
+    }
+
+    /// <summary>Removes the copy from the item database for a token of its kind and rarity. False when CantSalvage says why not.</summary>
+    public bool Salvage(string guid)
+    {
+        var item = Items.Find(guid);
+        if (CantSalvage(item) != null || !Items.Remove(guid)) return false;
+        Items.AddToken(ItemKey.Of(item));
+        return true;
+    }
+
+    /// <summary>Gold for the entry's next slot (500, 1,000, 2,000: placeholders), or 0 when it has all of them.</summary>
+    public static long UnlockPrice(ItemDatabase.Entry entry) =>
+        entry == null || !entry.CanUnlock ? 0 : 500L << (entry.Cap - ItemDatabase.StartingCap);
+
+    /// <summary>Buys the entry's next slot with gold. False when it has every slot or the gold isn't there.</summary>
+    public bool UnlockSlot(ItemKey key)
+    {
+        var entry = Items.EntryOf(key);
+        long price = UnlockPrice(entry);
+        if (price <= 0 || Gold < price) return false;
+        _gold -= price;
+        SaveWallet();
+        Items.SetCap(key, entry.Cap + 1);
+        return true;
+    }
+
     // Walks nested loot tables; each table once, so cycles can't loop forever
     void CollectItems(LootTable table, HashSet<LootTable> visited)
     {
@@ -555,8 +648,9 @@ public class AccountManager : MonoBehaviour
     // ---------- Drops ----------
 
     /// <summary>
-    /// A rolled item dropped. If its entry is empty it's stored right away (the popup just shows it); otherwise it waits
-    /// in PendingDrops until the player takes it or keeps the current one (ResolveDrop).
+    /// A rolled item dropped. If its entry is empty it's stored right away (the review just shows it); otherwise it waits
+    /// in PendingDrops until the player keeps it, salvages it or replaces a copy with it (KeepDrop, SalvageDrop,
+    /// ReplaceWithDrop).
     /// </summary>
     public void ReceiveDrop(Item item)
     {
@@ -568,23 +662,57 @@ public class AccountManager : MonoBehaviour
             return;
         }
 
-        var kind = Items.Get(key) == null ? DropKind.NewItem : DropKind.Compare;
+        var kind = Items.CopiesOf(key).Count == 0 ? DropKind.NewItem : DropKind.Compare;
         if (kind == DropKind.NewItem)
         {
-            Items.Store(item);
+            Items.Add(item);
             NewItems.Found(key);
         }
         _pendingDrops.Add(new PendingDrop { Item = item, Kind = kind });
         PendingDropsChanged?.Invoke();
     }
 
-    /// <summary>Resolves the oldest pending drop. takeNew replaces the database item (Compare drops only).</summary>
-    public void ResolveDrop(bool takeNew)
+    /// <summary>The oldest pending drop, or null.</summary>
+    public PendingDrop NextDrop => _pendingDrops.Count > 0 ? _pendingDrops[0] : null;
+
+    /// <summary>Oldest pending drop: a new item is just acknowledged; another copy is added if its entry has room.</summary>
+    public bool KeepDrop()
     {
-        if (_pendingDrops.Count == 0) return;
-        var drop = _pendingDrops[0];
+        var drop = NextDrop;
+        if (drop == null) return false;
+        if (drop.Kind == DropKind.Compare && !Items.Add(drop.Item)) return false;
+        if (drop.Kind == DropKind.Compare) NewItems.Found(drop.Key);
+        return FinishDrop();
+    }
+
+    /// <summary>Oldest pending drop: salvaged right away for a token of its kind and rarity (Compare drops only; new items are already kept).</summary>
+    public bool SalvageDrop()
+    {
+        var drop = NextDrop;
+        if (drop == null || drop.Kind != DropKind.Compare) return false;
+        Items.AddToken(drop.Key);
+        return FinishDrop();
+    }
+
+    /// <summary>
+    /// Oldest pending drop: takes the place of the copy with oldGuid, which is salvaged for a token (not a favorite).
+    /// Whoever wore that copy wears the new item.
+    /// </summary>
+    public bool ReplaceWithDrop(string oldGuid)
+    {
+        var drop = NextDrop;
+        var old = Items.Find(oldGuid);
+        if (drop == null || drop.Kind != DropKind.Compare || old == null || old.Favorite) return false;
+        if (!Items.Replace(oldGuid, drop.Item)) return false;
+        NewItems.Found(drop.Key);
+        Items.AddToken(drop.Key);
+        return FinishDrop();
+    }
+
+    bool FinishDrop()
+    {
         _pendingDrops.RemoveAt(0);
-        if (takeNew && drop.Kind == DropKind.Compare) Items.Store(drop.Item);
         PendingDropsChanged?.Invoke();
+        return true;
     }
 }

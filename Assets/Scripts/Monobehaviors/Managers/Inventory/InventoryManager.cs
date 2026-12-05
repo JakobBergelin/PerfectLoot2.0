@@ -89,6 +89,7 @@ public class InventoryManager : MonoBehaviour, IPerPlayer
         {
             _database = AccountManager.Instance.Items;
             _database.ItemChanged += OnDatabaseItemChanged;
+            _database.ItemReplaced += OnDatabaseItemReplaced;
         }
         else Debug.LogError("No AccountManager: inventory slots have no item database to read from.", this);
         LoadCharacterEquipment();
@@ -121,7 +122,19 @@ public class InventoryManager : MonoBehaviour, IPerPlayer
                                      (slot == null ? "no such slot" : "no such item in the database") + ", skipping it.", this);
                     continue;
                 }
-                Equip(slot, new ItemKey(baseItem, equipped.Rarity));    // Warns when it can't
+                // The saved copy; saves from before copies (or a copy that's gone) get the entry's first copy
+                var item = account.Items.Find(equipped.ItemGuid);
+                if (item == null)
+                {
+                    var copies = account.Items.CopiesOf(new ItemKey(baseItem, equipped.Rarity));
+                    item = copies.Count > 0 ? copies[0] : null;
+                }
+                if (item == null)
+                {
+                    Debug.LogWarning($"{_character.Name}'s {equipped.Rarity} {baseItem.Name} in {equipped.Slot} isn't in the item database, skipping it.", this);
+                    continue;
+                }
+                Equip(slot, item);    // Warns when it can't
             }
         }
         finally
@@ -136,14 +149,14 @@ public class InventoryManager : MonoBehaviour, IPerPlayer
         var equipped = new List<AccountCharacter.EquippedItem>();
         foreach (var (name, slot) in NamedSlots)
         {
-            if (slot == null || !slot.EquippedKey.IsSet) continue;
-            var key = slot.EquippedKey;
-            if (string.IsNullOrEmpty(key.BaseItem.Id))
+            var item = slot != null ? slot.EquippedItem : null;
+            if (item == null) continue;
+            if (string.IsNullOrEmpty(item.BaseItem.Id))
             {
-                Debug.LogWarning($"{key} has no Id, so it can't be saved as equipped. Run Tools → Assign Item IDs.", this);
+                Debug.LogWarning($"{ItemKey.Of(item)} has no Id, so it can't be saved as equipped. Run Tools → Assign Item IDs.", this);
                 continue;
             }
-            equipped.Add(new AccountCharacter.EquippedItem { Slot = name, BaseItemId = key.BaseItem.Id, Rarity = key.Rarity });
+            equipped.Add(new AccountCharacter.EquippedItem { Slot = name, ItemGuid = item.Guid, BaseItemId = item.BaseItem.Id, Rarity = item.Rarity });
         }
         AccountManager.Instance.SetEquipped(_character, equipped);
     }
@@ -153,7 +166,11 @@ public class InventoryManager : MonoBehaviour, IPerPlayer
         foreach (var (_, slot) in NamedSlots)
             if (slot != null) slot.Changed -= OnSlotChanged;
         CharacterManager.PlayerSpawned -= OnPlayerSpawned;
-        if (_database != null) _database.ItemChanged -= OnDatabaseItemChanged;
+        if (_database != null)
+        {
+            _database.ItemChanged -= OnDatabaseItemChanged;
+            _database.ItemReplaced -= OnDatabaseItemReplaced;
+        }
         if (For(PlayerIndex) == this) _players[PlayerIndex] = null;
     }
 
@@ -163,10 +180,21 @@ public class InventoryManager : MonoBehaviour, IPerPlayer
         if (!_loadingEquipment) SaveCharacterEquipment();
     }
 
-    // A database entry got a new item: every slot pointing to it now shows the new one
+    // An entry's copies changed: recalculated when a slot holds one of its kind and rarity (a removed copy is never worn)
     void OnDatabaseItemChanged(ItemKey key)
     {
-        if (IsEquipped(key)) RecalculateStats();
+        foreach (var (_, slot) in NamedSlots)
+        {
+            var item = slot != null ? slot.EquippedItem : null;
+            if (item != null && ItemKey.Of(item) == key) { RecalculateStats(); return; }
+        }
+    }
+
+    // A worn copy was replaced by a new item: the slot wears the new one (and saves it)
+    void OnDatabaseItemReplaced(string oldGuid, string newGuid)
+    {
+        foreach (var (_, slot) in NamedSlots)
+            if (slot != null && slot.EquippedGuid == oldGuid) slot.SetGuid(newGuid);
     }
 
     /// <summary>All inventory slots (null entries for unassigned slot references).</summary>
@@ -175,41 +203,40 @@ public class InventoryManager : MonoBehaviour, IPerPlayer
         get { foreach (var (_, slot) in NamedSlots) yield return slot; }
     }
 
-    /// <summary>The slot that has this key equipped, or null.</summary>
-    public InventorySlot SlotWith(ItemKey key)
+    /// <summary>The slot that has this copy equipped, or null.</summary>
+    public InventorySlot SlotWith(string guid)
     {
+        if (string.IsNullOrEmpty(guid)) return null;
         foreach (var (_, slot) in NamedSlots)
-            if (slot != null && slot.EquippedKey == key) return slot;
+            if (slot != null && slot.EquippedGuid == guid) return slot;
         return null;
     }
 
-    public bool IsEquipped(ItemKey key) => key.IsSet && SlotWith(key) != null;
-
     /// <summary>
-    /// Equips a database item in a slot. Fails when the slot type doesn't match, the database has no item for the
-    /// key, or another slot already has it (so e.g. both ring slots always hold different rings).
+    /// Equips a copy from the account database in a slot. Fails when the slot type doesn't match, the database doesn't
+    /// have the copy, or another slot already has it (so the two ring slots never hold the same copy).
     /// </summary>
-    public bool Equip(InventorySlot slot, ItemKey key)
+    public bool Equip(InventorySlot slot, Item item)
     {
-        if (slot == null || !key.IsSet) return false;
-        if (key.BaseItem.ItemType != slot.SlotType)
+        if (slot == null || item == null || item.BaseItem == null) return false;
+        if (item.ItemType != slot.SlotType)
         {
-            Debug.LogWarning($"Can't put a {key.BaseItem.ItemType} into a {slot.SlotType} slot.", this);
+            Debug.LogWarning($"Can't put a {item.ItemType} into a {slot.SlotType} slot.", this);
             return false;
         }
-        if (AccountManager.Instance == null || AccountManager.Instance.Items.Get(key) == null)
+        if (AccountManager.Instance == null || AccountManager.Instance.Items.Find(item.Guid) != item)
         {
-            Debug.LogWarning($"The item database has no {key} to equip.", this);
+            Debug.LogWarning($"The item database doesn't have this {ItemKey.Of(item)} to equip.", this);
             return false;
         }
-        var other = SlotWith(key);
+        var other = SlotWith(item.Guid);
         if (other != null && other != slot)
         {
-            Debug.LogWarning($"{key} is already equipped in {other.name}.", this);
+            Debug.LogWarning($"This {ItemKey.Of(item)} is already equipped in {other.name}.", this);
             return false;
         }
 
-        slot.SetKey(key);
+        slot.SetGuid(item.Guid);
         return true;
     }
 
@@ -362,7 +389,10 @@ public class InventoryManager : MonoBehaviour, IPerPlayer
     [ContextMenu("Roll and equip test item")]
     void RollAndEquipTestItem() => RollAndEquip(TestItem);
 
-    /// <summary>Testing: rolls a new item of this base, stores it in the account database (replacing the item there) and equips it.</summary>
+    /// <summary>
+    /// Testing: rolls a new item of this base, stores it in the account database (in the place of the newest copy when
+    /// its entry is full) and equips it.
+    /// </summary>
     public void RollAndEquip(RollableItem baseItem)
     {
         if (!Application.isPlaying || baseItem == null || LootGenerationManager.Instance == null || AccountManager.Instance == null)
@@ -372,11 +402,11 @@ public class InventoryManager : MonoBehaviour, IPerPlayer
         }
 
         var item = LootGenerationManager.Instance.RollItem(baseItem);
-        if (!AccountManager.Instance.Items.Store(item)) return;
+        if (!AccountManager.Instance.Items.Put(item)) return;
         var key = ItemKey.Of(item);
 
-        // Already equipped: storing it updated that slot. Otherwise the matching slot; for rings the first empty one.
-        var target = SlotWith(key);
+        // It took the place of a worn copy: that slot wears it already. Otherwise the matching slot; for rings the first empty one.
+        var target = SlotWith(item.Guid);
         if (target == null)
         {
             foreach (var (_, slot) in NamedSlots)
@@ -390,7 +420,7 @@ public class InventoryManager : MonoBehaviour, IPerPlayer
                 Debug.LogWarning($"No {baseItem.ItemType} slot to equip {baseItem.name} in. It's stored in the database.", this);
                 return;
             }
-            Equip(target, key);
+            Equip(target, item);
         }
         Debug.Log($"Equipped {key} in {target.name}.", this);
     }

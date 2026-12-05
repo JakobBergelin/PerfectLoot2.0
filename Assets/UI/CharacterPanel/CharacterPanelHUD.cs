@@ -10,7 +10,8 @@ using UnityEngine.UIElements;
 /// <summary>
 /// Character panel toggled with the Inventory action (I): the player's equipped items and their stats.
 /// Clicking a slot opens a picker left of the panel with the found items that fit it (and Unequip); hovering one
-/// previews the stats with it equipped (SwapPreview) and compares it with the equipped item, clicking equips it.
+/// previews the stats with it equipped (SwapPreview) and shows it beside the equipped item, clicking equips it. The
+/// panel itself never changes size, so it stays put while the picker opens and closes.
 /// Equipment comes from InventoryManager, stats from the player entity while the panel is open.
 /// </summary>
 [RequireComponent(typeof(PanelRenderer))]
@@ -26,7 +27,9 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
     const string HiddenClass = "character-panel-root--hidden";
     const string TooltipVisibleClass = "cp-tooltip--visible";
     const string PickerHiddenClass = "cp-picker--hidden";
-    const string PreviewHiddenClass = "cp-preview--hidden";
+    const string NoteHiddenClass = "cp-preview__note--hidden";
+    const string CompareHiddenClass = "cp-compare--hidden";
+    const string CardHiddenClass = "cp-card--hidden";
     const string SlotPickingClass = "cp-slot--picking";
     const string ChipSelectedClass = "cp-chip--selected";
     const string RowChangedClass = "cp-row--changed";
@@ -34,15 +37,18 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
     const string DeltaWorseClass = "cp-row__delta--worse";
     const string NoValue = "–";
     const string PreviewIdleText = "Hover an item to see how your stats change";
+    const string ClosedText = "Click a slot to see the items you can swap to";
+    const string LookOnlyText = "Equipment can only be changed in town or at difficulty 1";
     const string TownHint = "Click a slot to swap · Press I to close";
     const string LookOnlyHint = "Change equipment in town or at difficulty 1 · Press I to close";
-    const string GamepadTownHint = "A Swap · LT/RT Pages · LB/RB Panels · B Close";
-    const string GamepadLookOnlyHint = "Change equipment in town or at difficulty 1 · LT/RT Pages · LB/RB Panels · B Close";
+    const string GamepadTownHint = "A Swap · LB/RB Panels · B Close";
+    const string GamepadLookOnlyHint = "Change equipment in town or at difficulty 1 · LB/RB Panels · B Close";
     const float Gap = 8f;
     const float ScreenMargin = 16f;
-    const int MaxOptionChanges = 3;
-    const int OptionsPerPage = 8;
-    const int StatRowsPerPage = 30;     // A section counts its rows and title
+    const int OptionsPerPage = 14;
+    // The equipment doll: a grid of SlotSize cells SlotGap apart, see BuildSlots
+    const float SlotSize = 64f;
+    const float SlotGap = 8f;
 
     static readonly Color EmptySlotBorder = new Color32(58, 63, 75, 255);
 
@@ -62,7 +68,6 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         public Label Name, Value, Delta;
         public string FixedName;
         public Func<Snapshot, string> GetName;      // Names that depend on the player (resource type)
-        public string ChipName;                     // Name in the picker's change summaries, when not the row's name
         public Func<Snapshot, float> Number;        // Compared by the swap preview; higher is always better
         public Func<float, string> Format;          // Number as text, without a sign
         public Func<Snapshot, string> Text;
@@ -82,6 +87,41 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         public ResourceType ResourceType;
         public bool HasCombatConfig;
         public CombatConfig Combat;
+    }
+
+    // One of the item cards shown side by side while a picker option is hovered
+    class CompareCard
+    {
+        public VisualElement Element;
+        public Label Title, Subtitle;
+        public VisualElement Body, Marks;
+
+        public static CompareCard Find(VisualElement element) => element == null ? null : new CompareCard
+        {
+            Element = element,
+            Title = element.Q<Label>(className: "cp-card__title"),
+            Subtitle = element.Q<Label>(className: "cp-card__subtitle"),
+            Body = element.Q<VisualElement>(className: "cp-card__body"),
+            Marks = element.Q<VisualElement>(className: "cp-card__marks"),
+        };
+
+        // Hidden without an item; compareTo marks the differences like the item drop window
+        public void Show(Item item, Item compareTo)
+        {
+            Element.EnableInClassList(CardHiddenClass, item == null);
+            if (item == null) return;
+            Title.text = item.BaseItem.Name;
+            Title.style.color = ItemText.TitleColor(item);
+            Subtitle.text = ItemText.Subtitle(item);
+            ItemStatRows.Fill(Body, item, compareTo);
+            Marks?.Clear();
+            if (Marks != null) ItemMarks.AddShown(Marks, item);
+            var border = ItemText.TitleColor(item);
+            Element.style.borderTopColor = border;
+            Element.style.borderBottomColor = border;
+            Element.style.borderLeftColor = border;
+            Element.style.borderRightColor = border;
+        }
     }
 
     const string SlotNewClass = "cp-slot--new";     // A found item the player hasn't looked at fits it (NewItems)
@@ -109,12 +149,15 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
     // Swap picker
     VisualElement _picker, _pickerFilters;
     Label _pickerTitle;
-    VisualElement _pickerList, _statList;
-    Pager _pickerPager, _statPager;
-    VisualElement _previewHeader;
-    Label _previewTitle;
+    VisualElement _pickerList, _statsTop, _statsLeft, _statsRight;
+    Pager _pickerPager;
+    Label _previewTitle, _previewNote;
+    VisualElement _compare;
+    CompareCard _equippedCard, _hoveredCard;
     SlotView _pickerSlot;               // The slot the picker is open for; null while it's closed
     Rarity? _rarityFilter;
+    bool _favoriteFilter;
+    ItemTag _tagFilter;
     float _pickerTop;
     bool _pickerDirty;
 
@@ -181,7 +224,9 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         _gold = root.Q<Label>("gold");
         _hint = root.Q<Label>("hint");
         var slotGrid = root.Q<VisualElement>("slotGrid");
-        _statList = root.Q<VisualElement>("statList");
+        _statsTop = root.Q<VisualElement>("statsTop");
+        _statsLeft = root.Q<VisualElement>("statsLeft");
+        _statsRight = root.Q<VisualElement>("statsRight");
         _tooltip = root.Q<VisualElement>("tooltip");
         _tooltipTitle = root.Q<Label>("tooltipTitle");
         _tooltipSubtitle = root.Q<Label>("tooltipSubtitle");
@@ -190,25 +235,32 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         _pickerTitle = root.Q<Label>("pickerTitle");
         _pickerFilters = root.Q<VisualElement>("pickerFilters");
         _pickerList = root.Q<VisualElement>("pickerList");
-        _previewHeader = root.Q<VisualElement>("previewHeader");
         _previewTitle = root.Q<Label>("previewTitle");
-        if (_root == null || _panel == null || _header == null || _gold == null || _hint == null || slotGrid == null || _statList == null || _tooltip == null ||
+        _previewNote = root.Q<Label>("previewNote");
+        _compare = root.Q<VisualElement>("compare");
+        _equippedCard = CompareCard.Find(root.Q<VisualElement>("compareEquipped"));
+        _hoveredCard = CompareCard.Find(root.Q<VisualElement>("compareHovered"));
+        if (_root == null || _panel == null || _header == null || _gold == null || _hint == null || slotGrid == null || _statsTop == null || _statsLeft == null || _statsRight == null || _tooltip == null ||
             _picker == null || _pickerTitle == null || _pickerFilters == null || _pickerList == null ||
-            _previewHeader == null || _previewTitle == null)
+            _previewTitle == null || _previewNote == null || _compare == null || _equippedCard?.Body == null || _hoveredCard?.Body == null)
         {
             Debug.LogError("CharacterPanelHUD: CharacterPanel.uxml is missing elements. Is it the Panel Renderer's Source Asset?", this);
             return false;
         }
 
-        // Moved up when it'd reach past the bottom of the screen, once its height is known
+        // Moved up when they'd reach past the bottom of the screen, once their height is known
         _picker.RegisterCallback<GeometryChangedEvent>(_ => ClampTop(_picker, _pickerTop));
+        _compare.RegisterCallback<GeometryChangedEvent>(_ =>
+        {
+            ClampTop(_compare, _pickerTop);
+            PlaceCompareSide();
+        });
         TooltipBounds.KeepOnScreen(_tooltip, ScreenMargin);
 
         Nav.Register(_root);
         _pickerPager = Pager.After(_pickerList);
-        _statPager = Pager.After(_statList);
         BuildSlots(slotGrid);
-        BuildStats(_statList);
+        BuildStats();
         _pickerSlot = null;
         ClosePicker();
         _slotsDirty = true;
@@ -229,8 +281,8 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
             else SetOpen(false);
             return;
         }
-        // LT/RT: the picker's pages while it's open, else the stats'
-        if (Menus.PagePressed != 0) (_pickerSlot != null ? _pickerPager : _statPager).Turn(Menus.PagePressed);
+        // LT/RT: the picker's pages while it's open (the stats all fit, so they have none)
+        if (Menus.PagePressed != 0 && _pickerSlot != null) _pickerPager.Turn(Menus.PagePressed);
         // A click anywhere but the picker or a slot closes the picker (slots open their own or close it themselves)
         if (_pickerSlot != null && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && !PointerOnPickerOrSlot())
             ClosePicker();
@@ -239,6 +291,12 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         bool gamepad = Nav.UsingGamepad;
         _hint.text = canChange ? (gamepad ? GamepadTownHint : TownHint) : (gamepad ? GamepadLookOnlyHint : LookOnlyHint);
         if (!canChange && _pickerSlot != null) ClosePicker();
+        // The preview line says what to do while there's nothing to preview
+        if (_pickerSlot == null)
+        {
+            string idle = canChange ? ClosedText : LookOnlyText;
+            if (_previewTitle.text != idle) _previewTitle.text = idle;
+        }
 
         var account = AccountManager.Instance;
         string gold = account != null ? $"{account.Gold:N0} gold" : "";
@@ -298,30 +356,34 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
 
     // ---------- Equipment ----------
 
+    // Where each item is worn, on a 3 x 6 grid (column, row, rows tall). The top-left cell is the name card (header).
     void BuildSlots(VisualElement grid)
     {
-        grid.Clear();
+        // Keep the name card, which is part of the UXML
+        foreach (var view in _slots) view.Element.RemoveFromHierarchy();
         _slots.Clear();
-        // 3 columns, read left to right: head to feet, then weapon, offhand and rings
-        AddSlot(grid, "Head", m => m.HeadSlot);
-        AddSlot(grid, "Shoulders", m => m.ShouldersSlot);
-        AddSlot(grid, "Amulet", m => m.AmuletSlot);
-        AddSlot(grid, "Chest", m => m.ChestSlot);
-        AddSlot(grid, "Hands", m => m.HandsSlot);
-        AddSlot(grid, "Belt", m => m.BeltSlot);
-        AddSlot(grid, "Legs", m => m.LegsSlot);
-        AddSlot(grid, "Boots", m => m.BootsSlot);
-        AddSlot(grid, "Weapon", m => m.WeaponSlot);
-        AddSlot(grid, "Offhand", m => m.OffhandSlot);
-        AddSlot(grid, "Ring", m => m.Ring1Slot);
-        AddSlot(grid, "Ring", m => m.Ring2Slot);
+        AddSlot(grid, "Head", m => m.HeadSlot, 1, 0);
+        AddSlot(grid, "Amulet", m => m.AmuletSlot, 2, 0);
+        AddSlot(grid, "Hands", m => m.HandsSlot, 0, 1, 2);
+        AddSlot(grid, "Chest", m => m.ChestSlot, 1, 1, 2);
+        AddSlot(grid, "Shoulders", m => m.ShouldersSlot, 2, 1, 2);
+        AddSlot(grid, "Ring", m => m.Ring1Slot, 0, 3);
+        AddSlot(grid, "Belt", m => m.BeltSlot, 1, 3);
+        AddSlot(grid, "Ring", m => m.Ring2Slot, 2, 3);
+        AddSlot(grid, "Weapon", m => m.WeaponSlot, 0, 4, 2);
+        AddSlot(grid, "Legs", m => m.LegsSlot, 1, 4);
+        AddSlot(grid, "Boots", m => m.BootsSlot, 1, 5);
+        AddSlot(grid, "Offhand", m => m.OffhandSlot, 2, 4, 2);
     }
 
-    void AddSlot(VisualElement grid, string name, Func<InventoryManager, InventorySlot> getSlot)
+    void AddSlot(VisualElement grid, string name, Func<InventoryManager, InventorySlot> getSlot, int column, int row, int rows = 1)
     {
         var view = new SlotView { Name = name, GetSlot = getSlot };
         view.Element = new VisualElement();
         view.Element.AddToClassList("cp-slot");
+        view.Element.style.left = column * (SlotSize + SlotGap);
+        view.Element.style.top = row * (SlotSize + SlotGap);
+        view.Element.style.height = rows * SlotSize + (rows - 1) * SlotGap;
         view.Icon = new VisualElement { pickingMode = PickingMode.Ignore };
         view.Icon.AddToClassList("cp-slot__icon");
         view.Label = new Label { pickingMode = PickingMode.Ignore };
@@ -376,30 +438,15 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
     {
         if (view.ShownItem == null) { HideTooltip(); return; }
 
-        // Right of the slot, in the root's coordinates
+        // Right of the slot, in the root's coordinates. TooltipBounds slides it back when it reaches past the screen.
+        var item = view.ShownItem;
         var position = view.Element.ChangeCoordinatesTo(_root, new Vector2(view.Element.layout.width + Gap, 0f));
-        ShowTooltip(view.ShownItem, null, position.x, position.y, leftOf: false);
-    }
-
-    // At x, or ending at x when leftOf; top at y. TooltipBounds slides it back when it reaches past the screen.
-    void ShowTooltip(Item item, Item compareTo, float x, float y, bool leftOf)
-    {
         _tooltipTitle.text = item.BaseItem.Name;
         _tooltipTitle.style.color = ItemText.TitleColor(item);
         _tooltipSubtitle.text = ItemText.Subtitle(item);
-        ItemStatRows.Fill(_tooltipBody, item, compareTo);
-
-        if (leftOf)
-        {
-            _tooltip.style.left = StyleKeyword.Auto;
-            _tooltip.style.right = _root.layout.width - x;
-        }
-        else
-        {
-            _tooltip.style.right = StyleKeyword.Auto;
-            _tooltip.style.left = x;
-        }
-        _tooltip.style.top = y;
+        ItemStatRows.Fill(_tooltipBody, item, null);
+        _tooltip.style.left = position.x;
+        _tooltip.style.top = position.y;
         _tooltip.AddToClassList(TooltipVisibleClass);
     }
 
@@ -420,6 +467,8 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         EndPreview();
         _pickerSlot = view;
         _rarityFilter = null;
+        _favoriteFilter = false;
+        _tagFilter = ItemTag.None;
         foreach (var other in _slots) other.Element.EnableInClassList(SlotPickingClass, other == view);
         _pickerPager.Reset();
         BuildPicker();
@@ -429,16 +478,15 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         Nav.SetScope(_picker, _picker, true);
         Nav.FocusFirstOf(_pickerList.Children());
 
-        // Left of the panel, level with the slot
-        var slotPosition = view.Element.ChangeCoordinatesTo(_root, Vector2.zero);
+        // Left of the panel, level with its top
         var panelPosition = _panel.ChangeCoordinatesTo(_root, Vector2.zero);
         _picker.style.right = _root.layout.width - panelPosition.x + Gap;
         _picker.style.maxHeight = _root.layout.height - 2f * ScreenMargin;
-        _pickerTop = slotPosition.y;
+        _pickerTop = panelPosition.y;
         _picker.style.top = _pickerTop;
 
         _picker.RemoveFromClassList(PickerHiddenClass);
-        _previewHeader.RemoveFromClassList(PreviewHiddenClass);
+        _previewNote.RemoveFromClassList(NoteHiddenClass);
     }
 
     void ClosePicker()
@@ -448,7 +496,7 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         EndPreview();
         HideTooltip();
         _picker?.AddToClassList(PickerHiddenClass);
-        _previewHeader?.AddToClassList(PreviewHiddenClass);
+        _previewNote?.AddToClassList(NoteHiddenClass);
         foreach (var slot in _slots) slot.Element.RemoveFromClassList(SlotPickingClass);
     }
 
@@ -484,43 +532,61 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         }
 
         TakeSnapshot();
-        var found = database.KeysFor(slot.SlotType).Where(key => database.Get(key) != null).ToList();
-        AddFilterChip("All", null);
-        foreach (var rarity in found.Select(key => key.Rarity).Distinct().OrderBy(rarity => rarity))
-            AddFilterChip(rarity.ToString(), rarity);
+        // Every copy of the slot's kinds, in database order, favorites first within each kind and rarity
+        var found = database.KeysFor(slot.SlotType)
+                            .SelectMany(key => database.CopiesOf(key).OrderByDescending(item => item.Favorite))
+                            .ToList();
+        AddFilterChip("All", _rarityFilter == null, () => _rarityFilter = null);
+        foreach (var rarity in found.Select(item => item.Rarity).Distinct().OrderBy(rarity => rarity))
+        {
+            var value = rarity;
+            AddFilterChip(rarity.ToString(), _rarityFilter == rarity, () => _rarityFilter = value);
+        }
+        // Star and tags: toggles, all of the picked ones must match
+        AddFilterChip(null, _favoriteFilter, () => _favoriteFilter = !_favoriteFilter).Add(ItemMarks.Star(true));
+        foreach (var tag in ItemTags.All)
+        {
+            var value = tag;
+            AddFilterChip(null, (_tagFilter & tag) != 0, () => _tagFilter ^= value).Add(ItemMarks.TagIcon(tag, true));
+        }
 
         if (!slot.IsEmpty) _pickerList.Add(CreateOption(slot, null, OptionState.Unequip));
         int count = 0;
-        foreach (var key in found)
+        foreach (var item in found)
         {
-            if (_rarityFilter != null && key.Rarity != _rarityFilter) continue;
-            var holder = inventory.SlotWith(key);
+            if (_rarityFilter != null && item.Rarity != _rarityFilter) continue;
+            if (_favoriteFilter && !item.Favorite) continue;
+            if ((item.Tags & _tagFilter) != _tagFilter) continue;
+            var holder = inventory.SlotWith(item.Guid);
             var state = holder == null ? OptionState.Available : holder == slot ? OptionState.Equipped : OptionState.Elsewhere;
-            _pickerList.Add(CreateOption(slot, database.Get(key), state));
+            _pickerList.Add(CreateOption(slot, item, state));
             count++;
         }
         if (count == 0)
-            AddPickerMessage(found.Count == 0 ? "No items found for this slot yet" : $"No {_rarityFilter} items found for this slot");
+            AddPickerMessage(found.Count == 0 ? "No items found for this slot yet" : "No items found that match the filters");
         _pickerPager.Show(_pickerList.Children(), OptionsPerPage);
     }
 
-    void AddFilterChip(string text, Rarity? rarity)
+    // A chip that sets a filter, then rebuilds the picker; text null for an icon chip (the caller adds the icon)
+    Label AddFilterChip(string text, bool selected, Action apply)
     {
-        var chip = new Label(text);
+        var chip = new Label(text ?? "");
         chip.AddToClassList("cp-chip");
-        chip.EnableInClassList(ChipSelectedClass, rarity == _rarityFilter);
+        if (text == null) chip.AddToClassList("cp-chip--icon");
+        chip.EnableInClassList(ChipSelectedClass, selected);
+        int index = _pickerFilters.childCount;
         Action pick = () =>
         {
-            _rarityFilter = rarity;
+            apply();
             _pickerPager.Reset();
             BuildPicker();
-            // The chips are new: keep a controller on the picked one
-            foreach (var shown in _pickerFilters.Children())
-                if (shown.ClassListContains(ChipSelectedClass)) Nav.Focus(shown);
+            // The chips are new: keep a controller on the same one
+            if (index < _pickerFilters.childCount) Nav.Focus(_pickerFilters[index]);
         };
         chip.RegisterCallback<ClickEvent>(_ => pick());
         UiNav.Clickable(chip, pick);
         _pickerFilters.Add(chip);
+        return chip;
     }
 
     void AddPickerMessage(string text)
@@ -530,7 +596,7 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         _pickerList.Add(message);
     }
 
-    // Icon, name with rarity, then what equipping it changes (or why it can't be picked)
+    // One line: icon, name with rarity, and a note when it's equipped somewhere
     VisualElement CreateOption(InventorySlot slot, Item item, OptionState state)
     {
         var option = new VisualElement();
@@ -544,31 +610,34 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         if (sprite != null) icon.style.backgroundImage = new StyleBackground(sprite);
         option.Add(icon);
 
-        var text = new VisualElement { pickingMode = PickingMode.Ignore };
-        text.AddToClassList("cp-option__text");
         var name = new Label(item != null ? $"{item.BaseItem.Name}  <color={ItemText.RangeColor}>{item.Rarity}</color>" : "Unequip")
         {
             pickingMode = PickingMode.Ignore,
         };
         name.AddToClassList("cp-option__name");
         if (item != null) name.style.color = ItemText.TitleColor(item);
-        text.Add(name);
+        option.Add(name);
 
-        var detail = new Label(state switch
+        // The copy's star and tags
+        var marks = new VisualElement { pickingMode = PickingMode.Ignore };
+        marks.AddToClassList("cp-option__marks");
+        ItemMarks.AddShown(marks, item);
+        option.Add(marks);
+
+        string note = state switch
         {
             OptionState.Equipped => "Equipped",
-            OptionState.Elsewhere => "Equipped in the other " + slot.SlotType + " slot",
-            _ => ChangeSummary(slot, item),
-        }) { pickingMode = PickingMode.Ignore };
-        detail.AddToClassList("cp-option__detail");
-        text.Add(detail);
-        option.Add(text);
-
-        UiNav.Hover(option, () => HoverOption(slot, item, state, option), () =>
+            OptionState.Elsewhere => "Other " + slot.SlotType,
+            _ => null,
+        };
+        if (note != null)
         {
-            EndPreview();
-            HideTooltip();
-        });
+            var noteLabel = new Label(note) { pickingMode = PickingMode.Ignore };
+            noteLabel.AddToClassList("cp-option__note");
+            option.Add(noteLabel);
+        }
+
+        UiNav.Hover(option, () => HoverOption(slot, item, state), EndPreview);
         if (state != OptionState.Elsewhere)
         {
             option.RegisterCallback<ClickEvent>(_ => PickOption(slot, item, state));
@@ -577,22 +646,11 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         return option;
     }
 
-    void HoverOption(InventorySlot slot, Item item, OptionState state, VisualElement option)
+    void HoverOption(InventorySlot slot, Item item, OptionState state)
     {
-        // Compared with the equipped item, left of the picker
-        if (item != null)
-        {
-            float x = _picker.ChangeCoordinatesTo(_root, Vector2.zero).x - Gap;
-            float y = option.ChangeCoordinatesTo(_root, Vector2.zero).y;
-            ShowTooltip(item, state == OptionState.Equipped ? null : slot.EquippedItem, x, y, leftOf: true);
-        }
-        else HideTooltip();
-
-        if (state != OptionState.Available && state != OptionState.Unequip)
-        {
-            EndPreview();
-            return;
-        }
+        EndPreview();
+        ShowCompare(slot.IsEmpty ? null : slot.EquippedItem, state == OptionState.Equipped ? null : item);
+        if (state != OptionState.Available && state != OptionState.Unequip) return;
 
         var inventory = InventoryManager.For(PlayerIndex);
         if (inventory == null) return;
@@ -611,6 +669,33 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
     {
         _previewing = false;
         if (_previewTitle != null) _previewTitle.text = PreviewIdleText;
+        _compare?.AddToClassList(CompareHiddenClass);
+    }
+
+    // The equipped item beside the hovered one (marked against it), left of the picker and level with its top
+    void ShowCompare(Item equipped, Item hovered)
+    {
+        _equippedCard.Show(equipped, null);
+        _hoveredCard.Show(hovered, equipped);
+        if (equipped == null && hovered == null) return;
+        _compare.style.top = _pickerTop;
+        _compare.RemoveFromClassList(CompareHiddenClass);
+        PlaceCompareSide();
+    }
+
+    // Left of the picker when the cards fit there, else right of the panel, else as far right as the screen allows
+    void PlaceCompareSide()
+    {
+        float width = _compare.layout.width;
+        if (float.IsNaN(width) || width <= 0f) return;    // Placed again once its size is known
+        float pickerLeft = _picker.ChangeCoordinatesTo(_root, Vector2.zero).x;
+        float panelRight = _panel.ChangeCoordinatesTo(_root, new Vector2(_panel.layout.width, 0f)).x;
+        float screenRight = _root.layout.width - ScreenMargin;
+        float left = pickerLeft - Gap - width >= ScreenMargin ? pickerLeft - Gap - width
+                   : panelRight + Gap + width <= screenRight ? panelRight + Gap
+                   : Mathf.Max(ScreenMargin, screenRight - width);
+        _compare.style.right = StyleKeyword.Null;
+        if (Mathf.Abs(left - _compare.resolvedStyle.left) > 0.5f) _compare.style.left = left;
     }
 
     void PickOption(InventorySlot slot, Item item, OptionState state)
@@ -619,36 +704,9 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         if (inventory != null)
         {
             if (state == OptionState.Unequip) inventory.Unequip(slot);
-            else if (state == OptionState.Available) inventory.Equip(slot, ItemKey.Of(item));     // Warns when it can't
+            else if (state == OptionState.Available) inventory.Equip(slot, item);     // Warns when it can't
         }
         ClosePicker();
-    }
-
-    // The biggest stat changes (relative to the larger of the two values), then legendary powers gained and lost
-    string ChangeSummary(InventorySlot slot, Item item)
-    {
-        var inventory = InventoryManager.For(PlayerIndex);
-        if (inventory == null) return "";
-        var before = SwapPreview.ItemsWith(inventory, slot, slot.EquippedItem).ToList();
-        var after = SwapPreview.ItemsWith(inventory, slot, item).ToList();
-
-        var parts = new List<string>();
-        if (CanPreview)
-        {
-            var preview = Preview(_snapshot, SwapPreview.EquipmentStats(before), SwapPreview.EquipmentStats(after));
-            var changes = new List<(float Score, string Text)>();
-            foreach (var row in _rows)
-            {
-                float a = row.Number(_snapshot), b = row.Number(preview);
-                if (row.Format(a) == row.Format(b)) continue;
-                float score = Mathf.Abs(b - a) / Mathf.Max(Mathf.Abs(a), Mathf.Abs(b));
-                changes.Add((score, Colored(b > a, $"{Delta(row, a, b)} {row.ChipName ?? RowName(row)}")));
-            }
-            // Stable: equal changes keep the stat column's order
-            parts.AddRange(changes.OrderByDescending(change => change.Score).Take(MaxOptionChanges).Select(change => change.Text));
-        }
-        parts.AddRange(PowerChanges(before, after));
-        return parts.Count > 0 ? string.Join("   ", parts) : "No stat changes";
     }
 
     static List<string> PowerChanges(List<Item> before, List<Item> after)
@@ -681,12 +739,15 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
 
     // ---------- Stats ----------
 
-    void BuildStats(VisualElement list)
+    // Every stat at once, in boxes: vitals and attributes across the top, offense left of the equipment, defense right of it
+    void BuildStats()
     {
-        list.Clear();
+        _statsTop.Clear();
+        _statsLeft.Clear();
+        _statsRight.Clear();
         _rows.Clear();
 
-        var section = AddSection(list, "Vitals", first: true);
+        var section = AddSection(_statsTop, "Vitals", "cp-box--vitals");
         AddRow(section, Affix.Health, "Health", s => s.Health.MaxValue, Whole, s => $"{s.Health.CurrentValue:0} / {s.Health.MaxValue:0}");
         AddRow(section, Affix.HealthRegeneration, "Health Regen", s => s.Stats.HealthRegeneration, Flat, s => $"{Flat(s.Stats.HealthRegeneration)}/s");
         AddRow(section, Affix.Resource, "", s => s.Resource.MaxValue, Whole, s => $"{s.Resource.CurrentValue:0} / {s.Resource.MaxValue:0}",
@@ -698,12 +759,12 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         AddRow(section, Affix.OutOfCombatResourceRegeneration, "", s => s.Stats.OutOfCombatResourceRegeneration, Flat,
                s => $"{Flat(s.Stats.OutOfCombatResourceRegeneration)}/s", getName: s => $"Out of Combat {ResourceName(s.ResourceType)} Regen");
 
-        section = AddSection(list, "Attributes");
+        section = AddSection(_statsTop, "Attributes", "cp-box--attributes");
         AddRow(section, Affix.Strength, "Strength", s => s.Stats.Strength, Flat);
         AddRow(section, Affix.Agility, "Agility", s => s.Stats.Agility, Flat);
         AddRow(section, Affix.Intelligence, "Intelligence", s => s.Stats.Intelligence, Flat);
 
-        section = AddSection(list, "Offense");
+        section = AddSection(_statsLeft, "Damage");
         AddRow(section, Affix.WeaponDamage, "Weapon Damage", s => s.Stats.WeaponDamage, Flat, s => s.Stats.WeaponDamageRange > 0f
             ? $"{Flat(s.Stats.WeaponDamage)} ± {Flat(s.Stats.WeaponDamageRange)}"
             : Flat(s.Stats.WeaponDamage));
@@ -713,6 +774,8 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         AddRow(section, Affix.ColdDamage, "Cold Damage", s => s.Stats.ColdDamage, Pct, plus: true);
         AddRow(section, Affix.LightningDamage, "Lightning Damage", s => s.Stats.LightningDamage, Pct, plus: true);
         AddRow(section, Affix.PoisonDamage, "Poison Damage", s => s.Stats.PoisonDamage, Pct, plus: true);
+
+        section = AddSection(_statsLeft, "Attack");
         AddRow(section, Affix.AttackSpeed, "Attack Speed", s => s.Stats.AttackSpeed, value => value.ToString("0.00"));
         AddRow(section, Affix.WeaponReach, "Weapon Reach", s => s.Stats.WeaponReach, Flat);
         AddRow(section, Affix.CriticalChance, "Critical Chance", s => s.Stats.CriticalChance, Pct);
@@ -720,66 +783,72 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
         AddRow(section, Affix.ArmorPierce, "Armor Pierce", s => s.Stats.ArmorPierce, Flat);
         AddRow(section, Affix.AreaOfEffect, "Area of Effect", s => s.Stats.AreaOfEffect, Pct, plus: true);
         AddRow(section, Affix.Knockback, "Knockback", s => s.Stats.Knockback, Pct, plus: true);
+
+        section = AddSection(_statsLeft, "Resource");
         AddRow(section, Affix.CooldownReduction, "Cooldown Reduction", s => s.Stats.CooldownReduction, Pct);
         AddRow(section, Affix.ResourceCostReduction, "Resource Cost Reduction", s => s.Stats.ResourceCostReduction, Pct);
         AddRow(section, Affix.LifeOnHit, "Life on Hit", s => s.Stats.LifeOnHit, Flat);
         AddRow(section, Affix.ResourceOnHit, "Resource on Hit", s => s.Stats.ResourceOnHit, Flat);
         AddRow(section, Affix.ResourceOnCrit, "Resource on Crit", s => s.Stats.ResourceOnCrit, Flat);
         AddRow(section, Affix.ResourceSteal, "Resource Steal", s => s.Stats.ResourceSteal, Flat);
+
+        section = AddSection(_statsLeft, "Projectiles");
+        var projectiles = section.parent;   // Moved under the defense boxes below, so the two columns are about as tall
         AddRow(section, Affix.ProjectilePierces, "Pierce", s => s.Stats.Pierce, Whole);
         AddRow(section, Affix.ProjectileBounces, "Bounces", s => s.Stats.Bounces, Whole);
         AddRow(section, Affix.ProjectileSpeed, "Projectile Speed", s => s.Stats.ProjectileSpeed, Pct, plus: true);
 
-        section = AddSection(list, "Defense");
+        section = AddSection(_statsRight, "Defense");
         AddRow(section, Affix.Armor, "Armor", s => s.Armor.Value, Flat, s => WithMitigation(s.Armor.Value, ArmorMitigation(s)));
         AddRow(section, Affix.BlockChance, "Block Chance", s => s.Stats.BlockChance, Pct);
         AddRow(section, Affix.DodgeChance, "Dodge Chance", s => s.Stats.DodgeChance, Pct);
         AddRow(section, Affix.ProjectileDamageReduction, "Projectile Damage Reduction", s => s.Stats.ProjectileDamageReduction, Pct);
         AddRow(section, Affix.MeleeDamageReduction, "Melee Damage Reduction", s => s.Stats.MeleeDamageReduction, Pct);
 
-        section = AddSection(list, "Resistances");
+        section = AddSection(_statsRight, "Resistances");
         AddRow(section, Affix.FireResistance, "Fire", s => s.Stats.FireResistance + s.Stats.AllResistance, Flat,
-               s => Resistance(s, s.Stats.FireResistance), chipName: "Fire Resistance");
+               s => Resistance(s, s.Stats.FireResistance));
         AddRow(section, Affix.ColdResistance, "Cold", s => s.Stats.ColdResistance + s.Stats.AllResistance, Flat,
-               s => Resistance(s, s.Stats.ColdResistance), chipName: "Cold Resistance");
+               s => Resistance(s, s.Stats.ColdResistance));
         AddRow(section, Affix.LightningResistance, "Lightning", s => s.Stats.LightningResistance + s.Stats.AllResistance, Flat,
-               s => Resistance(s, s.Stats.LightningResistance), chipName: "Lightning Resistance");
+               s => Resistance(s, s.Stats.LightningResistance));
         AddRow(section, Affix.PoisonResistance, "Poison", s => s.Stats.PoisonResistance + s.Stats.AllResistance, Flat,
-               s => Resistance(s, s.Stats.PoisonResistance), chipName: "Poison Resistance");
+               s => Resistance(s, s.Stats.PoisonResistance));
         AddRow(section, Affix.AllResistance, "All Resistance", s => s.Stats.AllResistance, Flat, plus: true);
 
-        section = AddSection(list, "Other");
+        section = AddSection(_statsRight, "Utility");
         AddRow(section, Affix.MovementSpeed, "Movement Speed", s => s.Stats.MovementSpeed, Pct, plus: true);
         AddRow(section, Affix.BuffDuration, "Buff Duration", s => s.Stats.BuffDuration, Pct, plus: true);
         AddRow(section, Affix.PickupRange, "Pickup Range", s => s.Stats.PickupRange, Flat, plus: true);
 
-        // Pages of whole sections
-        _statPager.Reset();
-        _statPager.Show(list.Children(), StatRowsPerPage, shown => shown.childCount);
+        _statsRight.Add(projectiles);
     }
 
-    static VisualElement AddSection(VisualElement list, string title, bool first = false)
+    // A framed box with a title; its rows go in the returned element (the Vitals box lays them out in two columns)
+    static VisualElement AddSection(VisualElement parent, string title, string extraClass = null)
     {
-        var section = new VisualElement();
-        section.AddToClassList("cp-section");
-        if (first) section.AddToClassList("cp-section--first");
+        var box = new VisualElement();
+        box.AddToClassList("cp-box");
+        if (extraClass != null) box.AddToClassList(extraClass);
         var label = new Label(title);
-        label.AddToClassList("cp-section__title");
-        section.Add(label);
-        list.Add(section);
-        return section;
+        label.AddToClassList("cp-box__title");
+        box.Add(label);
+        var rows = new VisualElement();
+        rows.AddToClassList("cp-box__rows");
+        box.Add(rows);
+        parent.Add(box);
+        return rows;
     }
 
     // The affix's icon, the name, the value, then the change while a picker option is previewed. Without text, the
     // value shows as format(number), with a + when plus and it isn't negative.
     void AddRow(VisualElement section, Affix affix, string name, Func<Snapshot, float> number, Func<float, string> format,
-                Func<Snapshot, string> text = null, bool plus = false, Func<Snapshot, string> getName = null, string chipName = null)
+                Func<Snapshot, string> text = null, bool plus = false, Func<Snapshot, string> getName = null)
     {
         var row = new StatRow
         {
             FixedName = name,
             GetName = getName,
-            ChipName = chipName,
             Number = number,
             Format = format,
             Text = text ?? (s =>
@@ -814,7 +883,8 @@ public class CharacterPanelHUD : MonoBehaviour, IPerPlayer
     void RefreshStats()
     {
         TakeSnapshot();
-        _header.text = _snapshot.HasPlayer ? $"{_snapshot.Class} · Level {_snapshot.Level}" : "No character";
+        string header = _snapshot.HasPlayer ? $"{_snapshot.Class}\nLevel {_snapshot.Level}" : "No character";
+        if (_header.text != header) _header.text = header;
 
         bool previewing = _previewing && CanPreview;
         var preview = previewing ? Preview(_snapshot, _previewCurrent, _previewChanged) : default;

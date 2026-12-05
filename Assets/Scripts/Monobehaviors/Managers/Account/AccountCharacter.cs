@@ -7,11 +7,12 @@ using Equipment;
 /// </summary>
 public class AccountCharacter
 {
-    /// <summary>An item equipped in one of the character's inventory slots: a database entry (base item and rarity).</summary>
+    /// <summary>An item equipped in one of the character's inventory slots: one copy in the account's item database.</summary>
     public class EquippedItem
     {
         public string Slot;         // InventoryManager's slot name, e.g. WeaponSlot or Ring2Slot
-        public string BaseItemId;   // RollableItem.Id
+        public string ItemGuid;     // The copy; null in saves from before copies (the entry's first copy is used)
+        public string BaseItemId;   // RollableItem.Id, with Rarity: the copy's entry
         public Rarity Rarity;
     }
 

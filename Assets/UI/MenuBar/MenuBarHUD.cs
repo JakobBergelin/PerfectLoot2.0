@@ -41,7 +41,7 @@ public class MenuBarHUD : MonoBehaviour, IPerPlayer
         Review(),
         Panel("Skills", "skills", "Player/Skills", MenuTab.Skills, HasNewSkills),
         Panel("Passives", "passives", "Player/Passives", MenuTab.Passives, HasEmptyPassiveSlot),
-        Panel("Item Database", "itemdatabase", "Player/ItemDatabase", MenuTab.ItemDatabase, _ => false),
+        Panel("Item Collection", "itemdatabase", "Player/ItemDatabase", MenuTab.ItemDatabase, _ => false),
         Panel("Statistics", "statistics", "Player/Statistics", MenuTab.Statistics, _ => false),
         new MenuButton { Name = "Menu", Class = "gamemenu", Toggle = GameMenuHUD.Toggle, IsOpen = GameMenuHUD.IsOpenFor, HasNew = _ => false },
     };
@@ -61,7 +61,14 @@ public class MenuBarHUD : MonoBehaviour, IPerPlayer
 
     static MenuButton Review()
     {
-        var button = Panel("Item Review", "itemreview", "Player/ItemReview", MenuTab.ItemReview, _ => Waiting() > 0 && GameArea.CanChangeLoadout);
+        // The item collection, opened on its Item Vault (the dropped items waiting)
+        var button = new MenuButton
+        {
+            Name = "Item Vault", Class = "itemreview", Action = "Player/ItemReview",
+            HasNew = _ => Waiting() > 0 && GameArea.CanChangeLoadout,
+            Toggle = ItemDatabasePanelHUD.ToggleVault,
+            IsOpen = ItemDatabasePanelHUD.IsVaultOpenFor,
+        };
         button.Count = Waiting;
         button.Enabled = () => GameArea.CanChangeLoadout;
         return button;

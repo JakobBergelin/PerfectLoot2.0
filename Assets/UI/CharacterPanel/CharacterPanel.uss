@@ -26,18 +26,20 @@
     display: none;
 }
 
+/* Title row, vitals across the top, then offense | equipment | defense */
 .character-panel {
-    flex-direction: row;
-    padding: 16px;
+    padding: 14px 16px;
     background-color: var(--panel-bg);
     border-width: 2px;
     border-color: var(--panel-border);
     border-radius: 8px;
 }
 
-/* Equipment column */
-.cp-equipment {
-    width: 256px;
+.cp-title-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 8px 0;
 }
 
 .cp-title {
@@ -45,25 +47,45 @@
     -unity-font-style: bold;
     color: var(--accent);
     padding: 0;
-    margin: 0 0 2px 4px;
+    margin: 0 0 0 2px;
 }
 
-.cp-header {
-    font-size: 15px;
-    color: var(--text-color);
-    padding: 0;
-    margin: 0 0 12px 4px;
-}
-
-.cp-slot-grid {
+.cp-body {
     flex-direction: row;
-    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+/* The equipment, placed where it's worn (CharacterPanelHUD.BuildSlots): 3 x 6 cells of 64 px, 8 px apart */
+.cp-doll {
+    width: 208px;
+    height: 424px;
+    flex-shrink: 0;
+    margin: 0 10px;
+}
+
+/* Class and level, in the doll's top-left cell */
+.cp-header {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 64px;
+    height: 64px;
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: var(--text-color);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    border-width: 1px;
+    border-color: var(--divider);
+    border-radius: 6px;
+    padding: 2px;
+    margin: 0;
 }
 
 .cp-slot {
-    width: 76px;
-    height: 76px;
-    margin: 4px;
+    position: absolute;
+    width: 64px;
+    height: 64px;
     background-color: var(--slot-bg);
     border-width: 2px;
     border-color: var(--slot-border);
@@ -120,43 +142,87 @@
     white-space: nowrap;
 }
 
-/* The account's gold, under the header */
+/* The account's gold, right of the title */
 .cp-gold {
     font-size: 14px;
     -unity-font-style: bold;
     color: #F2C14E;
-    margin: -8px 0 12px 4px;    /* Pulled up into the header's bottom margin */
+    margin: 0 4px 0 0;
     padding: 0;
 }
 
-/* Stats column */
-.cp-stats-column {
-    margin-left: 20px;
+/* Stat boxes: Vitals and Attributes across the top, offense and defense beside the equipment */
+.cp-stats-top {
+    flex-direction: row;
+    margin: 0 0 8px 0;
 }
 
-.cp-stats {
-    width: 360px;
-    max-height: 600px;
+.cp-stats-side {
+    width: 290px;
+}
+
+.cp-box {
+    padding: 4px 8px 5px 8px;
+    margin: 0 0 6px 0;
+    background-color: rgba(255, 255, 255, 0.03);
+    border-width: 1px;
+    border-color: var(--divider);
+    border-radius: 6px;
+}
+
+.cp-box__title {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: var(--accent);
+    padding: 0 0 2px 0;
+    margin: 0 0 3px 0;
+    border-bottom-width: 1px;
+    border-color: var(--divider);
+}
+
+/* Over the offense column and the equipment (290 + 10 + 208 + 10 - 8); Attributes over the defense column */
+.cp-box--vitals {
+    width: 510px;
+    margin: 0 8px 0 0;
+}
+
+/* The vitals' rows in two columns */
+.cp-box--vitals > .cp-box__rows {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.cp-box--vitals .cp-row {
+    width: 50%;
+    padding-right: 8px;
+}
+
+.cp-box--attributes {
+    width: 290px;
+    margin: 0;
 }
 
 /* Above the stats while the swap picker is open: what the preview shows */
 .cp-preview {
-    width: 360px;
     padding: 0 0 6px 0;
     margin: 0 0 6px 0;
     border-bottom-width: 1px;
     border-color: var(--divider);
 }
 
-.cp-preview--hidden {
-    display: none;
+/* The note only means something while a swap is previewed; hidden, it keeps its room */
+.cp-preview__note--hidden {
+    visibility: hidden;
 }
 
+/* One line, so a long list of power changes can't make the panel taller */
 .cp-preview__title {
     font-size: 14px;
     -unity-font-style: bold;
     color: var(--text-color);
-    white-space: normal;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     padding: 0;
     margin: 0;
 }
@@ -169,55 +235,40 @@
     margin: 2px 0 0 0;
 }
 
-.cp-section {
-    padding-top: 6px;
-    margin-top: 6px;
-    border-top-width: 1px;
-    border-color: var(--divider);
-}
-
-.cp-section--first {
-    margin-top: 0;
-    padding-top: 0;
-    border-top-width: 0;
-}
-
-.cp-section__title {
-    font-size: 13px;
-    -unity-font-style: bold;
-    color: var(--accent);
-    padding: 0;
-    margin: 0 0 2px 0;
-}
-
 .cp-row {
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    height: 20px;
+    height: 18px;
 }
 
 .cp-row__icon {
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
     flex-shrink: 0;
-    margin: 0 6px 0 0;
+    margin: 0 5px 0 0;
 }
 
 .cp-row__name {
     flex-grow: 1;
-    font-size: 14px;
+    flex-shrink: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
     color: var(--text-muted);
     padding: 0;
     margin: 0;
 }
 
 .cp-row__value {
-    font-size: 14px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 13px;
     color: var(--text-color);
     -unity-text-align: middle-right;
     padding: 0;
-    margin: 0 8px 0 0;
+    margin: 0 0 0 6px;
 }
 
 /* Changed by the previewed swap */
@@ -225,10 +276,16 @@
     background-color: rgba(224, 160, 32, 0.12);
 }
 
+.cp-row--changed > .cp-row__delta {
+    display: flex;
+}
+
+/* Only takes room while a swap is previewed and the row changes */
 .cp-row__delta {
-    width: 52px;
+    display: none;
+    width: 44px;
     flex-shrink: 0;
-    font-size: 13px;
+    font-size: 12px;
     color: var(--text-muted);
     -unity-text-align: middle-right;
     padding: 0;
@@ -311,10 +368,11 @@
     background-color: #F0B030;
 }
 
+/* One compact line per item: the list grows with every item found */
 .cp-option {
     flex-direction: row;
     align-items: center;
-    padding: 4px 6px;
+    padding: 2px 6px;
     margin: 1px 0;
     border-width: 1px;
     border-color: rgba(0, 0, 0, 0);
@@ -334,8 +392,8 @@
 }
 
 .cp-option__icon {
-    width: 36px;
-    height: 36px;
+    width: 28px;
+    height: 28px;
     flex-shrink: 0;
     margin: 0 8px 0 0;
     background-color: var(--slot-bg);
@@ -343,13 +401,62 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
-.cp-option__text {
+.cp-option__name {
     flex-grow: 1;
     flex-shrink: 1;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: var(--text-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0;
+    margin: 0;
 }
 
-.cp-option__name {
-    font-size: 14px;
+/* Equipped here, or in the other ring slot */
+.cp-option__note {
+    flex-shrink: 0;
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 0;
+    margin: 0 0 0 6px;
+}
+
+/* Hovered picker option: the equipped item and the hovered one side by side, like the item drop window */
+.cp-compare {
+    position: absolute;
+    flex-direction: row;
+}
+
+.cp-compare--hidden {
+    display: none;
+}
+
+.cp-card {
+    width: 250px;
+    padding: 10px;
+    margin: 0 0 0 8px;
+    background-color: rgba(10, 11, 14, 0.97);
+    border-width: 2px;
+    border-color: var(--panel-border);
+    border-radius: 6px;
+}
+
+.cp-card--hidden {
+    display: none;
+}
+
+.cp-card__label {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: var(--text-muted);
+    padding: 0;
+    margin: 0 0 4px 0;
+}
+
+.cp-card__title {
+    font-size: 16px;
     -unity-font-style: bold;
     color: var(--text-color);
     white-space: normal;
@@ -357,12 +464,19 @@
     margin: 0;
 }
 
-.cp-option__detail {
+.cp-card__subtitle {
     font-size: 12px;
     color: var(--text-muted);
+    padding: 0;
+    margin: 0 0 8px 0;
+}
+
+.cp-card__body {
+    font-size: 13px;
+    color: var(--text-color);
     white-space: normal;
     padding: 0;
-    margin: 1px 0 0 0;
+    margin: 0;
 }
 
 /* Item tooltip */
@@ -402,5 +516,36 @@
     color: var(--text-color);
     white-space: normal;
     padding: 0;
+    margin: 0;
+}
+
+/* An item copy's star and element tags (ItemMarks): in picker rows, on the compare cards and as filter chips */
+.item-mark {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    margin: 0 0 0 3px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.cp-option__marks,
+.cp-card__marks {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.cp-card__top {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* A filter chip that shows only an icon */
+.cp-chip--icon {
+    padding: 3px 5px;
+}
+
+.cp-chip--icon .item-mark {
     margin: 0;
 }

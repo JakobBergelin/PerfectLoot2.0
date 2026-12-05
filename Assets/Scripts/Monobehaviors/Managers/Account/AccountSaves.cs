@@ -16,7 +16,9 @@ public static class AccountSaves
 {
     const string ItemDatabaseFile = "ItemDatabase.json";
     // 2: items are rolled from their seed. Older saves had no seeds; during development their items are dropped.
-    const int ItemDatabaseVersion = 2;
+    // 3: several copies per kind and rarity, with caps, favorites and tags. Version 2 saves load as one copy each.
+    const int ItemDatabaseVersion = 3;
+    const int OldestReadableItemDatabase = 2;
     const string CharactersFile = "Characters.json";
     const int CharactersVersion = 1;
     const string StatisticsFile = "Statistics.json";
@@ -131,6 +133,7 @@ public static class AccountSaves
     class EquippedData
     {
         public string Slot;
+        public string ItemGuid;     // The copy; saves from before copies have none (their entry's first copy is used)
         public string BaseItemId;
         public string Rarity;
     }
@@ -149,6 +152,16 @@ public static class AccountSaves
     {
         public int Version;
         public List<ItemData> Items = new List<ItemData>();
+        public List<CapData> Caps = new List<CapData>();    // Only entries with a raised cap or tokens
+    }
+
+    [Serializable]
+    class CapData
+    {
+        public string BaseItemId;
+        public string Rarity;
+        public int Cap;
+        public int Tokens;      // Salvage tokens of this kind and rarity
     }
 
     [Serializable]
@@ -160,6 +173,8 @@ public static class AccountSaves
         public uint Seed;
         public int RollVersion;
         public bool Unverified;
+        public bool Favorite;
+        public string Tags;             // ItemTag names, e.g. "Fire, Cold"; "" or "None" for none
         // Only for reading the file (and to notice an edited rarity); loading rolls them from the seed
         public string Rarity;
         public List<AffixData> BaseAffixes = new List<AffixData>();
@@ -181,14 +196,18 @@ public static class AccountSaves
 
     public static bool HasItemDatabase(string accountId) => File.Exists(ItemDatabasePath(accountId));
 
-    /// <summary>Writes the database's found items (none for a null database: a new account's empty database).</summary>
+    /// <summary>Writes the database's copies, raised caps and tokens (none for a null database: a new account's empty database).</summary>
     public static void WriteItemDatabase(string accountId, ItemDatabase database)
     {
         var data = new ItemDatabaseData { Version = ItemDatabaseVersion };
         if (database != null)
         {
             foreach (var entry in database.Entries)
-                if (!entry.IsEmpty) data.Items.Add(ToData(entry.Item));
+            {
+                foreach (var item in entry.Copies) data.Items.Add(ToData(item));
+                if ((entry.Cap > ItemDatabase.StartingCap || entry.Tokens > 0) && !string.IsNullOrEmpty(entry.Key.BaseItem.Id))
+                    data.Caps.Add(new CapData { BaseItemId = entry.Key.BaseItem.Id, Rarity = entry.Key.Rarity.ToString(), Cap = entry.Cap, Tokens = entry.Tokens });
+            }
         }
         Write(ItemDatabasePath(accountId), JsonUtility.ToJson(data, true));
     }
@@ -222,7 +241,7 @@ public static class AccountSaves
             return -1;
         }
 
-        if (data.Version < ItemDatabaseVersion)
+        if (data.Version < OldestReadableItemDatabase)
         {
             Debug.LogWarning($"{path} is an older save format (version {data.Version}); its items are removed.");
             WriteItemDatabase(accountId, null);
@@ -243,9 +262,22 @@ public static class AccountSaves
             Debug.LogWarning($"{path}: {group.Count()} items share the Guid {group.Key}; they're marked Unverified.");
         }
 
+        foreach (var cap in data.Caps ?? new List<CapData>())
+        {
+            if (cap != null && cap.BaseItemId != null && itemsById.TryGetValue(cap.BaseItemId, out var kind) && Enum.TryParse(cap.Rarity, out Rarity rarity))
+                {
+
+                    database.SetCap(new ItemKey(kind, rarity), cap.Cap);
+
+                    database.SetTokens(new ItemKey(kind, rarity), cap.Tokens);
+
+                }
+        }
+
+        // Saved copies are never lost, even past a cap
         int stored = 0;
         foreach (var item in items)
-            if (database.Store(item)) stored++;
+            if (database.Add(item, ignoreCap: true)) stored++;
         return stored;
     }
 
@@ -272,7 +304,10 @@ public static class AccountSaves
             };
             saved.SeenSkills.AddRange(character.SeenSkills);
             foreach (var equipped in character.Equipped)
-                saved.Equipped.Add(new EquippedData { Slot = equipped.Slot, BaseItemId = equipped.BaseItemId, Rarity = equipped.Rarity.ToString() });
+                saved.Equipped.Add(new EquippedData
+                {
+                    Slot = equipped.Slot, ItemGuid = equipped.ItemGuid ?? "", BaseItemId = equipped.BaseItemId, Rarity = equipped.Rarity.ToString(),
+                });
             saved.ActiveSkills.AddRange(character.ActiveSkills);
             saved.Passives.AddRange(character.Passives);
             foreach (var completed in character.CompletedDungeons)
@@ -343,7 +378,11 @@ public static class AccountSaves
                     Debug.LogWarning($"{path}: {saved.Name} has an equipped item that can't be read, skipping it.");
                     continue;
                 }
-                character.Equipped.Add(new AccountCharacter.EquippedItem { Slot = equipped.Slot, BaseItemId = equipped.BaseItemId, Rarity = rarity });
+                character.Equipped.Add(new AccountCharacter.EquippedItem
+                {
+                    Slot = equipped.Slot, ItemGuid = string.IsNullOrEmpty(equipped.ItemGuid) ? null : equipped.ItemGuid,
+                    BaseItemId = equipped.BaseItemId, Rarity = rarity,
+                });
             }
             // Saves from before skills were saved have none; unknown names are skipped when they're equipped
             if (saved.ActiveSkills != null)
@@ -403,6 +442,8 @@ public static class AccountSaves
             Seed = item.Seed,
             RollVersion = item.RollVersion,
             Unverified = item.Unverified,
+            Favorite = item.Favorite,
+            Tags = item.Tags.ToString(),
             Rarity = item.Rarity.ToString(),
         };
         AddAffixes(item.BaseAffixes, data.BaseAffixes);
@@ -436,6 +477,8 @@ public static class AccountSaves
         var item = baseItem.RollFromSeed(data.Seed, settings);
         item.Guid = data.Guid;
         item.Unverified = data.Unverified;
+        item.Favorite = data.Favorite;
+        item.Tags = !string.IsNullOrEmpty(data.Tags) && Enum.TryParse(data.Tags, out ItemTag tags) ? tags : ItemTag.None;
 
         var problems = ItemValidation.Check(item, settings);
         if (!Enum.TryParse(data.Rarity, out Rarity savedRarity) || savedRarity != item.Rarity)

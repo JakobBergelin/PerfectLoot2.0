@@ -35,7 +35,8 @@ public static class ItemText
     /// The item's stats, a line each. With compareTo, each affix gets its difference to compareTo's total of that affix
     /// (green better, red worse), affixes compareTo lacks are marked new, and affixes this item lacks are listed as missing.
     /// </summary>
-    public static List<StatLine> Lines(Item item, Item compareTo = null)
+    /// Compact leaves out what every item of the kind shares (its fixed stats and flavor text), for cards side by side.
+    public static List<StatLine> Lines(Item item, Item compareTo = null, bool compact = false)
     {
         var lines = new List<StatLine>();
         var settings = LootGenerationManager.Instance != null ? LootGenerationManager.Instance.GenerationSettings : null;
@@ -46,7 +47,7 @@ public static class ItemText
         var intrinsic = new HashSet<Affix>(item.BaseItem.AllRanges.Where(r => r.Source == AffixSource.Intrinsic).Select(r => r.Affix));
         var baseAffixes = item.BaseAffixes ?? new List<Rolled>();
         AddAffixes(lines, item, Sorted(baseAffixes.Where(rolled => intrinsic.Contains(rolled.Affix))), isBaseAffix: true, settings, compareTo, compared);
-        foreach (var line in item.BaseItem.FixedStatLines)
+        foreach (var line in compact ? Enumerable.Empty<string>() : item.BaseItem.FixedStatLines)
             lines.Add(new StatLine { Text = $"<color={RangeColor}>{line}</color>" });
         AddAffixes(lines, item, Sorted(baseAffixes.Where(rolled => !intrinsic.Contains(rolled.Affix))), isBaseAffix: true, settings, compareTo, compared);
         AddAffixes(lines, item, Sorted(item.RollableAffixes), isBaseAffix: false, settings, compareTo, compared);
@@ -75,13 +76,70 @@ public static class ItemText
         if (lines.Count == 0) lines.Add(new StatLine { Text = "No stats", Wide = true });
 
         // Flavor text: muted and always last
-        if (!string.IsNullOrEmpty(item.BaseItem.Flavor))
+        if (!compact && !string.IsNullOrEmpty(item.BaseItem.Flavor))
         {
             lines.Add(new StatLine { Text = "", Wide = true });
             lines.Add(new StatLine { Text = $"<i><color={RangeColor}>{item.BaseItem.Flavor}</color></i>", Wide = true });
         }
         return lines;
     }
+
+    /// <summary>
+    /// What an item of this kind and rarity can roll, a line each: its always-on affixes with their ranges, its fixed
+    /// stats, then the rollable affixes it picks from ("Rolls 3 of"), the power and the flavor text.
+    /// </summary>
+    public static List<StatLine> PossibleLines(ItemKey key)
+    {
+        var lines = new List<StatLine>();
+        var kind = key.BaseItem;
+        var settings = LootGenerationManager.Instance != null ? LootGenerationManager.Instance.GenerationSettings : null;
+        var ranges = kind.AllRanges.ToList();
+
+        AddRanges(lines, kind, key.Rarity, ranges.Where(range => range.Source == AffixSource.Intrinsic), true, settings);
+        foreach (var line in kind.FixedStatLines)
+            lines.Add(new StatLine { Text = $"<color={RangeColor}>{line}</color>" });
+        AddRanges(lines, kind, key.Rarity, ranges.Where(range => range.Source == AffixSource.Base), true, settings);
+
+        var rollable = ranges.Where(range => range.Source == AffixSource.Rollable).ToList();
+        int count = kind.RollableAffixCount(key.Rarity);
+        if (count > 0 && rollable.Count > 0)
+        {
+            lines.Add(new StatLine { Text = "", Wide = true });
+            lines.Add(new StatLine { Text = count >= rollable.Count ? "<b>Rolls all of</b>" : $"<b>Rolls {count} of</b>", Wide = true });
+            AddRanges(lines, kind, key.Rarity, rollable, false, settings);
+        }
+
+        if (kind is ILegendaryItem legendary && legendary.Power != null)
+        {
+            var color = ColorUtility.ToHtmlStringRGB(RarityColors.Get(key.Rarity) ?? Color.white);
+            lines.Add(new StatLine { Text = "", Wide = true });
+            lines.Add(new StatLine { Text = $"<b><color=#{color}>{legendary.Power.DisplayName}</color></b>", Wide = true, Icon = legendary.Power.Icon });
+            lines.Add(new StatLine { Text = legendary.Power.FormattedDescription?.TrimEnd() ?? "", Wide = true });
+        }
+        if (!string.IsNullOrEmpty(kind.Flavor))
+        {
+            lines.Add(new StatLine { Text = "", Wide = true });
+            lines.Add(new StatLine { Text = $"<i><color={RangeColor}>{kind.Flavor}</color></i>", Wide = true });
+        }
+        return lines;
+    }
+
+    // "Strength  150 – 180"
+    static void AddRanges(List<StatLine> lines, RollableItem kind, Rarity rarity, IEnumerable<(Affix Affix, RollRange Range, AffixSource Source)> ranges,
+                          bool isBaseAffix, GenerationSettings settings)
+    {
+        foreach (var (affix, _, _) in ranges.OrderBy(range => AffixOrder.Index(range.Affix)))
+        {
+            if (!kind.TryGetRollRange(affix, isBaseAffix, rarity, settings, out float min, out float max)) continue;
+            string values = Mathf.Approximately(min, max) ? Signed(affix, min) : $"{Signed(affix, min)} – {Format(affix, max)}";
+            lines.Add(new StatLine { Text = $"{values} {AffixName(affix)}", Affix = affix });
+        }
+    }
+
+    /// <summary>True when an item of this kind and rarity can have the affix (always-on, or among those it rolls).</summary>
+    public static bool CanRoll(ItemKey key, Affix affix) =>
+        key.BaseItem.AllRanges.Any(range => range.Affix == affix &&
+                                            (range.Source != AffixSource.Rollable || key.BaseItem.RollableAffixCount(key.Rarity) > 0));
 
     // "+177 Strength  [150 – 180]": the range this affix could roll on this item at its rarity, muted
     static void AddAffixes(List<StatLine> lines, Item item, IEnumerable<Rolled> affixes, bool isBaseAffix, GenerationSettings settings,

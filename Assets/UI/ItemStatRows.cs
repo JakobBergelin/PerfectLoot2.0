@@ -15,10 +15,16 @@ public static class ItemStatRows
     const float IconGap = 4f;
     const float BlankLineHeight = 8f;
 
-    public static void Fill(VisualElement container, Item item, Item compareTo = null)
+    public static void Fill(VisualElement container, Item item, Item compareTo = null, bool compact = false) =>
+        Fill(container, ItemText.Lines(item, compareTo, compact));
+
+    /// <summary>What an item of this kind and rarity can roll (ItemText.PossibleLines).</summary>
+    public static void FillPossible(VisualElement container, ItemKey key) => Fill(container, ItemText.PossibleLines(key));
+
+    static void Fill(VisualElement container, System.Collections.Generic.List<ItemText.StatLine> lines)
     {
         container.Clear();
-        foreach (var line in ItemText.Lines(item, compareTo))
+        foreach (var line in lines)
         {
             if (line.Wide)
             {

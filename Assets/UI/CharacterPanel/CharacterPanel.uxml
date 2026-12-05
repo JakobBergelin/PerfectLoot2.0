@@ -2,29 +2,54 @@
     <ui:Style src="CharacterPanel.uss" />
     <ui:VisualElement name="characterPanelRoot" class="character-panel-root character-panel-root--hidden" picking-mode="Ignore">
         <ui:VisualElement name="panel" class="character-panel">
-            <ui:VisualElement class="cp-equipment">
+            <ui:VisualElement class="cp-title-row">
                 <ui:Label text="Character" class="cp-title" />
-                <ui:Label name="header" class="cp-header" />
                 <ui:Label name="gold" class="cp-gold" />
-                <!-- Slots are created by CharacterPanelHUD -->
-                <ui:VisualElement name="slotGrid" class="cp-slot-grid" />
-                <ui:Label name="hint" text="Click a slot to swap · Press I to close" class="cp-hint" />
             </ui:VisualElement>
-            <ui:VisualElement class="cp-stats-column">
-                <!-- Shown while the swap picker is open -->
-                <ui:VisualElement name="previewHeader" class="cp-preview cp-preview--hidden">
-                    <ui:Label name="previewTitle" class="cp-preview__title" />
-                    <ui:Label text="Legendary powers and passives aren't counted in the numbers" class="cp-preview__note" />
+            <!-- Always there so the panel never changes size: what to do, or what the hovered swap changes -->
+            <ui:VisualElement name="previewHeader" class="cp-preview">
+                <ui:Label name="previewTitle" class="cp-preview__title" />
+                <ui:Label name="previewNote" text="Legendary powers and passives aren't counted in the numbers" class="cp-preview__note" />
+            </ui:VisualElement>
+            <!-- Stat boxes and rows are created by CharacterPanelHUD: vitals across the top, offense left of the
+                 equipment, defense right of it -->
+            <ui:VisualElement name="statsTop" class="cp-stats-top" />
+            <ui:VisualElement class="cp-body">
+                <ui:VisualElement name="statsLeft" class="cp-stats-side" />
+                <!-- Slots are created by CharacterPanelHUD, placed where they're worn -->
+                <ui:VisualElement name="slotGrid" class="cp-doll">
+                    <ui:Label name="header" class="cp-header" />
                 </ui:VisualElement>
-                <!-- Stat sections and rows are created by CharacterPanelHUD -->
-                <ui:VisualElement name="statList" class="cp-stats" />
+                <ui:VisualElement name="statsRight" class="cp-stats-side" />
             </ui:VisualElement>
+            <ui:Label name="hint" text="Click a slot to swap · Press I to close" class="cp-hint" />
         </ui:VisualElement>
         <!-- Swap picker, placed left of the panel by CharacterPanelHUD; chips and options are created there -->
         <ui:VisualElement name="picker" class="cp-picker cp-picker--hidden">
             <ui:Label name="pickerTitle" class="cp-picker__title" />
             <ui:VisualElement name="pickerFilters" class="cp-picker__filters" />
             <ui:VisualElement name="pickerList" class="cp-picker__list" />
+        </ui:VisualElement>
+        <!-- Left of the picker while an option is hovered: the equipped item beside the hovered one -->
+        <ui:VisualElement name="compare" class="cp-compare cp-compare--hidden" picking-mode="Ignore">
+            <ui:VisualElement name="compareEquipped" class="cp-card" picking-mode="Ignore">
+                <ui:VisualElement class="cp-card__top" picking-mode="Ignore">
+                    <ui:Label text="Equipped" class="cp-card__label" picking-mode="Ignore" />
+                    <ui:VisualElement class="cp-card__marks" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label class="cp-card__title" picking-mode="Ignore" />
+                <ui:Label class="cp-card__subtitle" picking-mode="Ignore" />
+                <ui:VisualElement class="cp-card__body" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="compareHovered" class="cp-card" picking-mode="Ignore">
+                <ui:VisualElement class="cp-card__top" picking-mode="Ignore">
+                    <ui:Label text="Hovered" class="cp-card__label" picking-mode="Ignore" />
+                    <ui:VisualElement class="cp-card__marks" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label class="cp-card__title" picking-mode="Ignore" />
+                <ui:Label class="cp-card__subtitle" picking-mode="Ignore" />
+                <ui:VisualElement class="cp-card__body" picking-mode="Ignore" />
+            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="tooltip" class="cp-tooltip" picking-mode="Ignore">
             <ui:Label name="tooltipTitle" class="cp-tooltip__title" picking-mode="Ignore" />

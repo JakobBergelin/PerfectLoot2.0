@@ -61,8 +61,7 @@ public class LootGenerationManager : MonoBehaviour
         EquipFrom(inv.OffhandSlot, AllOffhandLootTable, onlyIfEmpty);
     }
 
-    // Test data: rolls a Standard item whose key isn't equipped in another slot, stores it in the account database
-    // (replacing what was there) and equips it
+    // Test data: rolls a Standard item, stores it in the account database (ItemDatabase.Put) and equips it
     void EquipFrom(InventorySlot slot, LootTable table, bool onlyIfEmpty)
     {
         if (slot == null || table == null)
@@ -80,11 +79,10 @@ public class LootGenerationManager : MonoBehaviour
         {
             var item = RollItem(table, slot.SlotType);
             if (item == null || item.BaseItem.ForcedRarity != null) continue;
-            var key = ItemKey.Of(item);
-            var holder = inventory.SlotWith(key);
-            if (holder != null && holder != slot) continue;
-
-            if (database.Store(item) && inventory.Equip(slot, key)) return;
+            // A new copy (in the place of the newest one when the entry is full); a ring may then be in the other ring slot
+            if (!database.Put(item)) continue;
+            var holder = inventory.SlotWith(item.Guid);
+            if (holder == slot || (holder == null && inventory.Equip(slot, item))) return;
         }
         Debug.LogWarning($"Couldn't roll a Standard {slot.SlotType} for {slot.name} from {table.name}.");
     }

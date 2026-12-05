@@ -290,7 +290,6 @@ Transform:
   - {fileID: 7241500338510299319}
   - {fileID: 546178018631996660}
   - {fileID: 8491634485372117370}
-  - {fileID: 6710280459230034247}
   - {fileID: 6619715330398944250}
   - {fileID: 3357537494011084515}
   - {fileID: 2531070607400417157}
@@ -1337,40 +1336,6 @@ GameObject:
 Transform:
   m_CorrespondingSourceObject: {fileID: 8000000000000000002, guid: 01edae0e7785021944a74ba52a92dbba, type: 3}
   m_PrefabInstance: {fileID: 3807865606393494520}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &3908358801625102661
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 2072095192949420212}
-    m_Modifications:
-    - target: {fileID: 7720000000000000001, guid: 4d4e5204d668441e95b18d040375e1f3, type: 3}
-      propertyPath: m_Name
-      value: DropPopupHUD
-      objectReference: {fileID: 0}
-    - target: {fileID: 7720000000000000002, guid: 4d4e5204d668441e95b18d040375e1f3, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7720000000000000002, guid: 4d4e5204d668441e95b18d040375e1f3, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7720000000000000002, guid: 4d4e5204d668441e95b18d040375e1f3, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 4d4e5204d668441e95b18d040375e1f3, type: 3}
---- !u!4 &6710280459230034247 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7720000000000000002, guid: 4d4e5204d668441e95b18d040375e1f3, type: 3}
-  m_PrefabInstance: {fileID: 3908358801625102661}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &4118623124528897719
 PrefabInstance:

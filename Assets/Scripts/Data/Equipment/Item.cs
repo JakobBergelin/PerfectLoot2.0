@@ -19,6 +19,9 @@ namespace Equipment
         public Rarity Rarity;
         public List<Rolled> BaseAffixes;
         public List<Rolled> RollableAffixes;
+        [UnityEngine.Tooltip("The player's marks on this copy in the account's item database (saved with it)")]
+        public bool Favorite;
+        public ItemTag Tags;
         public ItemType ItemType => BaseItem.ItemType;
     }
 }
