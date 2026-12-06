@@ -18,7 +18,7 @@ public partial struct LightningFamiliarSystem : ISystem
 
     uint _seed;
 
-    [BurstCompile]
+    // Not Burst: Environment.TickCount doesn't exist in Burst code in builds (crashes on start)
     public void OnCreate(ref SystemState state)
     {
         _seed = (uint)System.Environment.TickCount | 1u;

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71fed0fd8ab5ac84689267cbf86a0bb1, type: 3}
   m_Name: RainOfArrows
   m_EditorClassIdentifier: Assembly-CSharp::ActiveSkills.RainOfArrowsSkill
+  Paused: 0
   Name: Rain of Arrows
   Icon: {fileID: 21300000, guid: 08ca3297a0884010a62fd9f21a5b2316, type: 3}
   Description: Shoot a volley into the sky. Moments later the arrows rain down in a wave over a wide area at the cursor, each striking with your weapon.
@@ -29,7 +30,7 @@ MonoBehaviour:
   Range: 20
   Delay: 2
   SweepTime: 0.6
-  ArrowCount: 50
-  FieldSize: 30
-  WeaponDamageMultiplier: 6
+  ArrowCount: 80
+  FieldSize: 25
+  WeaponDamageMultiplier: 1
   ArrowRadius: 3

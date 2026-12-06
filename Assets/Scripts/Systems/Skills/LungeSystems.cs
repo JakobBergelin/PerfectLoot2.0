@@ -21,7 +21,7 @@ public partial struct LungeSystem : ISystem
 
     Random _random;
 
-    [BurstCompile]
+    // Not Burst: Environment.TickCount doesn't exist in Burst code in builds (crashes on start)
     public void OnCreate(ref SystemState state)
     {
         _random = Random.CreateFromIndex((uint)System.Environment.TickCount);
