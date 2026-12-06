@@ -22,6 +22,9 @@ namespace LevelGeneration
         /// <summary>Meters corners rise or sink at most.</summary>
         public float HillHeight;
         public float HillScale;
+        /// <summary>Corner rows along the level's edge that lie flat (no hills), so a sea plane meets them; the hills grow
+        /// back over the next two rows. 0 = hills right up to the edge.</summary>
+        public int FlatEdge;
         /// <summary>Meters the background ring sinks at its outer edge, curving down from the level's edge (LevelBackdrop).</summary>
         public float RingSink;
 
@@ -32,7 +35,8 @@ namespace LevelGeneration
         /// <summary>
         /// Every corner's moved position, (Width + 1) * (Height + 1), row by row from the south-west. With a margin, the
         /// grid reaches that many cells further on every side (corner (-margin, -margin) first), for the background ring.
-        /// Ring corners sink by RingSink times the square of how far out they are (0 at the level's edge, 1 at the ring's).
+        /// Ring corners sink by RingSink times the square of how far out they are (0 at the level's edge, 1 at the ring's), and
+        /// their hills die out toward the ring's outer edge.
         /// </summary>
         public float3[] BuildCorners(int margin = 0)
         {
@@ -42,12 +46,13 @@ namespace LevelGeneration
                 for (int x = 0; x <= width; x++)
                 {
                     var p = Corner(x - margin, y - margin);
-                    if (margin > 0 && RingSink != 0f)
+                    if (margin > 0)
                     {
                         // Distance outside the level's rectangle, in cells (round at its corners)
                         var outside = math.max(int2.zero, math.max(new int2(margin - x, margin - y), new int2(x - margin - Width, y - margin - Height)));
                         float t = math.saturate(math.length((float2)outside) / margin);
-                        p.y -= RingSink * t * t;
+                        // Hills die out across the ring, so its outer edge lies level (a sea meets its horizon plane there)
+                        p.y = p.y * (1f - t) - RingSink * t * t;
                     }
                     corners[x + y * (width + 1)] = p;
                 }
@@ -66,7 +71,16 @@ namespace LevelGeneration
                 p.z += noise.snoise(q + new float2(31.7f, 47.3f)) * strength;
             }
             if (HillHeight != 0f)
-                p.y += noise.snoise(new float2(x, y) * HillScale + seedOffset + new float2(113.1f, 71.9f)) * HillHeight;
+            {
+                float hill = noise.snoise(new float2(x, y) * HillScale + seedOffset + new float2(113.1f, 71.9f)) * HillHeight;
+                if (FlatEdge > 0)
+                {
+                    // Rows in from the level's edge (negative in the ring): flat up to FlatEdge - 1, full hills 2 rows later
+                    int rows = math.min(math.min(x, y), math.min(Width - x, Height - y));
+                    hill *= math.saturate((rows - FlatEdge + 1) / 2f);
+                }
+                p.y += hill;
+            }
             if (BendAngle != 0f) p = Bend(p);
             return p;
         }

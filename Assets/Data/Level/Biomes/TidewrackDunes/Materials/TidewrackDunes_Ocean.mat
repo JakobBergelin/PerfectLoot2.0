@@ -32,7 +32,7 @@ Material:
     - _EdgeFoam: 0.28
     - _FleckAmount: 0.3
     - _FleckScale: 1.6
-    - _FlowSpeed: 0.2
+    - _FlowSpeed: 0.08
     - _FoamWidth: 0.18
     - _Mode: 0
     - _PulseSpeed: 0.8

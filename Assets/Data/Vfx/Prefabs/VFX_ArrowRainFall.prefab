@@ -56,7 +56,7 @@ ParticleSystem:
   startDelay:
     serializedVersion: 3
     minMaxState: 0
-    scalar: 0.35
+    scalar: 0.5
     minScalar: 0
     maxCurve:
       serializedVersion: 2
@@ -2366,7 +2366,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4862ff6cb1f2bdd42a02e9778e2fae76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VfxInstance
-  Linger: 0.95000005
+  Linger: 1.1
   HideOnRelease:
   - {fileID: 4588441766676422028}
   Lights: []
@@ -4793,7 +4793,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8906980526367850254}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.5760485, y: -0, z: -0, w: 0.81741554}
+  m_LocalRotation: {x: 0.27059805, y: -0.6532815, z: 0.27059805, w: 0.6532815}
   m_LocalPosition: {x: 0, y: -0.7, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -4814,7 +4814,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54a786f2d4806484e9f3756efa7ea8d6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VfxSlide
-  From: {x: 0, y: 7, z: -2.5}
-  Duration: 0.35
+  From: {x: 12, y: 12, z: 0}
+  Duration: 0.5
   EaseIn: 1
   HideOnArrive: 0

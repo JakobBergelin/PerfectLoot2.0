@@ -27,6 +27,8 @@ MonoBehaviour:
     TargetHealthBelow: 0
   TurnSpeed: 720
   FacingAngle: 180
+  AimSpread: 1.5
+  CooldownJitter: 0.347
   Telegraph:
     Shape: 1
     Duration: 1.4
@@ -36,5 +38,6 @@ MonoBehaviour:
   Damage: 4
   DamageType: 2
   HitForce: 2
-  DiveTime: 0.35
+  DiveTime: 0.8
+  HopHeight: 0.7
   Depth: 3

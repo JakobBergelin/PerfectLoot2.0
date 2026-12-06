@@ -51,9 +51,9 @@ MonoBehaviour:
     Pierce: 0
     Bounces: 0
     ProjectileSpeed: 0
-    Armor: 25
+    Armor: 10
     ArmorPierce: 0
-    MovementSpeed: 1.5
+    MovementSpeed: 2
     AreaOfEffect: 0
     Knockback: 0
     CooldownReduction: 0
@@ -73,7 +73,7 @@ MonoBehaviour:
     AgilityForStrength: 0
   Experience: 8
   HasAI: 1
-  DetectionRadius: 15
+  DetectionRadius: 20
   ProximityRadius: 4
   AlertRadius: 10
   NearMissMargin: 2

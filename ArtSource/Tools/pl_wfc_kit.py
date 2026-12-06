@@ -55,6 +55,7 @@ RAMP_WEIGHT = {"Ramp": 0.15, "RampSide": 0.35, "RampMid": 0.15}   # Factors on a
 LIP = 0.35 / (TILE / 2)     # Width of the stone lip along cliff tops and chasm rims (in Field.g units: meters / half a tile)
 # How strongly a connection claims a tile's area against the others (a bridge deck is narrower than half a tile)
 BIAS = {"Bridge": 0.72}
+DIAGONAL_CLOSE = 0.3     # How strongly a blocking connection wins the middle of a D tile (Field)
 
 # Per biome: shapes only (colors are set in Unity). depth: how far a drop goes down; slab: floor slab size in grid cells.
 STYLES = {
@@ -169,11 +170,17 @@ class Field:
         self.present = sorted(set(corners))
         self.off = {c: Vector((seed * 3.7 + i * 11.3, seed * 1.9 + i * 5.1, i * 2.3)) for i, c in enumerate(self.present)}
         self.cache = {}
+        # Two corners of each across (D tiles): if one of them blocks (a wall or water) it closes the tile's middle. The
+        # solver never links diagonal corners, and a tie left to the noise could leave a strip of ground too narrow to pass
+        blocks = [c for c in self.present if CONN[c]["kind"] not in FLOORLIKE + ("bridge",)]
+        diagonal = corners[0] == corners[2] and corners[1] == corners[3] and corners[0] != corners[1]
+        self.closes = blocks[0] if diagonal and len(blocks) == 1 else None
 
     def score(self, c, u, v):
         w = _weights(u, v)
         f = sum(w[k] for k in range(4) if self.corners[k] == c) * BIAS.get(c, 1.0)
         n = noise.noise(Vector((u * 0.55, v * 0.55, 0)) + self.off[c]) * 0.22 * T._falloff(u, v)
+        if c == self.closes: f += DIAGONAL_CLOSE * max(0.0, 1.0 - math.hypot(u, v) / 1.8)
         return f + n
 
     def g(self, c, u, v):
@@ -553,7 +560,7 @@ def shell(b, u, v, h, size, M, R):
 
 def sand_surface(b, kind, F, c, fn, h, hmap, S, M, R, slope=None, look=0):
     """Sand (the "sand" ground): flat and calm with a few wind ripples, or dune grass; it slopes down to the water and rounds
-    off above lower ground (shore_drop). Shells, pebbles and now and then driftwood along the waterline. Returns the bed:
+    off above lower ground (shore_drop). Shells, pebbles and once in a while driftwood along the waterline. Returns the bed:
     the outline for the faces down to lower neighbours, removed afterwards."""
     drop = shore_drop(F, c, fn, hmap)
     hf = lambda u, v: h + (slope(u, v) if slope else 0.0) - drop(u, v)
@@ -585,7 +592,7 @@ def sand_surface(b, kind, F, c, fn, h, hmap, S, M, R, slope=None, look=0):
             shell(b, u, v, hf(u, v), R.uniform(0.09, 0.14), M, R)
         for (u, v) in scatter(R, wet, 2, margin=0.3):
             stone(b, u, v, hf(u, v), stone_size(R, largest=1), M, R)
-        if look != 1 and R.random() < 0.5:
+        if look != 1 and R.random() < 0.15:
             for (u, v) in scatter(R, wet, 1, margin=0.9):
                 driftwood(b, u, v, hf(u, v), M, R)
     return bed
@@ -1030,15 +1037,13 @@ def kit_tiles(S):
                 add(f"{a}{b}{c}_{p}", corners, factor=0.3, mirror=True)
         for ground in ("Floor", "Path"):
             add(f"BridgeEnd{'' if ground == 'Floor' else ground}", [ground, ground, "Bridge", "Liquid"], factor=4.0, mirror=True)
-    # The ocean around a beach: open sea (looks with a sea stack or rocks), and where it meets sand, shallows and groves
-    add("Ocean", ["Ocean"] * 4, looks=2)
-    for a, b in (("Floor", "Ocean"), ("Liquid", "Ocean"), ("Rock", "Ocean")):
-        for p, corners in patterns(a, b):
-            add(f"{a}_{b}_{p}", corners, factor=0.5 if p == "D" else 1.0)
-    for a, b, c in (("Floor", "Liquid", "Ocean"), ("Floor", "Rock", "Ocean")):
-        for p, corners in junctions(a, b, c):
-            add(f"{a}{b}{c}_{p}", corners, factor=0.3, mirror=True)
-    add("Ocean_Background", ["Ocean"] * 4, model="K_Ocean", background=True, looks=2)
+    # The ocean around a beach: plain open sea (rock stacks in its cells stood in rows along the shore; the backdrop's islands
+    # and stacks stand out in the sea instead). It only meets the shallows, so the shore always
+    # runs ocean, shallows, sand (and the ring beyond the level is all open sea)
+    add("Ocean", ["Ocean"] * 4)
+    for p, corners in patterns("Liquid", "Ocean"):
+        add(f"Liquid_Ocean_{p}", corners, factor=0.5 if p == "D" else 1.0)
+    add("Ocean_Background", ["Ocean"] * 4, model="K_Ocean", background=True)   # Under the sea plane (BiomeKitBuilder.SaveSea)
     # Background ring: rock and drop (with spires standing in the fog)
     add("Rock_Background", ["Rock"] * 4, model="K_Rock", background=True, looks=2 if forest else 0)
     add("Drop_Background", ["Drop"] * 4, model="K_DropSpires", kind="spires", background=True, looks=2, factor=3.0)

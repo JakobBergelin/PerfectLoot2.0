@@ -112,6 +112,8 @@ namespace LevelGeneration
         [Tooltip("Meters the ground rises or sinks at most. Keep slopes gentle: units walk with horizontal movement.")]
         [Min(0f)] public float HillHeight;
         [Min(0.01f)] public float HillScale = 0.15f;
+        [Tooltip("Corner rows along the level's edge with no hills (a sea plane meets them flat); the hills grow back over the next two")]
+        [Min(0)] public int FlatEdge;
 
         [Serializable]
         public class SpawnerMarker
@@ -259,7 +261,7 @@ namespace LevelGeneration
         {
             Width = Width, Height = Height, TileSize = TileSize, Seed = seed,
             WobbleStrength = WobbleStrength, WobbleScale = WobbleScale, BendAngle = BendAngle,
-            HillHeight = HillHeight, HillScale = HillScale,
+            HillHeight = HillHeight, HillScale = HillScale, FlatEdge = FlatEdge,
             RingSink = Backdrop != null ? Backdrop.RingSink : 0f,
         };
 
@@ -269,7 +271,7 @@ namespace LevelGeneration
 
         public float3[] BentCorners()
         {
-            int key = HashCode.Combine(Width, Height, TileSize, Seed, WobbleStrength, WobbleScale, BendAngle, HashCode.Combine(HillHeight, HillScale));
+            int key = HashCode.Combine(Width, Height, TileSize, Seed, WobbleStrength, WobbleScale, BendAngle, HashCode.Combine(HillHeight, HillScale, FlatEdge));
             if (_bentCorners == null || key != _bentCornersKey)
             {
                 _bentCorners = Deformation(Seed).BuildCorners();

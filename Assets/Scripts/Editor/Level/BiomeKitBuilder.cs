@@ -118,19 +118,22 @@ public static class BiomeKitBuilder
             backdrop = ScriptableObject.CreateInstance<LevelBackdrop>();
             if (sea)
             {
-                // A sea to the horizon: the ring of open sea tiles bends down a little to the sea plane, and the islands
-                // and sea stacks out on it stand on it (pl_backdrop's beach pieces have their pivot at the waterline)
-                backdrop.RingSink = SeaSink;
                 backdrop.FadeStart = 4f;
-                backdrop.PieceDepth = Vector2.one * SeaDepth(SeaSink);
                 backdrop.PieceCount = 18;
                 backdrop.PieceSpacing = 18f;
             }
             AssetDatabase.CreateAsset(backdrop, path);
         }
+        if (sea)
+        {
+            // A sea to the horizon: the ring of open sea lies level (no sink) and the sea plane runs on from it at the same
+            // height; the islands and sea stacks stand on it (pl_backdrop's beach pieces have their pivot at the waterline)
+            backdrop.RingSink = 0f;
+            backdrop.PieceDepth = Vector2.one * SeaDepth;
+        }
         // The chasm's fog: the drop, the sunk ring and the sky below the horizon all become this one color
         backdrop.AbyssColor = BiomeTileSets.Hex(biome.ChasmFog ?? biome.Fog);
-        backdrop.Mist = sea ? SaveSea(biome, folder, materials["Ocean"], backdrop.RingSink) : SaveMist(biome, folder);
+        backdrop.Mist = sea ? SaveSea(biome, folder, materials["Ocean"]) : SaveMist(biome, folder);
         backdrop.Pieces = pieces;
         EditorUtility.SetDirty(backdrop);
         return backdrop;
@@ -258,17 +261,19 @@ public static class BiomeKitBuilder
         return prefab;
     }
 
-    const float SeaSink = 2.2f;         // Meters the ring of open sea bends down by its outer edge, to the sea plane
     const float SeaSurface = -0.26f;    // The kit's ocean surface under the ground (pl_wfc_kit ocean_surface)
-    // Meters under the level's ground of the sea plane, just under where the sunk ring of open sea ends
-    static float SeaDepth(float ringSink) => -SeaSurface + ringSink + 0.03f;
+    // Meters under the level's ground of the sea plane: a hair over the ocean tiles' water, so where they overlap (the level's
+    // outer ocean cells and the ring) the plane is the one sea surface
+    const float SeaDepth = -SeaSurface - 0.02f;
 
     /// <summary>
-    /// A beach biome's sea to the horizon, in the backdrop's Mist place (spawned once at the level's center): one big plane
-    /// of the ocean's material just under where the sunk ring of open sea tiles ends, so the sea runs on past it. Its
-    /// UV.x (the water shader's meters from the shore) is far out everywhere, so it has no shore foam.
+    /// A beach biome's sea to the horizon, in the backdrop's Mist place (spawned once at the level's center): a big sheet of
+    /// the ocean's material at the ocean tiles' water height, with a square hole of the biome's SeaOpening for the inside of the level
+    /// (so it never shows through low ground): it covers the level's outer ocean cells (LevelDeformation.FlatEdge
+    /// keeps them flat) and the whole ring, so the open sea is one sheet. Its UV.x (the water
+    /// shader's meters from the shore) is far out everywhere, so it has no shore foam.
     /// </summary>
-    static GameObject SaveSea(BiomeTileSets.Biome biome, string folder, Material ocean, float ringSink)
+    static GameObject SaveSea(BiomeTileSets.Biome biome, string folder, Material ocean)
     {
         string meshPath = $"{folder}/Backdrop/{biome.Name}_Sea.asset";
         var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
@@ -277,20 +282,27 @@ public static class BiomeKitBuilder
             mesh = new Mesh();
             AssetDatabase.CreateAsset(mesh, meshPath);
         }
-        float half = MistSize / 2f;
+        // A square frame: the outer corners, then the hole's, both clockwise from above (south-west first)
+        float half = MistSize / 2f, hole = biome.SeaOpening;
+        var square = new[] { new Vector3(-1f, 0f, -1f), new Vector3(-1f, 0f, 1f), new Vector3(1f, 0f, 1f), new Vector3(1f, 0f, -1f) };
         mesh.Clear();
         mesh.name = biome.Name + "_Sea";
-        mesh.vertices = new[] { new Vector3(-half, 0f, -half), new Vector3(-half, 0f, half), new Vector3(half, 0f, half), new Vector3(half, 0f, -half) };
-        mesh.uv = Enumerable.Repeat(new Vector2(100f, 0f), 4).ToArray();
-        mesh.normals = Enumerable.Repeat(Vector3.up, 4).ToArray();
-        mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+        mesh.vertices = square.Select(p => p * half).Concat(square.Select(p => p * hole)).ToArray();
+        mesh.uv = Enumerable.Repeat(new Vector2(100f, 0f), 8).ToArray();
+        mesh.uv2 = new Vector2[8];   // No current (the water shader's UV1 flow): without it the ripples raced along
+        mesh.normals = Enumerable.Repeat(Vector3.up, 8).ToArray();
+        mesh.triangles = Enumerable.Range(0, 4).SelectMany(i =>
+        {
+            int next = (i + 1) % 4;
+            return new[] { i, next, 4 + next, i, 4 + next, 4 + i };
+        }).ToArray();
         mesh.RecalculateBounds();
         EditorUtility.SetDirty(mesh);
 
         var root = new GameObject($"{biome.Name}_Sea");
         var plane = new GameObject("Sea");
         plane.transform.SetParent(root.transform, false);
-        plane.transform.localPosition = new Vector3(0f, -SeaDepth(ringSink), 0f);
+        plane.transform.localPosition = new Vector3(0f, -SeaDepth, 0f);
         plane.AddComponent<MeshFilter>().sharedMesh = mesh;
         var renderer = plane.AddComponent<MeshRenderer>();
         renderer.sharedMaterial = ocean;
@@ -417,6 +429,7 @@ public static class BiomeKitBuilder
             ocean.CopyPropertiesFromMaterial(result["Liquid"]);
             ocean.SetColor("_DeepColor", BiomeTileSets.Hex(b.OceanDeep));
             ocean.SetColor("_ShallowColor", BiomeTileSets.Hex(b.OceanShallow));
+            ocean.SetFloat("_FlowSpeed", 0.08f);     // Its ripples barely drift: over a whole sea a drift reads as the sea sliding by
             result["Ocean"] = ocean;
         }
         // A forest kit's grass tufts are FloorAlt: they bend too (only small pieces do, so its skirts stay put)

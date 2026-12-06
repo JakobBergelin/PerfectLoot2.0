@@ -42,7 +42,7 @@ MonoBehaviour:
     EdgeIds: 
     MaxSlope: 20
     InWater: 0
-    TriggerRadius: 14
+    TriggerRadius: 30
     SpawnRadius: 3
     Groups:
     - Weight: 1

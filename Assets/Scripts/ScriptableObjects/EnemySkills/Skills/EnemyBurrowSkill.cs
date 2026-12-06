@@ -18,8 +18,10 @@ namespace EnemySkills
         public float HitForce = 2f;
 
         [Header("Dive")]
-        [Tooltip("Seconds it takes to sink out of sight at the start of the telegraph")]
-        public float DiveTime = 0.35f;
+        [Tooltip("Seconds of the dive at the start of the telegraph: a hop turning toward the spot in its first half, then it sinks head first out of sight (hidden once under)")]
+        public float DiveTime = 0.8f;
+        [Tooltip("Meters it hops up before diving")]
+        public float HopHeight = 0.7f;
         [Tooltip("Meters under the floor while it tunnels")]
         public float Depth = 3f;
 
@@ -33,6 +35,7 @@ namespace EnemySkills
             HitForce = HitForce,
             DiveTime = Mathf.Min(DiveTime, Telegraph.Duration),
             Depth = Depth,
+            HopHeight = HopHeight,
         };
     }
 }

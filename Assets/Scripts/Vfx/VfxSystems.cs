@@ -70,7 +70,7 @@ public partial class VfxSystem : SystemBase
     /// <summary>Seconds a meteor's rock takes to fall in: it's sent down this long before the impact (the prefab's VfxSlide).</summary>
     public const float MeteorFallTime = 0.6f;
     /// <summary>Seconds a Rain of Arrows arrow takes to fall in: sent down this long before it lands (the prefab's VfxSlide).</summary>
-    public const float ArrowFallTime = 0.35f;
+    public const float ArrowFallTime = 0.5f;
 
     const float StatusInterval = 0.4f;
     const int StatusCap = 10;   // Per status and interval, so swarms stay cheap
@@ -320,16 +320,14 @@ public partial class VfxSystem : SystemBase
                     SharedBurst(vfx, VfxType.MeteorRock, EntityManager.GetComponentData<LocalTransform>(e).Position, quaternion.identity);
                     EntityManager.AddComponent<VfxMeteorRock>(e);
                 }
-            // Rain of Arrows: each arrow falling in for the last ArrowFallTime, turned like the rain sweeps (away from its caster)
+            // Rain of Arrows: each arrow falling in for the last ArrowFallTime, all of a volley turned the same way (its aim)
             using (var entities = _fallingArrows.ToEntityArray(Allocator.Temp))
                 foreach (var e in entities)
                 {
-                    if (EntityManager.GetComponentData<ArrowRainStrike>(e).Delay > ArrowFallTime) continue;
+                    var arrow = EntityManager.GetComponentData<ArrowRainStrike>(e);
+                    if (arrow.Delay > ArrowFallTime) continue;
                     var at = EntityManager.GetComponentData<LocalTransform>(e).Position;
-                    var caster = EntityManager.GetComponentData<Source>(e).Entity;
-                    var away = EntityManager.HasComponent<LocalTransform>(caster) ? at - EntityManager.GetComponentData<LocalTransform>(caster).Position : new float3(0f, 0f, 1f);
-                    away.y = 0f;
-                    SharedBurst(vfx, VfxType.ArrowRainFall, at, quaternion.LookRotationSafe(math.normalizesafe(away, new float3(0f, 0f, 1f)), math.up()));
+                    SharedBurst(vfx, VfxType.ArrowRainFall, at, quaternion.LookRotationSafe(math.normalizesafe(arrow.Direction, new float3(0f, 0f, 1f)), math.up()));
                     EntityManager.AddComponent<VfxArrowFalling>(e);
                 }
             // ...and the burning ground it leaves

@@ -31,6 +31,7 @@ public static class BrightwaterHollowSetup
     const string TemplateDungeon = "Assets/Data/Dungeons/TestKillBoss.asset";
     const string PlacementsPath = "Assets/Data/Level/Biomes/BrightwaterHollow/BrightwaterHollowPlacements.asset";
     const float PlacementsFrom = 140f;      // Meters from the start: just past the last hand-placed encounter (Mixed 2)
+    const float TriggerRadius = TidewrackDunesSetup.TriggerRadius;     // Groups spawn beyond the camera's view
 
     public const int Width = 18, Height = 58;
     static readonly Vector2Int Start = new Vector2Int(9, 3);
@@ -130,13 +131,13 @@ public static class BrightwaterHollowSetup
             new PlacementRule
             {
                 Name = "Rimecroakers", Kind = PlacementKind.EnemySpawner, InWater = true, Spacing = 22f, ClearRadius = 1.5f,
-                MinDistanceFromStart = PlacementsFrom, MaxSlope = 20f, TriggerRadius = 18f, SpawnRadius = 2f,
+                MinDistanceFromStart = PlacementsFrom, MaxSlope = 20f, TriggerRadius = TriggerRadius, SpawnRadius = 2f,
                 Groups = new List<PlacementEnemyGroup> { Group(2f, ("Rimecroaker", 2)), Group(1f, ("Rimecroaker", 3)) },
             },
             new PlacementRule
             {
                 Name = "Mixed encounters", Kind = PlacementKind.EnemySpawner, Spacing = 22f, ClearRadius = 2f,
-                MinDistanceFromStart = PlacementsFrom, MaxSlope = 20f, TriggerRadius = 14f, SpawnRadius = 3f,
+                MinDistanceFromStart = PlacementsFrom, MaxSlope = 20f, TriggerRadius = TriggerRadius, SpawnRadius = 3f,
                 Groups = new List<PlacementEnemyGroup>
                 {
                     Group(1f, ("Puffshroom", 2), ("Slime", 2)),
@@ -195,14 +196,14 @@ public static class BrightwaterHollowSetup
         // The start clearing
         Rect(layout, 6, 1, 12, 6, Floor);
 
-        // The first half's encounters, in the order they're met (trigger radius in meters: they wake as the player gets close), each on a
+        // The first half's encounters, in the order they're met (they spawn TriggerRadius meters away, out of sight), each on a
         // patch of walkable ground so they never stand in a tree wall
         layout.EnemySpawners.Clear();
         layout.Prefabs.Clear();
-        Spawner(layout, 9, 7, 16f, 1f, ("Slime", 1));                              // A lone Slime: melee, and it splits
-        Spawner(layout, 9, 19, 14f, 3f, ("Puffshroom", 3));                        // Step out of the puddles
-        Spawner(layout, 9, 24, 14f, 3f, ("Slime", 3));                             // Mixed 1: a pack of Slimes
-        Spawner(layout, 9, 29, 14f, 3.5f, ("Puffshroom", 2), ("Slime", 2));        // Mixed 2: Puffshrooms among Slimes
+        Spawner(layout, 9, 7, TriggerRadius, 1f, ("Slime", 1));                              // A lone Slime: melee, and it splits
+        Spawner(layout, 9, 19, TriggerRadius, 3f, ("Puffshroom", 3));                        // Step out of the puddles
+        Spawner(layout, 9, 24, TriggerRadius, 3f, ("Slime", 3));                             // Mixed 1: a pack of Slimes
+        Spawner(layout, 9, 29, TriggerRadius, 3.5f, ("Puffshroom", 2), ("Slime", 2));        // Mixed 2: Puffshrooms among Slimes
         // The second half: the placement set (BuildPlacements)
         foreach (var spawner in layout.EnemySpawners)
             for (int y = spawner.Cell.y; y <= spawner.Cell.y + 1; y++)
@@ -210,8 +211,8 @@ public static class BrightwaterHollowSetup
                     layout.SetCornerRule(x, y, WfcCornerRule.Walkable);
         // Rimecroakers in the first river (ranged, cold): in its water, either side of the bridge (River cells 4-6 and 9-15
         // of its row 1 are water). Added after the walkable patches, which would fill the river in
-        Spawner(layout, 6, 11, 20f, 1f, ("Rimecroaker", 1));
-        Spawner(layout, 12, 11, 20f, 1f, ("Rimecroaker", 1));
+        Spawner(layout, 6, 11, TriggerRadius + 5f, 1f, ("Rimecroaker", 1));      // Ranged: up a little sooner
+        Spawner(layout, 12, 11, TriggerRadius + 5f, 1f, ("Rimecroaker", 1));
         layout.Prefabs.Add(new LevelLayoutAuthoring.PlacedPrefab
         {
             Cell = BossCell, Prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BossSpawnPrefab), ForceWalkable = true, ReservedRadius = 6f,

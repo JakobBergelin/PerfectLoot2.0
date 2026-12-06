@@ -81,6 +81,7 @@ public partial struct RainOfArrowsSystem : ISystem
                         Delay = landing + random.NextFloat(0f, 0.08f),
                         Damage = math.max(0f, weaponDamage * r.WeaponDamageMultiplier),
                         Radius = r.ArrowRadius,
+                        Direction = new float3(forward.x, 0f, forward.y),
                     });
                     commandBuffer.AddComponent(strike, new Source { Entity = entity });
                 }

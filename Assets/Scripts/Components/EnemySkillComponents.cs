@@ -75,6 +75,9 @@ public struct EnemySkillSlot : IBufferElementData
     public bool NeedsLineOfSight;
     public float TurnSpeed;
     public float FacingAngle;
+    public float AimSpread;         // Meters the spot lands from the target at most
+    public float CooldownJitter;    // Share each cooldown varies by; the first one is up to this share of Cooldown
+    public bool Started;            // Its first cooldown is set (the jittered wait after spawning)
     public EnemySkillConditions Conditions;
     public EnemyTelegraph Telegraph;
 }
@@ -87,7 +90,7 @@ public struct EnemySkillCast : IComponentData
     public int CastId;          // New for every cast, so a marker knows it belongs to this one
     public float TimeRemaining;
     public float Duration;
-    public float3 Position;     // Where the target was when the cast started
+    public float3 Position;     // Where the target was when the cast started (within the skill's AimSpread)
     public float3 Direction;    // Flat, toward Position
 }
 

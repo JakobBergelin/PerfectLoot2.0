@@ -84,6 +84,7 @@ public static class BiomeTileSets
         // A beach kit's open sea (its Ocean slot, the same water shader as the shallows): deep and shallow colors. A biome
         // with a sea gets a sea to the horizon as its backdrop instead of mist (BiomeKitBuilder.SaveSea). Null for others.
         public string OceanDeep, OceanShallow;
+        public float SeaOpening;     // Half the width, in meters, of the sea plane's hole for the level: one cell in from its edge, inside the ocean
     }
 
     public static readonly Biome[] All =
@@ -161,6 +162,7 @@ public static class BiomeTileSets
         new Biome
         {
             Name = "TidewrackDunes", TestScene = "TidewrackDunes", LiquidFactor = 1f, SwimHeight = -0.23f,
+            SeaOpening = 60f,     // Its 26-cell level reaches 65 m from the center: the sea plane covers the outer cell of ocean and beyond
             CanopyShade = 0.25f, Mist = "#D6EEEA", MistIntensity = 0.35f, Toning = 0.3f, TiltShift = 4f, InkEdges = 0.85f,
             AmbientGraph = "Assets/Data/Vfx/Graphs/TidewrackDunes_Ambient.vfx",
             Decals = DecalBuilder.TidewrackSet,

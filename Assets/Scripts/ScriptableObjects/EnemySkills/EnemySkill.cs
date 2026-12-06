@@ -32,6 +32,13 @@ namespace EnemySkills
         public float TurnSpeed = 360f;
         [Tooltip("Used only once it faces within this many degrees of the target")]
         public float FacingAngle = 60f;
+        [Tooltip("Meters its spot lands from the target at most (random each cast), so a group doesn't all hit the same spot")]
+        public float AimSpread;
+
+        [Header("Variation")]
+        [Tooltip("Each cooldown is up to this share longer or shorter (random), and the first one after spawning up to this share " +
+                 "of Cooldown, so a group falls out of step")]
+        [Range(0f, 1f)] public float CooldownJitter;
 
         [Header("Telegraph")]
         public EnemyTelegraph Telegraph;
@@ -55,6 +62,8 @@ namespace EnemySkills
             NeedsLineOfSight = NeedsLineOfSight,
             TurnSpeed = TurnSpeed,
             FacingAngle = FacingAngle,
+            AimSpread = AimSpread,
+            CooldownJitter = CooldownJitter,
             Conditions = Conditions,
             Telegraph = Telegraph,
         };

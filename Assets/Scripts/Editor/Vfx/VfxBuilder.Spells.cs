@@ -570,12 +570,15 @@ public static partial class VfxBuilder
             return Save(root);
         }
 
-        // One of Rain of Arrows' arrows: it drops in steeply from up and behind (the root faces the way the rain sweeps)
-        // for VfxSystem.ArrowFallTime, sticks in the floor for a moment and kicks up a little dust as it lands
+        // One of Rain of Arrows' arrows: it falls in at 45° from the right of the aim (the root faces the way the rain
+        // sweeps) for VfxSystem.ArrowFallTime, sticks in the floor for a moment and kicks up a little dust as it lands
+        /// <summary>Where a Rain of Arrows arrow starts, from its landing spot: as far to the side as up, so 45°.</summary>
+        public static readonly Vector3 ArrowRainFrom = new Vector3(12f, 12f, 0f);   // High enough to start out of the camera's view
+
         public static GameObject ArrowRainFall()
         {
             var root = Root_("VFX_ArrowRainFall", VfxSystem.ArrowFallTime + 0.6f, out var instance);
-            var from = new Vector3(0f, 7f, -2.5f);
+            var from = ArrowRainFrom;
             var fall = new GameObject("Fall");
             fall.transform.SetParent(root.transform, false);
             fall.transform.localPosition = new Vector3(0f, Ground + 0.3f, 0f);

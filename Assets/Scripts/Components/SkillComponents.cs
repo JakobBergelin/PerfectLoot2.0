@@ -1217,4 +1217,5 @@ public struct ArrowRainStrike : IComponentData
     public float Delay;                 // Seconds left until it lands
     public float Damage;                // Weapon damage × multiplier, rolled at the cast
     public float Radius;
+    public float3 Direction;            // The cast's aim on the ground plane: every arrow of a volley falls in turned the same way
 }

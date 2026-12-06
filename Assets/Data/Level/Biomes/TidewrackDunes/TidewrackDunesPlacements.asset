@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d86a7351c0048a1ba403da68a2e7ee7, type: 3}
+  m_Name: TidewrackDunesPlacements
+  m_EditorClassIdentifier: Assembly-CSharp::LevelGeneration.LevelPlacementSet
+  Rules:
+  - Name: Beach encounters
+    Kind: 1
+    Spacing: 11
+    ClearRadius: 1.5
+    MinDistanceFromStart: 25
+    Prefab: {fileID: 0}
+    EdgeIds: 
+    MaxSlope: 25
+    InWater: 0
+    TriggerRadius: 30
+    SpawnRadius: 3.5
+    Groups:
+    - Weight: 1
+      Enemies:
+      - Definition: {fileID: 11400000, guid: 25eb34f5b1895224c9fa85ac5918be2b, type: 2}
+        Count: 3
+      - Definition: {fileID: 11400000, guid: c56bd56d12c9fb446bb5c9e9bdd6d56a, type: 2}
+        Count: 1
+    - Weight: 1
+      Enemies:
+      - Definition: {fileID: 11400000, guid: 77ffca69843718d4786240aa4f8db024, type: 2}
+        Count: 2
+      - Definition: {fileID: 11400000, guid: 25eb34f5b1895224c9fa85ac5918be2b, type: 2}
+        Count: 2
+    - Weight: 1
+      Enemies:
+      - Definition: {fileID: 11400000, guid: 77ffca69843718d4786240aa4f8db024, type: 2}
+        Count: 1
+      - Definition: {fileID: 11400000, guid: 017511931b8e81744a14815254e00714, type: 2}
+        Count: 2
+      - Definition: {fileID: 11400000, guid: 25eb34f5b1895224c9fa85ac5918be2b, type: 2}
+        Count: 1
+    - Weight: 1
+      Enemies:
+      - Definition: {fileID: 11400000, guid: 017511931b8e81744a14815254e00714, type: 2}
+        Count: 3
+    - Weight: 1
+      Enemies:
+      - Definition: {fileID: 11400000, guid: 017511931b8e81744a14815254e00714, type: 2}
+        Count: 2
+      - Definition: {fileID: 11400000, guid: 77ffca69843718d4786240aa4f8db024, type: 2}
+        Count: 1
+    - Weight: 0.5
+      Enemies:
+      - Definition: {fileID: 11400000, guid: c56bd56d12c9fb446bb5c9e9bdd6d56a, type: 2}
+        Count: 3
+      - Definition: {fileID: 11400000, guid: 25eb34f5b1895224c9fa85ac5918be2b, type: 2}
+        Count: 1

@@ -136,9 +136,14 @@ MeshRenderer:
   - {fileID: 2100000, guid: eef34581c249e884aba61e24818b30a7, type: 2}
   - {fileID: 2100000, guid: 0cac646a6d2a85f42887e15121cac7a3, type: 2}
   - {fileID: 2100000, guid: 9755ca1f033f9524f9048a70ee3db654, type: 2}
+  - {fileID: 2100000, guid: 4552247860268ad42ac39c6274025b94, type: 2}
   - {fileID: 2100000, guid: 53f1559cf2fd4d2428de652dfc25fcec, type: 2}
   - {fileID: 2100000, guid: 34d84cfe91bf05f40a3eeedc8ad46ce3, type: 2}
   - {fileID: 2100000, guid: ed8cce2b49e4a8b4c861ffcebafe8c96, type: 2}
+  - {fileID: 2100000, guid: 3d5385342bee9f645a756be4669319ca, type: 2}
+  - {fileID: 2100000, guid: fd2e7a6579204624e8b71d2b3e895050, type: 2}
+  - {fileID: 2100000, guid: 520628e6ce1f0fc4e8d98ec1802c3f10, type: 2}
+  - {fileID: 2100000, guid: 02a6ba4f13059c54f89452ebd516b8c2, type: 2}
   - {fileID: 2100000, guid: 3a541529eab1af6419ceb71d4193e4b6, type: 2}
   - {fileID: 2100000, guid: 034e8a582d383a941adc4c4391882ca7, type: 2}
   m_StaticBatchInfo:

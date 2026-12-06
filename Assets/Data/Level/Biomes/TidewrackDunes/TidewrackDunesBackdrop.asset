@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5e709ab3427a2b489fb353e7eaa8bfb, type: 3}
   m_Name: TidewrackDunesBackdrop
   m_EditorClassIdentifier: Assembly-CSharp::LevelGeneration.LevelBackdrop
-  RingSink: 2.2
+  RingSink: 0
   AbyssColor: {r: 0.16470589, g: 0.47058824, b: 0.59607846, a: 1}
   FadeStart: 4
   FadeDepth: 30
@@ -26,6 +26,6 @@ MonoBehaviour:
   - {fileID: 1015831882729521195, guid: d6a6d2a009d4f7243b7080a601ce1d13, type: 3}
   PieceCount: 18
   PieceDistance: {x: 10, y: 80}
-  PieceDepth: {x: 2.49, y: 2.49}
+  PieceDepth: {x: 0.24, y: 0.24}
   PieceScale: {x: 0.8, y: 1.6}
   PieceSpacing: 18

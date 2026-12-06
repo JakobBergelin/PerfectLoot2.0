@@ -32,7 +32,7 @@ BH_Floor_Path_D|FloorAlt,Floor,Path,Cliff
 BH_Floor_Rock_1|FloorAlt,Floor,Undergrowth,Bush,Cliff,Birch,CanopyLight
 BH_Floor_Rock_2|FloorAlt,Floor,Undergrowth,Bush,Cliff,Birch,CanopyLight,Trunk,Canopy
 BH_Floor_Rock_3|FloorAlt,Floor,Undergrowth,Bush,Cliff,Trunk,Canopy,CanopyLight,CanopyWarm,Birch
-BH_Floor_Rock_D|FloorAlt,Floor,Undergrowth,Bush,Cliff,Trunk,Canopy,Birch,CanopyLight
+BH_Floor_Rock_D|FloorAlt,Floor,Undergrowth,Bush,Cliff,Trunk,Canopy,CanopyLight,Birch
 BH_Lake|FloorAlt,Floor,Bank,Liquid,Accent,Flower,Cliff
 BH_Liquid|Bank,Liquid
 BH_Liquid_Bridge_1|Bridge,Bank,Liquid,Rope

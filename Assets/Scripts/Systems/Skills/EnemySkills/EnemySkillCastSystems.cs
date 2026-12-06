@@ -55,9 +55,17 @@ public partial struct EnemySkillCastSystem : ISystem
             var unitPosition = hasTarget ? SystemAPI.GetComponent<LocalTransform>(unit).Position : float3.zero;
             float distance = math.distance(unitPosition.xz, transform.ValueRO.Position.xz);
 
+            // Each enemy's own dice, new every frame
+            var random = Random.CreateFromIndex(math.hash(new int4(entity.Index, entity.Version, cast.CastId, (int)(SystemAPI.Time.ElapsedTime * 1000.0))));
             for (int i = 0; i < slots.Length; i++)
             {
                 ref var slot = ref slots.ElementAt(i);
+                if (!slot.Started)
+                {
+                    // Out of step from the start: a group spawned together doesn't use it all at once
+                    slot.Started = true;
+                    slot.CooldownRemaining = slot.Cooldown * slot.CooldownJitter * random.NextFloat();
+                }
                 bool inRange = hasTarget && !preventsActions && distance >= slot.MinRange && distance <= slot.MaxRange;
                 if (slot.CooldownOnlyInRange && !inRange) slot.CooldownRemaining = slot.Cooldown;
                 else slot.CooldownRemaining -= deltaTime * (slot.CooldownUsesAttackSpeed ? stats.ValueRO.Value.AttackSpeed : 1f);
@@ -94,12 +102,19 @@ public partial struct EnemySkillCastSystem : ISystem
                 var direction = math.normalizesafe(new float3(unitPosition.x - position.x, 0f, unitPosition.z - position.z), math.forward(transform.ValueRO.Rotation));
                 if (!TurnToward(ref transform.ValueRW, direction, slot.TurnSpeed, slot.FacingAngle, deltaTime)) break;
 
-                slots.ElementAt(i).CooldownRemaining = slot.Cooldown;
+                slots.ElementAt(i).CooldownRemaining = slot.Cooldown * (1f + slot.CooldownJitter * random.NextFloat(-1f, 1f));
                 if (cost > 0f) SystemAPI.GetBuffer<ResourceChanger>(entity).Add(new ResourceChanger { Value = -cost });
+                // Its spot: the target's, or somewhere near it
+                var aim = unitPosition;
+                if (slot.AimSpread > 0f)
+                {
+                    var offset = random.NextFloat2Direction() * slot.AimSpread * math.sqrt(random.NextFloat());
+                    aim += new float3(offset.x, 0f, offset.y);
+                }
 
                 if (slot.Telegraph.Shape == TelegraphShape.None)
                 {
-                    Fire(fires, ref npc.ValueRW, slot.Type, unitPosition, direction);
+                    Fire(fires, ref npc.ValueRW, slot.Type, aim, direction);
                     break;
                 }
 
@@ -108,13 +123,13 @@ public partial struct EnemySkillCastSystem : ISystem
                 cast.CastId++;
                 cast.Duration = math.max(slot.Telegraph.Duration, 0.01f);
                 cast.TimeRemaining = cast.Duration;
-                cast.Position = unitPosition;
+                cast.Position = aim;
                 cast.Direction = direction;
                 npc.ValueRW.IsCasting = true;
                 // Companions' telegraphs aren't shown: they're only a warning for players
                 if (markerPrefab != Entity.Null && !companions.HasComponent(entity))
                 {
-                    var origin = slot.Telegraph.Shape == TelegraphShape.Circle && !slot.Telegraph.OnSelf ? unitPosition : position;
+                    var origin = slot.Telegraph.Shape == TelegraphShape.Circle && !slot.Telegraph.OnSelf ? aim : position;
                     TelegraphUtil.Spawn(commandBuffer, markerPrefab, slot.Telegraph, entity, cast.CastId, TelegraphUtil.OnGround(physics, origin), direction);
                 }
                 break;
