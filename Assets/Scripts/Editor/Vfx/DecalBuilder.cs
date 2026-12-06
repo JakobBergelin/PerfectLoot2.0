@@ -14,6 +14,7 @@ public static class DecalBuilder
 {
     const string Root = "Assets/Data/Vfx/Decals";
     public const string BrightwaterSet = "Assets/Data/Level/Biomes/BrightwaterHollow/BrightwaterHollow_Decals.asset";
+    public const string TidewrackSet = "Assets/Data/Level/Biomes/TidewrackDunes/TidewrackDunes_Decals.asset";
     const string SlimePrefab = "Assets/Prefabs/Enemies/EN_Slime_Visuals.prefab";
 
     [MenuItem("Tools/VFX/Build Decals")]
@@ -28,20 +29,26 @@ public static class DecalBuilder
         Material("Frost", Frost);
         var slime = Material("Slime", Slime);
 
-        var set = AssetDatabase.LoadAssetAtPath<LevelDecalSet>(BrightwaterSet);
-        if (set == null)
-        {
-            set = ScriptableObject.CreateInstance<LevelDecalSet>();
-            AssetDatabase.CreateAsset(set, BrightwaterSet);
-        }
-        set.Decals = new List<LevelDecalSet.Decal>
+        DecalSet(BrightwaterSet, new List<LevelDecalSet.Decal>
         {
             new() { Material = moss, Spot = LevelDecalSet.Spot.ForestEdge, Count = 70, Size = new Vector2(1.6f, 3.2f) },
             new() { Material = leaves, Spot = LevelDecalSet.Spot.ForestEdge, Count = 55, Size = new Vector2(1.2f, 2.2f) },
             new() { Material = mud, Spot = LevelDecalSet.Spot.Shore, Count = 40, Size = new Vector2(1.6f, 3f) },
             new() { Material = flowers, Spot = LevelDecalSet.Spot.Open, Count = 30, Size = new Vector2(0.9f, 1.5f) },
-        };
-        EditorUtility.SetDirty(set);
+        });
+
+        // The beach: wet sand and washed-up seaweed by the water, shells on the open sand, dry palm fronds by the groves
+        var wetSand = Material("WetSand", WetSand);
+        var seaweed = Material("Seaweed", Seaweed);
+        var shells = Material("Shells", Shells);
+        var fronds = Material("Fronds", Fronds);
+        DecalSet(TidewrackSet, new List<LevelDecalSet.Decal>
+        {
+            new() { Material = wetSand, Spot = LevelDecalSet.Spot.Shore, Count = 45, Size = new Vector2(1.8f, 3.4f) },
+            new() { Material = seaweed, Spot = LevelDecalSet.Spot.Shore, Count = 30, Size = new Vector2(1.0f, 1.8f) },
+            new() { Material = shells, Spot = LevelDecalSet.Spot.Open, Count = 35, Size = new Vector2(0.8f, 1.4f) },
+            new() { Material = fronds, Spot = LevelDecalSet.Spot.ForestEdge, Count = 50, Size = new Vector2(1.4f, 2.4f) },
+        });
 
         // The slimes' trail
         var root = PrefabUtility.LoadPrefabContents(SlimePrefab);
@@ -54,6 +61,19 @@ public static class DecalBuilder
         AttachToEffects();
         AssetDatabase.SaveAssets();
         Debug.Log("Decals built");
+    }
+
+    // A biome's decal set: the same asset on rebuilds (scenes keep it), its decals replaced
+    static void DecalSet(string path, List<LevelDecalSet.Decal> decals)
+    {
+        var set = AssetDatabase.LoadAssetAtPath<LevelDecalSet>(path);
+        if (set == null)
+        {
+            set = ScriptableObject.CreateInstance<LevelDecalSet>();
+            AssetDatabase.CreateAsset(set, path);
+        }
+        set.Decals = decals;
+        EditorUtility.SetDirty(set);
     }
 
     /// <summary>The marks effects leave on the ground (VfxInstance.GroundMark), on their prefabs.</summary>
@@ -256,5 +276,73 @@ public static class DecalBuilder
         var sheen = new Vector2(p.x + 0.18f, p.y - 0.2f);
         var color = sheen.magnitude < 0.09f || (sheen + new Vector2(-0.16f, 0.05f)).magnitude < 0.05f ? Hex("#E6FFF0", 0.95f) : Hex("#3F8F66", 0.72f);
         return With(color, Edge(d));
+    }
+
+    // ---------- the beach (Tidewrack Dunes) ----------
+
+    // Wet sand: a damp patch a shade darker than the sand, darkest in the middle
+    static Color WetSand(Vector2 p, System.Random r)
+    {
+        var blobs = Circles(r, 7, 0.45f, new Vector2(0.25f, 0.42f));
+        float d = Inside(p, blobs, out _);
+        if (d > 0.01f) return Color.clear;
+        var color = d < -0.14f ? Hex("#A88C5E", 0.55f) : Hex("#B89C6C", 0.45f);
+        return With(color, Edge(d));
+    }
+
+    // Seaweed: a washed-up tangle of wavy olive and brown strands
+    static Color Seaweed(Vector2 p, System.Random r)
+    {
+        var strands = Circles(r, 9, 0.45f, new Vector2(0f, 1f));
+        string[] colors = { "#56633A", "#4A5832", "#6E5E36" };
+        for (int i = 0; i < strands.Count; i++)
+        {
+            float angle = strands[i].z * 6.283f;
+            var q = p - (Vector2)strands[i];
+            q = new Vector2(q.x * Mathf.Cos(angle) + q.y * Mathf.Sin(angle), -q.x * Mathf.Sin(angle) + q.y * Mathf.Cos(angle));
+            if (Mathf.Abs(q.x) > 0.42f) continue;
+            float wave = Mathf.Sin(q.x * 14f + i) * 0.05f;
+            float d = Mathf.Abs(q.y - wave) - 0.03f * (1f - Mathf.Abs(q.x) / 0.42f) - 0.008f;
+            if (d < 0.01f) return With(Hex(colors[i % colors.Length], 0.92f), Edge(d));
+        }
+        return Color.clear;
+    }
+
+    // Shells: a few small scallop fans (off-white and the biome's rose) and grey pebbles
+    static Color Shells(Vector2 p, System.Random r)
+    {
+        var spots = Circles(r, 9, 0.7f, new Vector2(0f, 1f));
+        for (int i = 0; i < spots.Count; i++)
+        {
+            var q = p - (Vector2)spots[i];
+            float size = 0.06f + spots[i].z * 0.05f;
+            if (q.magnitude > size * 1.3f) continue;
+            if (Hash(i) < 0.35f) return With(Hex("#A39A8C", 0.95f), Edge(q.magnitude - size * 0.8f));     // Pebble
+            // A fan: the top half of a circle, ribbed
+            float angle = Mathf.Atan2(q.y, q.x) - spots[i].z * 6.283f;
+            q = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * q.magnitude;
+            if (q.y < -size * 0.2f || q.magnitude > size) continue;
+            bool rib = Mathf.Sin(Mathf.Atan2(q.y, q.x) * 9f) > 0.6f;
+            var color = Hash(i + 7) < 0.6f ? Hex(rib ? "#E2D6C0" : "#F6ECD8", 1f) : Hex(rib ? "#D87896" : "#EE88A6", 1f);
+            return With(color, Edge(q.magnitude - size));
+        }
+        return Color.clear;
+    }
+
+    // Fallen palm fronds: long pointed leaves, dried tan and a faded green
+    static Color Fronds(Vector2 p, System.Random r)
+    {
+        var spots = Circles(r, 5, 0.5f, new Vector2(0f, 1f));
+        string[] colors = { "#B8A060", "#A89050", "#8EA86A" };
+        for (int i = 0; i < spots.Count; i++)
+        {
+            float angle = spots[i].z * 6.283f;
+            var q = p - (Vector2)spots[i];
+            q = new Vector2(q.x * Mathf.Cos(angle) + q.y * Mathf.Sin(angle), -q.x * Mathf.Sin(angle) + q.y * Mathf.Cos(angle)) / 0.12f;
+            q.x *= 0.3f;     // Long and thin
+            float body = Mathf.Max((q - new Vector2(0.55f, 0f)).magnitude, (q + new Vector2(0.55f, 0f)).magnitude) - 1.15f;
+            if (body < 0.02f) return With(Hex(colors[i % colors.Length], 0.95f), Edge(body * 0.12f));
+        }
+        return Color.clear;
     }
 }

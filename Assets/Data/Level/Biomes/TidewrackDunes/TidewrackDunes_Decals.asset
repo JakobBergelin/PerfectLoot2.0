@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffdfe6c27b60d3d4085c25bd1c7c071b, type: 3}
+  m_Name: TidewrackDunes_Decals
+  m_EditorClassIdentifier: Assembly-CSharp::LevelGeneration.LevelDecalSet
+  Decals:
+  - Material: {fileID: 2100000, guid: 1d3d6de6b089ae5499c2bc40d62adef4, type: 2}
+    Spot: 1
+    Count: 45
+    Size: {x: 1.8, y: 3.4}
+  - Material: {fileID: 2100000, guid: de4b7ca67b2744d40b3561e1708bd9d8, type: 2}
+    Spot: 1
+    Count: 30
+    Size: {x: 1, y: 1.8}
+  - Material: {fileID: 2100000, guid: c099fdc9dca54594a9944707f6926741, type: 2}
+    Spot: 2
+    Count: 35
+    Size: {x: 0.8, y: 1.4}
+  - Material: {fileID: 2100000, guid: 78564cd18a0c5a34b887b6fd70645472, type: 2}
+    Spot: 0
+    Count: 50
+    Size: {x: 1.4, y: 2.4}

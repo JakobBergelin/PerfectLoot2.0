@@ -112,14 +112,25 @@ public static class BiomeKitBuilder
 
         string path = $"{folder}/{biome.Name}Backdrop.asset";
         var backdrop = AssetDatabase.LoadAssetAtPath<LevelBackdrop>(path);
+        bool sea = biome.OceanDeep != null;
         if (backdrop == null)
         {
             backdrop = ScriptableObject.CreateInstance<LevelBackdrop>();
+            if (sea)
+            {
+                // A sea to the horizon: the ring of open sea tiles bends down a little to the sea plane, and the islands
+                // and sea stacks out on it stand on it (pl_backdrop's beach pieces have their pivot at the waterline)
+                backdrop.RingSink = SeaSink;
+                backdrop.FadeStart = 4f;
+                backdrop.PieceDepth = Vector2.one * SeaDepth(SeaSink);
+                backdrop.PieceCount = 18;
+                backdrop.PieceSpacing = 18f;
+            }
             AssetDatabase.CreateAsset(backdrop, path);
         }
         // The chasm's fog: the drop, the sunk ring and the sky below the horizon all become this one color
         backdrop.AbyssColor = BiomeTileSets.Hex(biome.ChasmFog ?? biome.Fog);
-        backdrop.Mist = SaveMist(biome, folder);
+        backdrop.Mist = sea ? SaveSea(biome, folder, materials["Ocean"], backdrop.RingSink) : SaveMist(biome, folder);
         backdrop.Pieces = pieces;
         EditorUtility.SetDirty(backdrop);
         return backdrop;
@@ -133,13 +144,17 @@ public static class BiomeKitBuilder
     {
         ["CritterFur"] = "#A8683E", ["CritterFurLight"] = "#E8D2B0", ["CritterFurGrey"] = "#8C7A68", ["CritterFeather"] = "#5A6EA8",
         ["CritterFeatherLight"] = "#E8C8A0", ["CritterBeak"] = "#D8A040", ["CritterEye"] = "#151018", ["CritterFish"] = "#1E4E62",
+        ["CritterShell"] = "#D06A5C", ["CritterShellLight"] = "#F0C8A8", ["CritterGull"] = "#EEF0EC", ["CritterGullGrey"] = "#9AA6B0",
     };
     static readonly (string Name, AmbientLifeSet.Kind Kind, int Count, float Flee, float Speed, float Height, Vector2 Scale)[] CritterDefaults =
     {
         ("Critter_Squirrel", AmbientLifeSet.Kind.Darter, 10, 4f, 1.6f, 0f, new Vector2(1.3f, 1.7f)),
         ("Critter_Rabbit", AmbientLifeSet.Kind.Darter, 8, 5f, 1.8f, 0f, new Vector2(1.2f, 1.5f)),
         ("Critter_Bird", AmbientLifeSet.Kind.Flyer, 12, 5f, 1f, 0f, new Vector2(1.4f, 1.8f)),
-        ("Critter_Fish", AmbientLifeSet.Kind.Swimmer, 14, 3f, 0.5f, -0.43f, new Vector2(1.5f, 2.2f)),
+        ("Critter_Fish", AmbientLifeSet.Kind.Swimmer, 14, 3f, 0.5f, 0f, new Vector2(1.5f, 2.2f)),     // At the biome's SwimHeight
+        // The beach's: crabs scuttle along the groves and the sea, gulls sit on the open sand
+        ("Critter_Crab", AmbientLifeSet.Kind.Darter, 14, 3.5f, 1.4f, 0f, new Vector2(1.4f, 1.9f)),
+        ("Critter_Gull", AmbientLifeSet.Kind.Flyer, 10, 6f, 1.2f, 0f, new Vector2(1.3f, 1.6f)),
     };
 
     /// <summary>
@@ -184,7 +199,8 @@ public static class BiomeKitBuilder
             set = ScriptableObject.CreateInstance<AmbientLifeSet>();
             set.Creatures = CritterDefaults.Where(d => prefabs.ContainsKey(d.Name)).Select(d => new AmbientLifeSet.Creature
             {
-                Prefab = prefabs[d.Name], Kind = d.Kind, Count = d.Count, FleeRadius = d.Flee, Speed = d.Speed, Height = d.Height, Scale = d.Scale,
+                Prefab = prefabs[d.Name], Kind = d.Kind, Count = d.Count, FleeRadius = d.Flee, Speed = d.Speed, Scale = d.Scale,
+                Height = d.Kind == AmbientLifeSet.Kind.Swimmer ? biome.SwimHeight : d.Height,
             }).ToArray();
             AssetDatabase.CreateAsset(set, path);
         }
@@ -238,6 +254,48 @@ public static class BiomeKitBuilder
             renderer.receiveShadows = false;
         }
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{folder}/Backdrop/{biome.Name}_Mist.prefab");
+        Object.DestroyImmediate(root);
+        return prefab;
+    }
+
+    const float SeaSink = 2.2f;         // Meters the ring of open sea bends down by its outer edge, to the sea plane
+    const float SeaSurface = -0.26f;    // The kit's ocean surface under the ground (pl_wfc_kit ocean_surface)
+    // Meters under the level's ground of the sea plane, just under where the sunk ring of open sea ends
+    static float SeaDepth(float ringSink) => -SeaSurface + ringSink + 0.03f;
+
+    /// <summary>
+    /// A beach biome's sea to the horizon, in the backdrop's Mist place (spawned once at the level's center): one big plane
+    /// of the ocean's material just under where the sunk ring of open sea tiles ends, so the sea runs on past it. Its
+    /// UV.x (the water shader's meters from the shore) is far out everywhere, so it has no shore foam.
+    /// </summary>
+    static GameObject SaveSea(BiomeTileSets.Biome biome, string folder, Material ocean, float ringSink)
+    {
+        string meshPath = $"{folder}/Backdrop/{biome.Name}_Sea.asset";
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+        if (mesh == null)
+        {
+            mesh = new Mesh();
+            AssetDatabase.CreateAsset(mesh, meshPath);
+        }
+        float half = MistSize / 2f;
+        mesh.Clear();
+        mesh.name = biome.Name + "_Sea";
+        mesh.vertices = new[] { new Vector3(-half, 0f, -half), new Vector3(-half, 0f, half), new Vector3(half, 0f, half), new Vector3(half, 0f, -half) };
+        mesh.uv = Enumerable.Repeat(new Vector2(100f, 0f), 4).ToArray();
+        mesh.normals = Enumerable.Repeat(Vector3.up, 4).ToArray();
+        mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+        mesh.RecalculateBounds();
+        EditorUtility.SetDirty(mesh);
+
+        var root = new GameObject($"{biome.Name}_Sea");
+        var plane = new GameObject("Sea");
+        plane.transform.SetParent(root.transform, false);
+        plane.transform.localPosition = new Vector3(0f, -SeaDepth(ringSink), 0f);
+        plane.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var renderer = plane.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial = ocean;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        var prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{folder}/Backdrop/{biome.Name}_Sea.prefab");
         Object.DestroyImmediate(root);
         return prefab;
     }
@@ -346,6 +404,21 @@ public static class BiomeKitBuilder
         Slot("Bush", b.Bush, sway: 0.05f, bendHeight: 1f);
         Slot("Undergrowth", b.Undergrowth, ground: true);
         Slot("Rope", b.Rope);
+        // A beach kit's open sea: the shallows' water in the sea's colors (its UV.x is meters from the shore too, so it foams there)
+        if (b.OceanDeep != null)
+        {
+            string path = $"{m}/{b.Name}_Ocean.mat";
+            var ocean = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (ocean == null)
+            {
+                ocean = new Material(result["Liquid"]);
+                AssetDatabase.CreateAsset(ocean, path);
+            }
+            ocean.CopyPropertiesFromMaterial(result["Liquid"]);
+            ocean.SetColor("_DeepColor", BiomeTileSets.Hex(b.OceanDeep));
+            ocean.SetColor("_ShallowColor", BiomeTileSets.Hex(b.OceanShallow));
+            result["Ocean"] = ocean;
+        }
         // A forest kit's grass tufts are FloorAlt: they bend too (only small pieces do, so its skirts stay put)
         result["FloorAlt"].SetFloat("_Bend", b.Bush != null ? 1f : 0f);
         result["FloorAlt"].SetFloat("_BendHeight", 0.3f);
@@ -365,6 +438,7 @@ public static class BiomeKitBuilder
             "Drop" => new Color(0.1f, 0.12f, 0.18f),
             "Liquid" => new Color(0.2f, 0.5f, 0.95f),
             "Bridge" => new Color(0.6f, 0.4f, 0.25f),
+            "Ocean" => new Color(0.08f, 0.25f, 0.55f),
             _ => Color.magenta,
         };
         return c.height > 0f ? Color.Lerp(color, Color.white, 0.35f) : color;

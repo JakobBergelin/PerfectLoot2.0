@@ -5,7 +5,7 @@ water line), facing +Z in Unity (Blender -Y). Material slots are named by part, 
 Usage inside Blender:
     import sys; sys.path.append(r"<repo>/ArtSource/Tools")
     import importlib, pl_critters as C; importlib.reload(C)
-    objects = C.build_critters(collection)
+    objects = C.build_critters(collection)      # or names=["Crab", "Gull", "Fish"] for the beach
     C.export_critters(objects, out_dir)     # FBX per creature and slots.txt for BiomeKitBuilder
 """
 import math, os
@@ -14,7 +14,8 @@ from mathutils import Matrix, Vector, noise
 import pl_wfc_tiles as T
 
 SLOTS = {"Fur": "#A8683E", "FurLight": "#E8D2B0", "FurGrey": "#8C7A68", "Feather": "#5A6EA8", "FeatherLight": "#E8C8A0",
-         "Beak": "#D8A040", "Eye": "#151018", "Fish": "#1E4E62"}
+         "Beak": "#D8A040", "Eye": "#151018", "Fish": "#1E4E62", "Shell": "#D06A5C", "ShellLight": "#F0C8A8", "Gull": "#EEF0EC",
+         "GullGrey": "#9AA6B0"}
 
 
 def materials():
@@ -80,14 +81,39 @@ def fish(b, M):
     b.surface([fin], 0.0, M["Fish"])
 
 
-CRITTERS = [("Squirrel", squirrel), ("Rabbit", rabbit), ("Bird", bird), ("Fish", fish)]
+def crab(b, M):
+    """A beach crab: a wide flat shell, two big claws held forward, little legs and eyes on stalks."""
+    lump(b, 0, 0.0, 0.07, 0.13, 0.09, 0.045, M["Shell"], 1)
+    lump(b, 0, 0.0, 0.045, 0.11, 0.075, 0.03, M["ShellLight"], 2)       # Underside
+    for s in (-1, 1):
+        lump(b, 0.1 * s, 0.1, 0.06, 0.045, 0.06, 0.035, M["Shell"], 3)    # Claws
+        lump(b, 0.13 * s, 0.15, 0.06, 0.03, 0.04, 0.025, M["ShellLight"], 4)
+        for k in range(3): lump(b, 0.15 * s, -0.04 + k * 0.04, 0.03, 0.05, 0.012, 0.012, M["Shell"], 5 + k)   # Legs
+        lump(b, 0.035 * s, 0.07, 0.13, 0.008, 0.008, 0.03, M["Shell"], 8)   # Eye stalks
+    eyes(b, 0.035, 0.07, 0.165, M)
 
 
-def build_critters(coll, prefix="Critter_"):
-    """Every creature in coll, side by side along X. Returns {name: object}."""
+def gull(b, M):
+    """A white gull with grey wings and a yellow beak (bigger than the forest bird)."""
+    lump(b, 0, 0.0, 0.14, 0.09, 0.17, 0.09, M["Gull"], 1)
+    lump(b, 0, 0.13, 0.23, 0.065, 0.07, 0.065, M["Gull"], 2)              # Head
+    eyes(b, 0.045, 0.17, 0.25, M)
+    beak = [(-0.018, 0.18), (0.018, 0.18), (0.0, 0.27)]
+    faces = b.surface([beak], 0.225, M["Beak"])
+    b.skirt(faces, 0.21, M["Beak"])
+    for s in (-1, 1): lump(b, 0.09 * s, -0.03, 0.17, 0.03, 0.15, 0.05, M["GullGrey"], 3)   # Folded wings
+    lump(b, 0, -0.2, 0.15, 0.05, 0.07, 0.015, M["GullGrey"], 4)            # Tail
+
+
+CRITTERS = [("Squirrel", squirrel), ("Rabbit", rabbit), ("Bird", bird), ("Fish", fish), ("Crab", crab), ("Gull", gull)]
+
+
+def build_critters(coll, prefix="Critter_", names=None):
+    """Every creature (or those named: a biome's own, e.g. Crab, Gull and Fish for the beach) in coll, side by side along X.
+    Returns {name: object}."""
     M = materials()
     objects = {}
-    for i, (name, fn) in enumerate(CRITTERS):
+    for i, (name, fn) in enumerate(c for c in CRITTERS if names is None or c[0] in names):
         b = T.Builder()
         fn(b, M)
         o = b.to_object(prefix + name, coll)

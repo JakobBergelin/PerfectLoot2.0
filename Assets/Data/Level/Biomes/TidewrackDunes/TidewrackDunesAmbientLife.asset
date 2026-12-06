@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83f275ab80595444fb4215af2d6870f5, type: 3}
+  m_Name: TidewrackDunesAmbientLife
+  m_EditorClassIdentifier: Assembly-CSharp::LevelGeneration.AmbientLifeSet
+  Creatures:
+  - Prefab: {fileID: 6264575021765794034, guid: c3c7009f095b27548ae20aaa2207647e, type: 3}
+    Kind: 2
+    Count: 14
+    FleeRadius: 3
+    Speed: 0.5
+    Height: -0.23
+    Scale: {x: 1.5, y: 2.2}
+  - Prefab: {fileID: 4938593798969082555, guid: 225e8ae7428b97648a920085656f6ab5, type: 3}
+    Kind: 0
+    Count: 14
+    FleeRadius: 3.5
+    Speed: 1.4
+    Height: 0
+    Scale: {x: 1.4, y: 1.9}
+  - Prefab: {fileID: 7921530660406205438, guid: 5ebc60e2bc4c07840b0fd8d3f2fd7414, type: 3}
+    Kind: 1
+    Count: 10
+    FleeRadius: 6
+    Speed: 1.2
+    Height: 0
+    Scale: {x: 1.3, y: 1.6}

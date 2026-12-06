@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5e709ab3427a2b489fb353e7eaa8bfb, type: 3}
+  m_Name: TidewrackDunesBackdrop
+  m_EditorClassIdentifier: Assembly-CSharp::LevelGeneration.LevelBackdrop
+  RingSink: 2.2
+  AbyssColor: {r: 0.16470589, g: 0.47058824, b: 0.59607846, a: 1}
+  FadeStart: 4
+  FadeDepth: 30
+  FadeBands: 5
+  Mist: {fileID: 518790604813863735, guid: 22a4b4a514f41fb4494059c552b8ceb5, type: 3}
+  Pieces:
+  - {fileID: 7173896673478827656, guid: 11b753139ceb8034083d8c685ac23a6c, type: 3}
+  - {fileID: 8382429729073206678, guid: af52547e9b8400342aa7a2a21144d6b1, type: 3}
+  - {fileID: 4855394036698708962, guid: bea874ec41d37fa4292408e7627839ea, type: 3}
+  - {fileID: 8430427318842018250, guid: 9d05613e53908644cacc71bd209e6624, type: 3}
+  - {fileID: 1015831882729521195, guid: d6a6d2a009d4f7243b7080a601ce1d13, type: 3}
+  PieceCount: 18
+  PieceDistance: {x: 10, y: 80}
+  PieceDepth: {x: 2.49, y: 2.49}
+  PieceScale: {x: 0.8, y: 1.6}
+  PieceSpacing: 18

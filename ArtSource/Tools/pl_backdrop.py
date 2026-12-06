@@ -8,11 +8,14 @@ them the biome's materials.
 
 Forest pieces (kind="forest", Brightwater Hollow) are wooded hills, a ridge, a grove of big old trees and a mossy crag,
 built from the kit's trees.
+Beach pieces (kind="beach", Tidewrack Dunes) are palm islands, a sea stack, rocks and a headland, with their pivot at
+the waterline (Unity sets them on the sea plane).
 
 Usage inside Blender:
     import sys; sys.path.append(r"<repo>/ArtSource/Tools")
     import importlib, pl_backdrop as BD; importlib.reload(BD)
     objects = BD.build_backdrop(collection, seed=41)       # or kind="forest", S=K.STYLES["BrightwaterHollow"]
+    #   or kind="beach", S=K.STYLES["TidewrackDunes"]
     BD.export_backdrop(objects, out_dir)    # FBX per piece and slots.txt for BiomeKitBuilder
 """
 import math, os, random
@@ -134,11 +137,69 @@ def crag(b, M, seed):
 
 
 FOREST_PIECES = [("HillA", hill_a), ("HillB", hill_b), ("Ridge", ridge), ("Grove", grove), ("Crag", crag)]
-SETS = {"ruins": (PIECES, "Backdrop_"), "forest": (FOREST_PIECES, "BHBackdrop_")}
+
+
+# ---------- beach (Tidewrack Dunes): islands and sea stacks out on the sea ----------
+# Their pivot is at the waterline (z = 0), not the top: Unity sets a beach biome's pieces on its sea plane.
+
+def palm_island(b, rx, ry, h, palms, M, seed):
+    """A sandy island: a low mound of sand (its base well under the water) with a ring of wet sand at the waterline,
+    palms toward its middle and a few rocks on its shore."""
+    R = random.Random(seed)
+    top = mound(b, rx, ry, h, M, seed, m="Floor")
+    mound(b, rx * 1.08, ry * 1.08, 0.25, M, seed + 1, m="Bank")
+    for _ in range(palms):
+        a, d = R.uniform(0, 2 * math.pi), math.sqrt(R.random()) * 0.55
+        u, v = math.cos(a) * rx * d, math.sin(a) * ry * d
+        K.palm(b, u, v, top(u, v) - 0.15, R.uniform(1.3, 1.8), M, R, lean=a)
+    for _ in range(R.randint(2, 4)):
+        a = R.uniform(0, 2 * math.pi)
+        du, dv = math.cos(a) * rx * 0.95, math.sin(a) * ry * 0.95
+        column(b, [(-2.0, R.uniform(0.8, 1.4), du, dv), (R.uniform(0.4, 1.2), R.uniform(0.5, 0.9), du, dv)], M, R.randint(0, 999),
+               sides=5, side="Cliff", top="WallTop")
+
+
+def island_big(b, M, seed): palm_island(b, 12, 8, 2.6, 9, M, seed)
+def island_small(b, M, seed): palm_island(b, 6, 4, 1.4, 3, M, seed)
+
+
+def sea_stack(b, M, seed):
+    """A tall layered rock standing out of the sea with a tuft of green on its flat top."""
+    R = random.Random(seed)
+    column(b, [(-8, 3.4), (2, 3.0), (2, 2.6), (7, 2.3), (7, 1.8), (9, 1.6)], M, seed, sides=6, side="Cliff", top="WallTop")
+    for _ in range(4):
+        a, d = R.uniform(0, 2 * math.pi), R.uniform(0.0, 0.9)
+        K.blob(b, math.cos(a) * d, math.sin(a) * d, 9.0, R.uniform(0.5, 0.8), 0.6, M["Bush"], R.randint(0, 999))
+
+
+def rocks(b, M, seed):
+    """A cluster of low rocks breaking the surface."""
+    R = random.Random(seed)
+    for _ in range(5):
+        a, d = R.uniform(0, 2 * math.pi), R.uniform(0.0, 6.0)
+        du, dv = math.cos(a) * d, math.sin(a) * d
+        column(b, [(-3.0, R.uniform(1.8, 2.8), du, dv), (R.uniform(0.6, 3.0), R.uniform(0.9, 1.6), du, dv)], M, R.randint(0, 999),
+               sides=5, side="Cliff", top="WallTop")
+
+
+def headland(b, M, seed):
+    """A long rocky headland with a few palms along its back."""
+    R = random.Random(seed)
+    column(b, [(-6, 6.0), (2.5, 5.2), (2.5, 4.4), (4.5, 3.6)], M, seed, sides=7, side="Cliff", top="Undergrowth")
+    for v in b.bm.verts: v.co.x *= 2.6
+    for _ in range(5):
+        u, v = R.uniform(-7.0, 7.0), R.uniform(-1.6, 1.6)
+        K.palm(b, u, v, 4.4, R.uniform(1.2, 1.6), M, R)
+
+
+BEACH_PIECES = [("IslandBig", island_big), ("IslandSmall", island_small), ("SeaStack", sea_stack), ("Rocks", rocks),
+                ("Headland", headland)]
+SETS = {"ruins": (PIECES, "Backdrop_"), "forest": (FOREST_PIECES, "BHBackdrop_"), "beach": (BEACH_PIECES, "TDBackdrop_")}
 
 
 def build_backdrop(coll, seed=41, kind="ruins", S=None):
-    """Every backdrop piece of a kind ("ruins" or "forest") in coll, side by side along X, each with its top at its pivot.
+    """Every backdrop piece of a kind ("ruins", "forest" or "beach") in coll, side by side along X, each with its top at its
+    pivot (a beach piece: its waterline).
     S: the biome's kit style (its preview colors). Returns {name: object}."""
     pieces, prefix = SETS[kind]
     M = K.materials(S)
@@ -146,11 +207,11 @@ def build_backdrop(coll, seed=41, kind="ruins", S=None):
     for i, (name, fn) in enumerate(pieces):
         b = T.Builder()
         fn(b, M, seed * 31 + i * 7)
-        if kind == "forest":    # Trees grow up from the hill, so the pivot moves to the treetops afterwards
+        if kind == "forest":    # Trees grow up from the hill, so the pivot moves to the treetops afterwards (a beach's stays at the waterline)
             top = max(v.co.z for v in b.bm.verts)
             for v in b.bm.verts: v.co.z -= top
-        o = K.to_object(b, prefix + name, coll, None) if kind == "forest" else b.to_object(prefix + name, coll)
-        o.location.x = i * 50.0 if kind == "forest" else i * 16.0
+        o = K.to_object(b, prefix + name, coll, None) if kind != "ruins" else b.to_object(prefix + name, coll)
+        o.location.x = i * 50.0 if kind != "ruins" else i * 16.0
         objects[o.name] = o
     return objects
 

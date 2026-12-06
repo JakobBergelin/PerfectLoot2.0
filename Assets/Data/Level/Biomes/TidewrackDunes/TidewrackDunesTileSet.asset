@@ -1,0 +1,1180 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe30406a494f41ab8506bedf6606eacf, type: 3}
+  m_Name: TidewrackDunesTileSet
+  m_EditorClassIdentifier: Assembly-CSharp::LevelGeneration.WfcTileSet
+  CornerConnections:
+  - Id: 0
+    Name: Floor
+    Color: {r: 0.45, g: 0.75, b: 0.35, a: 1}
+    Terrain: 0
+    Height: 0
+    Higher: 7
+  - Id: 1
+    Name: Rock
+    Color: {r: 0.42, g: 0.42, b: 0.48, a: 1}
+    Terrain: 1
+    Height: 0
+    Higher: -1
+  - Id: 2
+    Name: Liquid
+    Color: {r: 0.2, g: 0.5, b: 0.95, a: 1}
+    Terrain: 2
+    Height: 0
+    Higher: -1
+  - Id: 5
+    Name: Overgrowth
+    Color: {r: 0.3, g: 0.6, b: 0.5, a: 1}
+    Terrain: 0
+    Height: 0
+    Higher: 9
+  - Id: 6
+    Name: Bridge
+    Color: {r: 0.6, g: 0.4, b: 0.25, a: 1}
+    Terrain: 0
+    Height: 0
+    Higher: -1
+  - Id: 7
+    Name: FloorHigh
+    Color: {r: 0.6425, g: 0.8375, b: 0.5775, a: 1}
+    Terrain: 0
+    Height: 1.25
+    Higher: -1
+  - Id: 9
+    Name: OvergrowthHigh
+    Color: {r: 0.545, g: 0.74, b: 0.675, a: 1}
+    Terrain: 0
+    Height: 1.25
+    Higher: -1
+  - Id: 10
+    Name: Ocean
+    Color: {r: 0.08, g: 0.25, b: 0.55, a: 1}
+    Terrain: 1
+    Height: 0
+    Higher: -1
+  EdgeConnections:
+  - Id: 0
+    Name: Plain
+    Color: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    Walkable: 1
+  - Id: 1
+    Name: Cliff
+    Color: {r: 0.8, g: 0.35, b: 0.25, a: 1}
+    Walkable: 0
+  - Id: 2
+    Name: Slope
+    Color: {r: 0.85, g: 0.85, b: 0.85, a: 1}
+    Walkable: 1
+  Tiles:
+  - Name: Floor
+    Prefab: {fileID: 8129220504073659890, guid: f326d117123312f4ea838dfe57e0a012, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 0
+    NorthWest: 0
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 81
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks:
+    - {fileID: 8810662098232985754, guid: bd5308c3b8f6614479d95bb3ba48b8f0, type: 3}
+    - {fileID: 1423584583532391185, guid: 45ac458ebc0c2a249808c082e3f3fd13, type: 3}
+  - Name: Overgrowth
+    Prefab: {fileID: 2631367288031351487, guid: 1d2dc2d28703e8f4ab8f8434dc3c4738, type: 3}
+    SouthWest: 5
+    SouthEast: 5
+    NorthEast: 5
+    NorthWest: 5
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 1
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Rock
+    Prefab: {fileID: 94673249886980300, guid: a1875093c11b2724b8de8c569a767bb8, type: 3}
+    SouthWest: 1
+    SouthEast: 1
+    NorthEast: 1
+    NorthWest: 1
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 2.0736
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks:
+    - {fileID: 3304145079655222691, guid: 64d4dfcb2e7f2a342a8df3c18fe84ca6, type: 3}
+    - {fileID: 6221101902872384827, guid: 107713e1d18b8cb498746b4121dc7826, type: 3}
+  - Name: Liquid
+    Prefab: {fileID: 4240798024024823091, guid: 732acb5fbeb362b4e8af0f725ea32123, type: 3}
+    SouthWest: 2
+    SouthEast: 2
+    NorthEast: 2
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 16
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorHigh
+    Prefab: {fileID: 8129220504073659890, guid: f326d117123312f4ea838dfe57e0a012, type: 3}
+    SouthWest: 7
+    SouthEast: 7
+    NorthEast: 7
+    NorthWest: 7
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 2.0736
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks:
+    - {fileID: 8810662098232985754, guid: bd5308c3b8f6614479d95bb3ba48b8f0, type: 3}
+    - {fileID: 1423584583532391185, guid: 45ac458ebc0c2a249808c082e3f3fd13, type: 3}
+  - Name: OvergrowthHigh
+    Prefab: {fileID: 2631367288031351487, guid: 1d2dc2d28703e8f4ab8f8434dc3c4738, type: 3}
+    SouthWest: 9
+    SouthEast: 9
+    NorthEast: 9
+    NorthWest: 9
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.1296
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Overgrowth_1
+    Prefab: {fileID: 1213025819623431260, guid: c701e4352661aec4f92ed84cdc6a1c85, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 0
+    NorthWest: 5
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 27
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Overgrowth_2
+    Prefab: {fileID: 2766491191586970082, guid: db80a15d56fa079469aed7e021208979, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 5
+    NorthWest: 5
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 9
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Overgrowth_D
+    Prefab: {fileID: 4404982617591893622, guid: 2b923dfc9f1063f45ae0f3895487dd85, type: 3}
+    SouthWest: 0
+    SouthEast: 5
+    NorthEast: 0
+    NorthWest: 5
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 4.5
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Overgrowth_3
+    Prefab: {fileID: 1807922466415144517, guid: 5761ab37eacde8b4c94f7a4af359376d, type: 3}
+    SouthWest: 0
+    SouthEast: 5
+    NorthEast: 5
+    NorthWest: 5
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 3
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Rock_1
+    Prefab: {fileID: 1638631229934005610, guid: 751b3ef60f437fd42aeb48b5f1238500, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 0
+    NorthWest: 1
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 32.4
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Rock_2
+    Prefab: {fileID: 3961416763745118033, guid: e7aabe0b7aa1d18478297e30fcaccd08, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 1
+    NorthWest: 1
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 12.96
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Rock_D
+    Prefab: {fileID: 841246679802288795, guid: 7c4e0f26072e73a4c9be97877f8c9b8a, type: 3}
+    SouthWest: 0
+    SouthEast: 1
+    NorthEast: 0
+    NorthWest: 1
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 6.48
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Rock_3
+    Prefab: {fileID: 5660643454141003338, guid: 337947748fdbb4044b4db90d01725eb1, type: 3}
+    SouthWest: 0
+    SouthEast: 1
+    NorthEast: 1
+    NorthWest: 1
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 5.184
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Liquid_1
+    Prefab: {fileID: 4347084424642717406, guid: 957e73e53116a7247bed0fa7f963b059, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 0
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 54
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Liquid_2
+    Prefab: {fileID: 3480728378090011274, guid: 0615108eb54fc7b458349d5828b9fa89, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 2
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 36
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Liquid_D
+    Prefab: {fileID: 7155056719610546477, guid: 719c318554c7a3a4d8b0aa0539f6698f, type: 3}
+    SouthWest: 0
+    SouthEast: 2
+    NorthEast: 0
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 18
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Liquid_3
+    Prefab: {fileID: 2244664812299760760, guid: 7f1adb26818dc9f4e91ff31dd9516114, type: 3}
+    SouthWest: 0
+    SouthEast: 2
+    NorthEast: 2
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 24
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorHigh_OvergrowthHigh_1
+    Prefab: {fileID: 1213025819623431260, guid: c701e4352661aec4f92ed84cdc6a1c85, type: 3}
+    SouthWest: 7
+    SouthEast: 7
+    NorthEast: 7
+    NorthWest: 9
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 1.0368
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorHigh_OvergrowthHigh_2
+    Prefab: {fileID: 2766491191586970082, guid: db80a15d56fa079469aed7e021208979, type: 3}
+    SouthWest: 7
+    SouthEast: 7
+    NorthEast: 9
+    NorthWest: 9
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.5184
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorHigh_OvergrowthHigh_D
+    Prefab: {fileID: 4404982617591893622, guid: 2b923dfc9f1063f45ae0f3895487dd85, type: 3}
+    SouthWest: 7
+    SouthEast: 9
+    NorthEast: 7
+    NorthWest: 9
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.2592
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorHigh_OvergrowthHigh_3
+    Prefab: {fileID: 1807922466415144517, guid: 5761ab37eacde8b4c94f7a4af359376d, type: 3}
+    SouthWest: 7
+    SouthEast: 9
+    NorthEast: 9
+    NorthWest: 9
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.2592
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Cliff_1
+    Prefab: {fileID: 3025976860602228614, guid: c1670f176b4e3bd40a168c49af4dabe7, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 0
+    NorthWest: 7
+    South: 0
+    East: 0
+    North: 2
+    West: 2
+    Weight: 16.2
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Cliff_2
+    Prefab: {fileID: 6152206170730307830, guid: f90592690737cb946b0bee928b5cd5b6, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 7
+    NorthWest: 7
+    South: 0
+    East: 2
+    North: 0
+    West: 2
+    Weight: 12.96
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Cliff_D
+    Prefab: {fileID: 3529034508584164352, guid: a4f1a86d127ea9049ab69616caef4878, type: 3}
+    SouthWest: 0
+    SouthEast: 7
+    NorthEast: 0
+    NorthWest: 7
+    South: 2
+    East: 2
+    North: 2
+    West: 2
+    Weight: 3.24
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Cliff_3
+    Prefab: {fileID: 5971531409425706025, guid: d72bb7ec1cbd243488d9c56473a9719d, type: 3}
+    SouthWest: 0
+    SouthEast: 7
+    NorthEast: 7
+    NorthWest: 7
+    South: 2
+    East: 0
+    North: 0
+    West: 2
+    Weight: 2.592
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Rock_Liquid_1
+    Prefab: {fileID: 2976892626211821977, guid: 2aa80978264450e4b9abde7701d0d693, type: 3}
+    SouthWest: 1
+    SouthEast: 1
+    NorthEast: 1
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 3.456
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Rock_Liquid_2
+    Prefab: {fileID: 6769467343458418800, guid: f95af189da185874688c2c6bf53e2bb6, type: 3}
+    SouthWest: 1
+    SouthEast: 1
+    NorthEast: 2
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 5.76
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Rock_Liquid_D
+    Prefab: {fileID: 3168403647217444040, guid: 23e0b8153be3c4047b8a7b4dda3410bd, type: 3}
+    SouthWest: 1
+    SouthEast: 2
+    NorthEast: 1
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 2.88
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Rock_Liquid_3
+    Prefab: {fileID: 4917199141363457511, guid: e1e43f93e6d5e39448bfb54b906db9c5, type: 3}
+    SouthWest: 1
+    SouthEast: 2
+    NorthEast: 2
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 9.6
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Liquid_Bridge_1
+    Prefab: {fileID: 1817252138621550896, guid: ca32dd377bc0dfc43acdecdb49357ac0, type: 3}
+    SouthWest: 2
+    SouthEast: 2
+    NorthEast: 2
+    NorthWest: 6
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.4
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Liquid_Bridge_2
+    Prefab: {fileID: 1148667364361710560, guid: 28ad89e90fa197b4596d62a53f74bc94, type: 3}
+    SouthWest: 2
+    SouthEast: 2
+    NorthEast: 6
+    NorthWest: 6
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.01
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Liquid_Bridge_D
+    Prefab: {fileID: 2285868989186225886, guid: ab5e2c80c8e367547aa5328445abee8b, type: 3}
+    SouthWest: 2
+    SouthEast: 6
+    NorthEast: 2
+    NorthWest: 6
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.005
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Liquid_Bridge_3
+    Prefab: {fileID: 3067587935387745415, guid: 2c355df22edd1254082a7f6eb09cba29, type: 3}
+    SouthWest: 2
+    SouthEast: 6
+    NorthEast: 6
+    NorthWest: 6
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.0003
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorRockLiquid_AABC
+    Prefab: {fileID: 5632431331847394876, guid: b8a5b59f9d344cc4fa91b62298e069cb, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 1
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 6.48
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorRockLiquid_ABAC
+    Prefab: {fileID: 7801190425175541941, guid: 9f35268fb9411ee47b1af8dc9cf86f58, type: 3}
+    SouthWest: 0
+    SouthEast: 1
+    NorthEast: 0
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 6.48
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorRockLiquid_BBAC
+    Prefab: {fileID: 2365312186489971216, guid: 8b902f61d5c833d40ac4577930db8b7a, type: 3}
+    SouthWest: 1
+    SouthEast: 1
+    NorthEast: 0
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 2.592
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorRockLiquid_BABC
+    Prefab: {fileID: 1272126723266328330, guid: 7e90c427212be8b4eaa46b83c7df74f0, type: 3}
+    SouthWest: 1
+    SouthEast: 0
+    NorthEast: 1
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 2.592
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorRockLiquid_CCAB
+    Prefab: {fileID: 4430190170503819119, guid: 8c3f47b34bc7f09479cd074de2bb3272, type: 3}
+    SouthWest: 2
+    SouthEast: 2
+    NorthEast: 0
+    NorthWest: 1
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 4.32
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorRockLiquid_CACB
+    Prefab: {fileID: 3559786872698861416, guid: c41256847eed11e42806220b057ae05f, type: 3}
+    SouthWest: 2
+    SouthEast: 0
+    NorthEast: 2
+    NorthWest: 1
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 4.32
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: BridgeEnd
+    Prefab: {fileID: 1144558785899512110, guid: f34a33b3dcbdf244f918d1617b98e41b, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 6
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 3.6
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Ocean
+    Prefab: {fileID: 5966449114462613624, guid: b01e69e68c5264a47b1a67cc999be234, type: 3}
+    SouthWest: 10
+    SouthEast: 10
+    NorthEast: 10
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.1296
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks:
+    - {fileID: 6829283921144497610, guid: 3b359d23dcd3df8499286d24c8ac89d5, type: 3}
+    - {fileID: 3790766148567920864, guid: b45cacb892cc1ba48838f3979efc99f0, type: 3}
+  - Name: Floor_Ocean_1
+    Prefab: {fileID: 3071506516069726670, guid: 7d76bb9213e0e1144afecdff97605aad, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 0
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 16.2
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Ocean_2
+    Prefab: {fileID: 3516908549777131409, guid: 59c7d9a87d6297748adf4e75c807be08, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 10
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 3.24
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Ocean_D
+    Prefab: {fileID: 5723743069200022890, guid: 57f4b3a3c5a2a06468b31b01a80de518, type: 3}
+    SouthWest: 0
+    SouthEast: 10
+    NorthEast: 0
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 1.62
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Floor_Ocean_3
+    Prefab: {fileID: 8936468669477148536, guid: b755ea40938bea04882f769cfde89fa7, type: 3}
+    SouthWest: 0
+    SouthEast: 10
+    NorthEast: 10
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.648
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Liquid_Ocean_1
+    Prefab: {fileID: 456513596785817661, guid: 2031982338a032243b1d8c9327ee87fb, type: 3}
+    SouthWest: 2
+    SouthEast: 2
+    NorthEast: 2
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 4.8
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Liquid_Ocean_2
+    Prefab: {fileID: 5070458976448930559, guid: 138f90c5177c7904ebd4af721121a393, type: 3}
+    SouthWest: 2
+    SouthEast: 2
+    NorthEast: 10
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 1.44
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Liquid_Ocean_D
+    Prefab: {fileID: 406484876143995496, guid: 47aac8543ad11b145abd8c25ac36bdbe, type: 3}
+    SouthWest: 2
+    SouthEast: 10
+    NorthEast: 2
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.72
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Liquid_Ocean_3
+    Prefab: {fileID: 5326429307255082152, guid: 69c4191e3e4b9be42b6068a1a13f4e46, type: 3}
+    SouthWest: 2
+    SouthEast: 10
+    NorthEast: 10
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.432
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Rock_Ocean_1
+    Prefab: {fileID: 6800066752757602491, guid: d21a324361fe2c4458e8850209970c11, type: 3}
+    SouthWest: 1
+    SouthEast: 1
+    NorthEast: 1
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 1.0368
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Rock_Ocean_2
+    Prefab: {fileID: 4473321560598776992, guid: 0dc4fbefe1566a044992b2b45938eeac, type: 3}
+    SouthWest: 1
+    SouthEast: 1
+    NorthEast: 10
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.5184
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Rock_Ocean_D
+    Prefab: {fileID: 3497740505529442214, guid: 42fc8f0d7ea8512489e87cc435bd74f6, type: 3}
+    SouthWest: 1
+    SouthEast: 10
+    NorthEast: 1
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.2592
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Rock_Ocean_3
+    Prefab: {fileID: 3623042945918735605, guid: 416829ee4d3a69344963a68c8fa43686, type: 3}
+    SouthWest: 1
+    SouthEast: 10
+    NorthEast: 10
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.2592
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorLiquidOcean_AABC
+    Prefab: {fileID: 768444831014856555, guid: 21542ba31ab3f1548b6454e42c5a2c69, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 2
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 3.24
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorLiquidOcean_ABAC
+    Prefab: {fileID: 2977014528894183259, guid: 816da6a4d984e1a4b91d2ff9f186af01, type: 3}
+    SouthWest: 0
+    SouthEast: 2
+    NorthEast: 0
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 3.24
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorLiquidOcean_BBAC
+    Prefab: {fileID: 6752262325975726344, guid: 556d43ad48629d7439159ac7d1c2ec78, type: 3}
+    SouthWest: 2
+    SouthEast: 2
+    NorthEast: 0
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 2.16
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorLiquidOcean_BABC
+    Prefab: {fileID: 7571416724008449123, guid: f5e8fa188d7977a438c0a299fc4882f5, type: 3}
+    SouthWest: 2
+    SouthEast: 0
+    NorthEast: 2
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 2.16
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorLiquidOcean_CCAB
+    Prefab: {fileID: 4793341974370548573, guid: 467b6564997053a4a82a85eed55ef225, type: 3}
+    SouthWest: 10
+    SouthEast: 10
+    NorthEast: 0
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.648
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorLiquidOcean_CACB
+    Prefab: {fileID: 7075973878746577906, guid: ee896b5cd721bb04cb967f493d23d309, type: 3}
+    SouthWest: 10
+    SouthEast: 0
+    NorthEast: 10
+    NorthWest: 2
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.648
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorRockOcean_AABC
+    Prefab: {fileID: 4402514574542156224, guid: 300cbae7228705c40b10f0631ee69dd7, type: 3}
+    SouthWest: 0
+    SouthEast: 0
+    NorthEast: 1
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 1.944
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorRockOcean_ABAC
+    Prefab: {fileID: 2446100051598871480, guid: 27f61c77c0978b746abac022cc9a26ac, type: 3}
+    SouthWest: 0
+    SouthEast: 1
+    NorthEast: 0
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 1.944
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorRockOcean_BBAC
+    Prefab: {fileID: 7934557242963015420, guid: a8bae1c6d2775a8449a647ee4e982303, type: 3}
+    SouthWest: 1
+    SouthEast: 1
+    NorthEast: 0
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.7776
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorRockOcean_BABC
+    Prefab: {fileID: 6702825209346651806, guid: fdcbbabc7ca4bd94ab34ad9459f3c5c7, type: 3}
+    SouthWest: 1
+    SouthEast: 0
+    NorthEast: 1
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.7776
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorRockOcean_CCAB
+    Prefab: {fileID: 8649469652184304127, guid: f492d803ee5a87e40a328a9056e065b5, type: 3}
+    SouthWest: 10
+    SouthEast: 10
+    NorthEast: 0
+    NorthWest: 1
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.3888
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: FloorRockOcean_CACB
+    Prefab: {fileID: 2412734222394801210, guid: ea837b19e95c89446a9803eee482bc4f, type: 3}
+    SouthWest: 10
+    SouthEast: 0
+    NorthEast: 10
+    NorthWest: 1
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.3888
+    AllowRotations: 1
+    AllowMirror: 1
+    WalkThrough: 0
+    Background: 0
+    Looks: []
+  - Name: Ocean_Background
+    Prefab: {fileID: 5966449114462613624, guid: b01e69e68c5264a47b1a67cc999be234, type: 3}
+    SouthWest: 10
+    SouthEast: 10
+    NorthEast: 10
+    NorthWest: 10
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 0.1296
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 1
+    Looks:
+    - {fileID: 6829283921144497610, guid: 3b359d23dcd3df8499286d24c8ac89d5, type: 3}
+    - {fileID: 3790766148567920864, guid: b45cacb892cc1ba48838f3979efc99f0, type: 3}
+  - Name: Rock_Background
+    Prefab: {fileID: 94673249886980300, guid: a1875093c11b2724b8de8c569a767bb8, type: 3}
+    SouthWest: 1
+    SouthEast: 1
+    NorthEast: 1
+    NorthWest: 1
+    South: 0
+    East: 0
+    North: 0
+    West: 0
+    Weight: 2.0736
+    AllowRotations: 1
+    AllowMirror: 0
+    WalkThrough: 0
+    Background: 1
+    Looks:
+    - {fileID: 3304145079655222691, guid: 64d4dfcb2e7f2a342a8df3c18fe84ca6, type: 3}
+    - {fileID: 6221101902872384827, guid: 107713e1d18b8cb498746b4121dc7826, type: 3}
+  Pieces: []
+  FoundationDepth: 0
+  _version: 1

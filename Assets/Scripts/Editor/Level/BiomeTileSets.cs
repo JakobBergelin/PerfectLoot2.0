@@ -79,6 +79,11 @@ public static class BiomeTileSets
         // A forest kit (pl_wfc_kit's grass, trees and rope styles): colors for its own slots; null for biomes without them.
         // Path, Meadow and Bridge replace the colors the kit otherwise derives from the floor.
         public string Path, Meadow, Bridge, Flower, Trunk, Birch, Canopy, CanopyLight, CanopyWarm, Bush, Undergrowth, Rope;
+        // Where its fish swim (AmbientLifeSet swimmers): just under the kit's water surface (pl_wfc_kit's water)
+        public float SwimHeight = -0.43f;
+        // A beach kit's open sea (its Ocean slot, the same water shader as the shallows): deep and shallow colors. A biome
+        // with a sea gets a sea to the horizon as its backdrop instead of mist (BiomeKitBuilder.SaveSea). Null for others.
+        public string OceanDeep, OceanShallow;
     }
 
     public static readonly Biome[] All =
@@ -150,6 +155,27 @@ public static class BiomeTileSets
             Bloom = 0.3f, Saturation = 4f, Contrast = 6f, Vignette = 0.18f, ShadowTint = "#3A5E6A", HighlightTint = "#FFE8C4",
             Path = "#8E7656", Meadow = "#5E9A62", Bridge = "#9A6A42", Flower = "#F4EEDC", Trunk = "#6A4A36", Birch = "#E8E2D2",
             Canopy = "#3E8A66", CanopyLight = "#6AB27A", CanopyWarm = "#95AE5C", Bush = "#3A7A56", Undergrowth = "#2C5642", Rope = "#D6BE88",
+        },
+        // The second dungeon: a sunny beach. Warm pale sand, sage dune grass, jade palms, turquoise shallows over sand, a
+        // deeper blue sea out to a light sea haze, teal shadows, rose shells (a free accent) and bleached driftwood.
+        new Biome
+        {
+            Name = "TidewrackDunes", TestScene = "TidewrackDunes", LiquidFactor = 1f, SwimHeight = -0.23f,
+            CanopyShade = 0.25f, Mist = "#D6EEEA", MistIntensity = 0.35f, Toning = 0.3f, TiltShift = 4f, InkEdges = 0.85f,
+            AmbientGraph = "Assets/Data/Vfx/Graphs/TidewrackDunes_Ambient.vfx",
+            Decals = DecalBuilder.TidewrackSet,
+            Style = new BiomeTileGenerator.Style(),
+            Pattern = FloorPattern.Mud, Floor = "#DCC594", FloorAlt = "#C9AE7E", FloorGap = "#A88E66",
+            WallSide = "#A39A8C", WallTop = "#BEB6A6", Bank = "#A88C60", Rock = "#9C9486", Accent = "#EE88A6", AccentGlow = "#FF9CB8", AccentGlowStrength = 0.15f,
+            EnvShadow = "#3E6A78",
+            Deep = "#1E9CB0", Shallow = "#5CD6CC", Foam = "#F4FBF6", Ripple = "#9CE6DE",
+            OceanDeep = "#16618E", OceanShallow = "#2A98B6",
+            ChasmFog = "#2A7898",
+            Key = "#FFF0D2", KeyIntensity = 1.45f, KeyAngles = new Vector3(52f, 310f, 0f),
+            AmbientSky = "#9CCCE0", AmbientEquator = "#7AAAA6", AmbientGround = "#6A5A44", Fog = "#BEE0E4", FogDensity = 0.008f,
+            Bloom = 0.3f, Saturation = 4f, Contrast = 6f, Vignette = 0.16f, ShadowTint = "#3E6A78", HighlightTint = "#FFF0D2",
+            Meadow = "#B2B47A", Bridge = "#A87A4E", Flower = "#F6ECD8", Trunk = "#8A6A4A", Birch = "#DACEBA",
+            Canopy = "#3E9A70", CanopyLight = "#72BE7E", CanopyWarm = "#B0BC5E", Bush = "#8EA86A", Undergrowth = "#B8A878", Rope = "#D6BE88",
         },
     };
 

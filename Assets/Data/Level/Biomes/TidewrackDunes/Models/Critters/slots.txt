@@ -1,0 +1,4 @@
+# object|material slots in submesh order
+Critter_Crab|CritterShell,CritterShellLight,CritterEye
+Critter_Gull|CritterGull,CritterEye,CritterBeak,CritterGullGrey
+Critter_Fish|CritterFish

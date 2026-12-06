@@ -1,0 +1,6 @@
+# object|material slots in submesh order
+TDBackdrop_Headland|Cliff,Undergrowth,Trunk,CanopyLight,Canopy,CanopyWarm
+TDBackdrop_IslandBig|Floor,Bank,Trunk,Canopy,CanopyWarm,CanopyLight,Cliff,WallTop
+TDBackdrop_IslandSmall|Floor,Bank,Trunk,CanopyWarm,CanopyLight,Canopy,Cliff,WallTop
+TDBackdrop_Rocks|Cliff,WallTop
+TDBackdrop_SeaStack|Cliff,WallTop,Bush
