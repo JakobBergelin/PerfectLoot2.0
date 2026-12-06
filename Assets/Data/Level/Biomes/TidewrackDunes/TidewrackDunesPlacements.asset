@@ -61,3 +61,5 @@ MonoBehaviour:
         Count: 3
       - Definition: {fileID: 11400000, guid: 25eb34f5b1895224c9fa85ac5918be2b, type: 2}
         Count: 1
+  ExtraEnemiesPerDifficulty: 0.15
+  MaxEnemyMultiplier: 3

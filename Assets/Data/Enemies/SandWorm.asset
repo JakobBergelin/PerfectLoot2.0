@@ -99,14 +99,14 @@ MonoBehaviour:
     WeaponDamageRange: 0
     WeaponReach: 0
     WeaponCooldown: 0
-    AttackSpeed: 0.03
-    Damage: 0.1
+    AttackSpeed: 0
+    Damage: 0.4
     ElementalDamage: 0
     FireDamage: 0
     ColdDamage: 0
     LightningDamage: 0
     PoisonDamage: 0
-    Health: 1
+    Health: 8
     HealthRegeneration: 0
     Resource: 0
     ResourceRegeneration: 0
@@ -120,7 +120,7 @@ MonoBehaviour:
     Pierce: 0
     Bounces: 0
     ProjectileSpeed: 0
-    Armor: 1
+    Armor: 15
     ArmorPierce: 0
     MovementSpeed: 0
     AreaOfEffect: 0
@@ -129,10 +129,10 @@ MonoBehaviour:
     BuffDuration: 0
     PickupRange: 0
     ColdResistance: 0
-    FireResistance: 0
+    FireResistance: 5
     PoisonResistance: 0
     LightningResistance: 0
-    AllResistance: 0.02
+    AllResistance: 3
     CriticalChance: 0
     CriticalDamage: 0
     BlockChance: 0

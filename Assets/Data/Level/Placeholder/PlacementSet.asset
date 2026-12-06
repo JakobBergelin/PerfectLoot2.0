@@ -19,7 +19,9 @@ MonoBehaviour:
     ClearRadius: 2
     MinDistanceFromStart: 30
     Prefab: {fileID: 0}
+    EdgeIds: 
     MaxSlope: 30.9
+    InWater: 0
     TriggerRadius: 35
     SpawnRadius: 6
     Groups:
@@ -45,3 +47,5 @@ MonoBehaviour:
       Enemies:
       - Definition: {fileID: 11400000, guid: 53e46699ce5772a858e12955aec09bcb, type: 2}
         Count: 10
+  ExtraEnemiesPerDifficulty: 0.15
+  MaxEnemyMultiplier: 3

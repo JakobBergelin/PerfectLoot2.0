@@ -94,7 +94,7 @@ it; players of different machines can be anywhere. Clients also hold theirs whil
   controller), from 1 up to one above the highest their character finished; a change clears everyone's choice. The host
   sends its picks to the clients every second (`PortalDifficultyRpc`), so their cards show it. Only the host spawns, so
   only its pick matters: enemies get their definition's stats, skills and passives for it, and groups grow by the
-  dungeon's `ExtraEnemiesPerDifficulty`. Every machine's characters remember the run's difficulty (from the status) and
+  level placement set's `ExtraEnemiesPerDifficulty`. Every machine's characters remember the run's difficulty (from the status) and
   unlock the next one when it's finished (`DungeonCompletedRpc` carries it).
 - **Leaderboards** (`Leaderboards`, `LeaderboardPanelHUD`): one per dungeon and player count (1 to 4), each account's
   best; a higher difficulty always beats a faster time. The host tracks the run's group (`DungeonManager`: everyone who

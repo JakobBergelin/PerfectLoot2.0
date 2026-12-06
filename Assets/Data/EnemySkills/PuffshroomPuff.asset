@@ -27,13 +27,15 @@ MonoBehaviour:
     TargetHealthBelow: 0
   TurnSpeed: 360
   FacingAngle: 60
+  AimSpread: 0
+  CooldownJitter: 0
   Telegraph:
     Shape: 1
     Duration: 1.2
     Size: 2.5
     Width: 0
     OnSelf: 1
-  Damage: 0
+  Damage: 4
   DamageType: 3
   Radius: 2.5
   HitForce: 0

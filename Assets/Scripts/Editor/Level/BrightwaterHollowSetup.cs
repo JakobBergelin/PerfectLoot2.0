@@ -96,8 +96,6 @@ public static class BrightwaterHollowSetup
         dungeon.Name = "Brightwater Hollow";
         dungeon.CompletionExperience = 250;
         dungeon.TimeLimit = 300f;                     // From difficulty 2; difficulty 1 has none (only Kill steps)
-        dungeon.ExtraEnemiesPerDifficulty = 0f;       // Learning, not a swarm
-        dungeon.MaxEnemyMultiplier = 1f;
         dungeon.LeaveOnlyOnceFinished = true;         // A new character can't skip it
         dungeon.Steps = new List<DungeonStep> { new DungeonStep { Kind = DungeonStepKind.KillBoss, Boss = boss, BossTriggerRadius = 22f } };
         EditorUtility.SetDirty(dungeon);
@@ -124,6 +122,8 @@ public static class BrightwaterHollowSetup
         if (set == null)
         {
             set = ScriptableObject.CreateInstance<LevelPlacementSet>();
+            set.ExtraEnemiesPerDifficulty = 0f;     // Learning, not a swarm (tuned on the asset from then on)
+            set.MaxEnemyMultiplier = 1f;
             AssetDatabase.CreateAsset(set, PlacementsPath);
         }
         set.Rules = new List<PlacementRule>

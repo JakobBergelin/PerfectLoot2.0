@@ -28,9 +28,6 @@ public static class DungeonDifficulty
     /// <summary>The difficulty enemies spawn at here: the dungeon's in a dungeon, else 1.</summary>
     public static int Current => TryGetDungeon(out var dungeon) ? Of(dungeon.Id) : 1;
 
-    /// <summary>A level spawner group's size here: grown with the dungeon's difficulty in a dungeon, else as it is.</summary>
-    public static int EnemyCount(int count) => TryGetDungeon(out var dungeon) ? dungeon.EnemyCount(count, Of(dungeon.Id)) : count;
-
     /// <summary>
     /// The difficulty this dungeon's next (or current) run is at: the host's pick, else its player 1's last one, else 1.
     /// On a client the host's pick, or 0 while it's not known yet.

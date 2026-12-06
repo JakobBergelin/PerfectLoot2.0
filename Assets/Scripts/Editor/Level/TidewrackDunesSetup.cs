@@ -21,7 +21,6 @@ public static class TidewrackDunesSetup
     const string TemplateSubscene = "Assets/Scenes/BrightwaterHollow/Entities.unity";
     const string DungeonPath = "Assets/Data/Dungeons/TidewrackDunes.asset";
     const string LootFrom = "Assets/Data/Dungeons/BrightwaterHollow.asset";
-    const string ScalingFrom = "Assets/Data/Dungeons/TestKillEnemies.asset";
     const string EnemyFolder = "Assets/Data/Enemies/";
     const string PortalPrefab = "Assets/Prefabs/Portal.prefab";
     const string HubSubscene = "Assets/Scenes/Hub/Entities.unity";
@@ -63,15 +62,12 @@ public static class TidewrackDunesSetup
             AssetDatabase.CreateAsset(dungeon, DungeonPath);
         }
         var loot = AssetDatabase.LoadAssetAtPath<DungeonDefinition>(LootFrom);
-        var scaling = AssetDatabase.LoadAssetAtPath<DungeonDefinition>(ScalingFrom);
         dungeon.Name = "Tidewrack Dunes";
         dungeon.KillLootTable = loot.KillLootTable;
         dungeon.CompletionLootTable = loot.CompletionLootTable;
         dungeon.ReturnPortal = loot.ReturnPortal;
         dungeon.CompletionExperience = 300;
         dungeon.TimeLimit = 300f;
-        dungeon.ExtraEnemiesPerDifficulty = scaling.ExtraEnemiesPerDifficulty;
-        dungeon.MaxEnemyMultiplier = scaling.MaxEnemyMultiplier;
         dungeon.Steps = new List<DungeonStep> { new DungeonStep { Kind = DungeonStepKind.KillEnemies, KillPercent = 65f } };
         EditorUtility.SetDirty(dungeon);
         return dungeon;
@@ -88,6 +84,7 @@ public static class TidewrackDunesSetup
         if (set == null)
         {
             set = ScriptableObject.CreateInstance<LevelPlacementSet>();
+            // +15% enemies per difficulty, at most 3x (the set's defaults); tuned on the asset from then on
             AssetDatabase.CreateAsset(set, PlacementsPath);
         }
         set.Rules = new List<PlacementRule>

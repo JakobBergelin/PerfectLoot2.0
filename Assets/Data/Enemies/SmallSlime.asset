@@ -99,14 +99,14 @@ MonoBehaviour:
     WeaponDamageRange: 0
     WeaponReach: 0
     WeaponCooldown: 0
-    AttackSpeed: 0.03
-    Damage: 0.1
+    AttackSpeed: 0
+    Damage: 0.4
     ElementalDamage: 0
     FireDamage: 0
     ColdDamage: 0
     LightningDamage: 0
     PoisonDamage: 0
-    Health: 0.5
+    Health: 10
     HealthRegeneration: 0
     Resource: 0
     ResourceRegeneration: 0
@@ -122,7 +122,7 @@ MonoBehaviour:
     ProjectileSpeed: 0
     Armor: 1
     ArmorPierce: 0
-    MovementSpeed: 0
+    MovementSpeed: 0.05
     AreaOfEffect: 0
     Knockback: 0
     CooldownReduction: 0

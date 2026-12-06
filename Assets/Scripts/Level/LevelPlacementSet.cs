@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace LevelGeneration
@@ -19,6 +20,33 @@ namespace LevelGeneration
     public class LevelPlacementSet : ScriptableObject
     {
         public List<PlacementRule> Rules = new List<PlacementRule>();
+
+        [Header("Difficulty (dungeons)")]
+        [Tooltip("More enemies for each difficulty above 1, from every spawner in the level (placed and hand-placed) and its " +
+                 "Survive waves: 0.15 = +15% per difficulty (difficulty 3: +30%). The enemies themselves grow by their own definitions.")]
+        [Min(0f)] public float ExtraEnemiesPerDifficulty = 0.15f;
+        [Tooltip("The most the enemy count can be multiplied by, so high difficulties don't slow the game down; past it only the " +
+                 "enemies grow stronger")]
+        [Min(1f)] public float MaxEnemyMultiplier = 3f;
+
+        public SpawnGrowth Growth => new SpawnGrowth { ExtraPerDifficulty = ExtraEnemiesPerDifficulty, MaxMultiplier = MaxEnemyMultiplier };
+    }
+
+    /// <summary>How a level's enemy counts grow with the dungeon's difficulty (its LevelPlacementSet's settings).</summary>
+    public struct SpawnGrowth
+    {
+        public float ExtraPerDifficulty;
+        public float MaxMultiplier;
+
+        public float Multiplier(int difficulty) =>
+            math.clamp(1f + ExtraPerDifficulty * math.max(0, difficulty - 1), 1f, math.max(1f, MaxMultiplier));
+
+        /// <summary>
+        /// count enemies grown for a difficulty, rounded by roll (0 to 1): 3 at x1.15 is 3.45, so 4 when roll is 0.55 or more (45%).
+        /// Random rolls make the growth right on average, where plain rounding would leave small counts as they are.
+        /// </summary>
+        public int Count(int count, int difficulty, float roll) =>
+            count <= 0 ? count : (int)math.floor(count * Multiplier(difficulty) + math.saturate(roll) * 0.9999f);
     }
 
     [Serializable]

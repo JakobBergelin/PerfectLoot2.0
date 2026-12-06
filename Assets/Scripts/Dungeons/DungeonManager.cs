@@ -66,6 +66,7 @@ public class DungeonManager : MonoBehaviour
     DungeonDefinition _dungeon;
     RunState _state;
     int _difficulty = 1;
+    SpawnGrowth _growth;        // The level's (its placement set's): Survive waves grow with it
     int _step;
     int _kills;                 // Non-boss enemies killed since the run started
     int _totalEnemies;          // In the level's spawners
@@ -252,6 +253,7 @@ public class DungeonManager : MonoBehaviour
         _dungeon = null;
         _state = RunState.None;
         _difficulty = 1;
+        _growth = default;
         _step = 0;
         _kills = 0;
         _totalEnemies = 0;
@@ -295,13 +297,16 @@ public class DungeonManager : MonoBehaviour
             return;
         }
 
-        // The difficulty picked at its portal: as many enemies as the spawners will make at it (LevelEnemySpawnerSystem)
+        // The difficulty picked at its portal: the spawners already hold what they will make at it (GrowSpawners)
         _difficulty = DungeonDifficulty.Current;
+        using var layoutQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<LevelLayout>());
+        using var layouts = layoutQuery.ToComponentDataArray<LevelLayout>(Allocator.Temp);
+        _growth = layouts.Length > 0 ? layouts[0].Blob.Value.SpawnGrowth : default;
         using var spawners = entityManager.CreateEntityQuery(ComponentType.ReadOnly<LevelEnemySpawner>(), ComponentType.ReadOnly<LevelEnemySpawnerEntry>());
         using var spawnerEntities = spawners.ToEntityArray(Allocator.Temp);
         foreach (var spawner in spawnerEntities)
             foreach (var entry in entityManager.GetBuffer<LevelEnemySpawnerEntry>(spawner, isReadOnly: true))
-                _totalEnemies += math.max(0, _dungeon.EnemyCount(entry.Count, _difficulty)) * Passives.SplitPassive.KillsPer(entry.Definition.Value, _difficulty);  // Splits count too
+                _totalEnemies += math.max(0, entry.Count) * Passives.SplitPassive.KillsPer(entry.Definition.Value, _difficulty);  // Splits count too
         RecordStarted(_dungeon, _difficulty);
 
         _run = entityManager.CreateEntity(typeof(DungeonRun));
@@ -514,14 +519,14 @@ public class DungeonManager : MonoBehaviour
 
         // More of them at higher difficulties, and more may be alive at once
         using var alive = entityManager.CreateEntityQuery(ComponentType.ReadOnly<Enemy>());
-        if (step.MaxAlive > 0 && alive.CalculateEntityCount() >= _dungeon.EnemyCount(step.MaxAlive, _difficulty)) return;
+        if (step.MaxAlive > 0 && alive.CalculateEntityCount() >= _growth.Count(step.MaxAlive, _difficulty, 0.5f)) return;
         var wave = PickWave(step);
         if (wave == null) return;
 
         var point = AroundPlayer(entityManager, player, step.WaveDistance, UnityEngine.Random.value * math.PI * 2f);
         foreach (var entry in wave.Enemies)
             if (entry?.Definition != null && entry.Count > 0)
-                enemyManager.SpawnGroup(entry.Definition, point, _dungeon.EnemyCount(entry.Count, _difficulty), step.WaveSpread, riseIn: true, huntPlayer: true);
+                enemyManager.SpawnGroup(entry.Definition, point, _growth.Count(entry.Count, _difficulty, UnityEngine.Random.value), step.WaveSpread, riseIn: true, huntPlayer: true);
     }
 
     static PlacementEnemyGroup PickWave(DungeonStep step)

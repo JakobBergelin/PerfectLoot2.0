@@ -126,6 +126,7 @@ namespace LevelGeneration
             var placementSet = authoring.Placements;
             DependsOn(placementSet);
             var rules = placementSet != null ? placementSet.Rules : new List<PlacementRule>();
+            root.SpawnGrowth = placementSet != null ? placementSet.Growth : new SpawnGrowth { MaxMultiplier = 1f };
             var placementPrefabs = new List<GameObject>();
             var placementEnemies = new List<EnemySpawner.Entry>();
             var ruleBlobs = builder.Allocate(ref root.PlacementRules, rules.Count);

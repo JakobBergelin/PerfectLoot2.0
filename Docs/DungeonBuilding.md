@@ -30,7 +30,6 @@ the level's shape is sent over the network. The runtime log prints a hash of the
   - Survive: seconds to stay alive while waves come (wave interval, wave groups by weight, spawn distance and radius,
     a cap on living enemies).
 - **Time Limit**, **Kill Loot Table** (every kill), **Completion Loot Table** and **Completion Experience**.
-- **Extra Enemies Per Difficulty** and **Max Enemy Multiplier**: how difficulty scales enemy counts.
 - **Return Portal**: spawned when the dungeon is finished.
 
 ### Level layout (`LevelLayoutAuthoring`)
@@ -64,6 +63,10 @@ the level's shape is sent over the network. The runtime log prints a hash of the
   ground ends, facing the walkable side) and Enemy Spawner (groups by weight).
 - Per rule: Spacing, clearance from walls and water, distance from the player start, steepest ground for spawners,
   trigger and spawn radius. Rules only use flat cells on ground reachable from the start.
+- **Extra Enemies Per Difficulty** and **Max Enemy Multiplier** (per set, so each dungeon grows its own way): more enemies
+  for each difficulty above 1 from every spawner in the level, placed or hand-placed, and its Survive waves. Each spawner
+  entry is rounded by a seeded roll when the level is built (3 enemies at x1.15 = 3.45: 4 almost half the time), so the
+  growth is right on average. A level without a set doesn't grow.
 
 ### Backdrop (`LevelBackdrop`)
 - **Ring Sink:** meters the ring curves down at its outer edge (15). Negative raises it instead: a forest ring that rises

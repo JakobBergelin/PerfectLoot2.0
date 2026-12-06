@@ -75,6 +75,8 @@ namespace LevelGeneration
         // Procedural placement (LevelPlacementSet)
         public BlobArray<LevelPlacementRuleBlob> PlacementRules;
         public BlobArray<LevelPlacementGroupBlob> PlacementGroups;
+        // More enemies at a dungeon's higher difficulties (the set's; none without one)
+        public SpawnGrowth SpawnGrowth;
         // Hand-placed prefabs (LevelLayoutAuthoring.Prefabs)
         public BlobArray<LevelPrefabPlacement> Prefabs;
     }

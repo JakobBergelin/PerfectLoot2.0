@@ -248,6 +248,7 @@ namespace LevelGeneration
 
             // Procedural placement: spawners now, props with their chunks
             var (placedProps, placedSpawners) = Place(stream, ref blob, seed, surface, initialCells);
+            GrowSpawners(blob.SpawnGrowth, seed);
             if (EntityManager.HasComponent<LevelBackdropData>(layoutEntity)) BuildBackdrop(layoutEntity, ref blob, stream, seed);
             else ClearBackdrop();
             // The forest mask (height fog) and ground height (canopy light), for the eyes only
@@ -795,6 +796,32 @@ namespace LevelGeneration
             return (props, spawners);
         }
 
+        /// <summary>
+        /// Every spawner's counts (placed and hand-placed) grown once for the dungeon's difficulty (SpawnGrowth), rounded by a
+        /// roll from the seed: the spawners then hold what they will spawn, and the dungeon counts its kills from them.
+        /// </summary>
+        void GrowSpawners(SpawnGrowth growth, uint seed)
+        {
+            int difficulty = DungeonDifficulty.Current;
+            if (growth.Multiplier(difficulty) <= 1f) return;
+            using var spawners = SystemAPI.QueryBuilder().WithAll<LevelEnemySpawner, LevelEnemySpawnerEntry>().Build().ToEntityArray(Allocator.Temp);
+            int before = 0, after = 0;
+            for (int s = 0; s < spawners.Length; s++)
+            {
+                var entries = EntityManager.GetBuffer<LevelEnemySpawnerEntry>(spawners[s]);
+                for (int e = 0; e < entries.Length; e++)
+                {
+                    var random = new Unity.Mathematics.Random(math.max(1u, math.hash(new uint3(seed, (uint)s, (uint)e + 0x5A11u))));
+                    var entry = entries[e];
+                    before += entry.Count;
+                    entry.Count = growth.Count(entry.Count, difficulty, random.NextFloat());
+                    after += entry.Count;
+                    entries[e] = entry;
+                }
+            }
+            Debug.Log($"Spawners grown for difficulty {difficulty} (x{growth.Multiplier(difficulty):0.##}): {before} enemies became {after}.");
+        }
+
         static NativeArray<T> Copy<T>(ref BlobArray<T> source, Allocator allocator) where T : unmanaged
         {
             var array = new NativeArray<T>(source.Length, allocator);
@@ -872,8 +899,7 @@ namespace LevelGeneration
                 foreach (var entry in entries)
                 {
                     var definition = entry.Definition.Value;
-                    // More of them at a dungeon's higher difficulties
-                    if (definition != null) enemyManager.SpawnGroup(definition, spawner.Position, DungeonDifficulty.EnemyCount(entry.Count), spawner.SpawnRadius, riseIn: true);
+                    if (definition != null) enemyManager.SpawnGroup(definition, spawner.Position, entry.Count, spawner.SpawnRadius, riseIn: true);   // Grown for the difficulty (GrowSpawners)
                 }
                 entries.Dispose();
             }

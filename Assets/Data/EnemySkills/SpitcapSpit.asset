@@ -27,18 +27,20 @@ MonoBehaviour:
     TargetHealthBelow: 0
   TurnSpeed: 360
   FacingAngle: 15
+  AimSpread: 0
+  CooldownJitter: 0
   Telegraph:
     Shape: 0
     Duration: 0
     Size: 0
     Width: 0
     OnSelf: 0
-  Damage: 1.5
+  Damage: 3
   DamageType: 1
-  ProjectileSpeed: 3
+  ProjectileSpeed: 3.5
   Radius: 0.3
   HitForce: 1
   MaxDistance: 14
-  Count: 3
-  ShotInterval: 0.3
-  SweepAngle: 15
+  Count: 2
+  ShotInterval: 0.5
+  SweepAngle: 10
