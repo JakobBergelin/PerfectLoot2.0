@@ -17,7 +17,7 @@ using UnityEngine.UIElements;
 /// also warns about equipped skills whose requirements aren't met (they can't be used there). Hidden while player 1 has
 /// a menu panel open. Use Portal has its own key (Y, G), so Interact is only for loot.
 /// A portal to a dungeon shows its difficulty (DungeonDifficulty): the host's player 1 picks it with the arrows (a controller:
-/// X), from 1 to what their character has unlocked, and a change makes everyone choose the portal again. The other
+/// X), from 1 to what their account has unlocked, and a change makes everyone choose the portal again. The other
 /// machines show the host's pick, which the host sends them every second. Its Leaderboard button (a controller: the left
 /// stick click) opens that player's leaderboard panel for the dungeon (LeaderboardPanelHUD).
 /// </summary>

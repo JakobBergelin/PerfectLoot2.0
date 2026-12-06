@@ -180,17 +180,22 @@ public static class TidewrackDunesSetup
 
     // ---------- the way there ----------
 
-    // An always-open portal in the Hub, between Brightwater Hollow's and Test Swarm's
+    // An always-open portal in the Hub, between Brightwater Hollow's and Test Swarm's. Its Dungeon gives the portal card
+    // its difficulty picker; set on an existing portal too
     static void AddPortalToHub()
     {
         var scene = EditorSceneManager.OpenScene(HubSubscene, OpenSceneMode.Single);
-        if (scene.GetRootGameObjects().Any(r => r.name == "Portal to TidewrackDunes")) return;
-        var portal = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PortalPrefab), scene);
-        portal.name = "Portal to TidewrackDunes";
-        portal.transform.position = new Vector3(34f, 0f, 22f);
+        var portal = scene.GetRootGameObjects().FirstOrDefault(r => r.name == "Portal to TidewrackDunes");
+        if (portal == null)
+        {
+            portal = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PortalPrefab), scene);
+            portal.name = "Portal to TidewrackDunes";
+            portal.transform.position = new Vector3(34f, 0f, 22f);
+        }
         var authoring = portal.GetComponent<PortalAuthoring>();
         authoring.Scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
         authoring.DisplayName = "Tidewrack Dunes";
+        authoring.Dungeon = AssetDatabase.LoadAssetAtPath<DungeonDefinition>(DungeonPath);
         PrefabUtility.RecordPrefabInstancePropertyModifications(authoring);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);

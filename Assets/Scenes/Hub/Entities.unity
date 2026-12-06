@@ -640,6 +640,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 102900000, guid: e9590974c826a8244849667b926fd1d4, type: 3}
     - target: {fileID: 6934605437758340445, guid: 47ff0e15b55fc53409b1c37ba6c9e344, type: 3}
+      propertyPath: Dungeon
+      value: 
+      objectReference: {fileID: 11400000, guid: d4828df369fa8ce4d88cd83582e5af7e, type: 2}
+    - target: {fileID: 6934605437758340445, guid: 47ff0e15b55fc53409b1c37ba6c9e344, type: 3}
       propertyPath: DisplayName
       value: Tidewrack Dunes
       objectReference: {fileID: 0}
@@ -875,6 +879,7 @@ MonoBehaviour:
   BendAngle: 0
   HillHeight: 0
   HillScale: 0.15
+  FlatEdge: 0
   PlayerStart: {x: 4, y: 2}
   ForcedTiles: []
   Pieces: []
@@ -1485,6 +1490,10 @@ PrefabInstance:
       propertyPath: Scene
       value: 
       objectReference: {fileID: 102900000, guid: f2d03e8597636544d9d19f4529e3bf89, type: 3}
+    - target: {fileID: 6934605437758340445, guid: 47ff0e15b55fc53409b1c37ba6c9e344, type: 3}
+      propertyPath: Dungeon
+      value: 
+      objectReference: {fileID: 11400000, guid: 94b72159716c0814ea1270aafac073f2, type: 2}
     - target: {fileID: 6934605437758340445, guid: 47ff0e15b55fc53409b1c37ba6c9e344, type: 3}
       propertyPath: DisplayName
       value: Brightwater Hollow

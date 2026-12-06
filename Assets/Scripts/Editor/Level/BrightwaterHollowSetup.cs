@@ -250,17 +250,22 @@ public static class BrightwaterHollowSetup
 
     // ---------- the way there ----------
 
-    // A portal to the dungeon in the Hub, beside the others, so it can be played again from town
+    // A portal to the dungeon in the Hub, beside the others, so it can be played again from town. Its Dungeon gives the
+    // portal card its difficulty picker; set on an existing portal too
     static void AddPortalToHub()
     {
         var scene = EditorSceneManager.OpenScene(HubSubscene, OpenSceneMode.Single);
-        if (scene.GetRootGameObjects().Any(r => r.name == "Portal to BrightwaterHollow")) return;
-        var portal = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PortalPrefab), scene);
-        portal.name = "Portal to BrightwaterHollow";
-        portal.transform.position = new Vector3(34f, 0f, 14f);
+        var portal = scene.GetRootGameObjects().FirstOrDefault(r => r.name == "Portal to BrightwaterHollow");
+        if (portal == null)
+        {
+            portal = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PortalPrefab), scene);
+            portal.name = "Portal to BrightwaterHollow";
+            portal.transform.position = new Vector3(34f, 0f, 14f);
+        }
         var authoring = portal.GetComponent<PortalAuthoring>();
         authoring.Scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
         authoring.DisplayName = "Brightwater Hollow";
+        authoring.Dungeon = AssetDatabase.LoadAssetAtPath<DungeonDefinition>(DungeonPath);
         PrefabUtility.RecordPrefabInstancePropertyModifications(authoring);
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);

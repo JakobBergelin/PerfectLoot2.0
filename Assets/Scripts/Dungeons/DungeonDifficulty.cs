@@ -5,12 +5,13 @@ using Unity.Entities;
 using UnityEngine;
 
 /// <summary>
-/// Dungeon difficulty: a whole number from 1 up, with no end. Finishing a dungeon at N unlocks N + 1 for the character,
-/// and each character remembers the difficulty it last ran each dungeon at (AccountCharacter.CompletedDungeons).
-/// The host's player 1 picks it at the dungeon's portal (PortalHUD), from what their character has unlocked; the pick is
+/// Dungeon difficulty: a whole number from 1 up, with no end. Finishing a dungeon at N unlocks N + 1 for the whole account
+/// (any character's finish counts), and each character remembers the difficulty it last ran each dungeon at
+/// (AccountCharacter.CompletedDungeons). The host's player 1 picks it at the dungeon's portal (PortalHUD), from what their
+/// account has unlocked; the pick is
 /// kept here by dungeon id, starts at their last one, and goes to the clients (PortalDifficultyRpc) so their portal cards
 /// show it. In the dungeon, enemies spawn stronger (EnemyDefinition.StatsAt, SkillsAt, PassivesAt) and in larger numbers
-/// (DungeonDefinition.EnemyCount). Only the host spawns, so only the host's picks matter.
+/// (LevelPlacementSet.ExtraEnemiesPerDifficulty). Only the host spawns, so only the host's picks matter.
 /// </summary>
 public static class DungeonDifficulty
 {
@@ -30,26 +31,38 @@ public static class DungeonDifficulty
 
     /// <summary>
     /// The difficulty this dungeon's next (or current) run is at: the host's pick, else its player 1's last one, else 1.
-    /// On a client the host's pick, or 0 while it's not known yet.
+    /// Always 1 for a new character (player 1's) that hasn't reached town yet: its first dungeon starts from the main menu,
+    /// not a portal, whatever the account has unlocked. On a client the host's pick, or 0 while it's not known yet.
     /// </summary>
     public static int Of(string dungeonId)
     {
         if (string.IsNullOrEmpty(dungeonId)) return 1;
         if (!NetSession.IsHost) return _hostPicks.TryGetValue(dungeonId, out int heard) ? heard : 0;
+        var character = AccountManager.Instance != null ? AccountManager.Instance.SelectedCharacterOf(0) : null;
+        if (character != null && character.NewToTown) return 1;
         if (!_picks.TryGetValue(dungeonId, out int picked))
         {
             var record = Record(dungeonId);
             picked = record != null ? record.Last : 1;
         }
-        // Another character may have fewer unlocked
         return Mathf.Clamp(picked, 1, Unlocked(dungeonId));
     }
 
-    /// <summary>The highest difficulty the host's player 1 can pick for this dungeon: one above the highest they finished.</summary>
+    /// <summary>
+    /// The highest difficulty the host's player 1 can pick for this dungeon: one above the highest any character on their
+    /// account finished.
+    /// </summary>
     public static int Unlocked(string dungeonId)
     {
-        var record = Record(dungeonId);
-        return record != null ? Mathf.Max(1, record.Highest + 1) : 1;
+        int highest = 0;
+        var characters = AccountManager.Instance != null ? AccountManager.Instance.Characters : null;
+        if (characters != null)
+            foreach (var character in characters)
+            {
+                var record = character.CompletedDungeons.Find(entry => entry.DungeonId == dungeonId);
+                if (record != null) highest = Mathf.Max(highest, record.Highest);
+            }
+        return highest + 1;
     }
 
     /// <summary>The host: picks this dungeon's difficulty (kept within 1 and Unlocked). True when it changed; the clients are told.</summary>

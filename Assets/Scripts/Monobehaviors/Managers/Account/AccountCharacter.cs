@@ -21,7 +21,7 @@ public class AccountCharacter
     {
         public string DungeonId;    // DungeonDefinition.Id
         public int Count;           // Finished
-        public int Highest;         // The highest difficulty finished (0: none); Highest + 1 is unlocked
+        public int Highest;         // The highest difficulty finished (0: none); the account unlocks one above its characters' best
         public int Last = 1;        // The difficulty of its last run
     }
 

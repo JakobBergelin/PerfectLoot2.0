@@ -91,7 +91,7 @@ it; players of different machines can be anywhere. Clients also hold theirs whil
   (`NetPlayerSetup.TryFindPartner`): their couch partner, in Reach Exit steps too, since they share a camera; else another
   machine's; else the level's start.
 - **Difficulty** (`DungeonDifficulty`): the host's player 1 picks it on a dungeon portal's card (arrows, or X on a
-  controller), from 1 up to one above the highest their character finished; a change clears everyone's choice. The host
+  controller), from 1 up to one above the highest any character on their account finished; a change clears everyone's choice. The host
   sends its picks to the clients every second (`PortalDifficultyRpc`), so their cards show it. Only the host spawns, so
   only its pick matters: enemies get their definition's stats, skills and passives for it, and groups grow by the
   level placement set's `ExtraEnemiesPerDifficulty`. Every machine's characters remember the run's difficulty (from the status) and
