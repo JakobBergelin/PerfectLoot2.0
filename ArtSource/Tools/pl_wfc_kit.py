@@ -37,6 +37,8 @@ CONNECTIONS = [
     ("FloorHigh", "floor", HIGH, "Walkable", 7, None),
     ("PathHigh", "path", HIGH, "Walkable", 8, None),
     ("OvergrowthHigh", "overgrowth", HIGH, "Walkable", 9, None),
+    # The sea around a beach level: deep water nobody walks or swims in, walled off so nothing leaves the map
+    ("Ocean", "ocean", 0.0, "NotWalkable", 10, None),
 ]
 CONN = {c[0]: {"kind": c[1], "height": c[2], "terrain": c[3], "id": c[4], "higher": c[5]} for c in CONNECTIONS}
 # name, Id, units can walk across. A narrow ramp is a Walk Through tile with a straight cliff's edges; a wide ramp's open
@@ -71,12 +73,23 @@ STYLES = {
                               connections=["Floor", "Path", "Overgrowth", "Rock", "Liquid", "Bridge"],
                               prefix="BH_", ground="grass", wall="trees", bridge="rope", water=(-0.45, -1.0),
                               weights={"Floor": 2.5, "Path": 0.15, "Overgrowth": 1.2, "Rock": 4.0, "Bridge": 0.05}),
+    # A sunny beach: sand, dune grass and dunes (the high ground: no cliffs or ramps, it slopes down so units walk up it
+    # from any side), shallows crossed by rope bridges, palm groves as the not-walkable ground inside and the ocean around
+    "TidewrackDunes": dict(name="TidewrackDunes", seed=61, wall_h=3.0, wall_jitter=0.0, depth=8.0, slab=5,
+                           cliff_jitter=0.0, accent="shells", glow=0.0, spires=False, liquid_factor=1.0, drop_factor=0.0,
+                           connections=["Floor", "Overgrowth", "FloorHigh", "OvergrowthHigh", "Rock", "Liquid", "Bridge", "Ocean"],
+                           prefix="TD_", ground="sand", slopes=True, wall="palms", bridge="rope", water=(-0.25, -0.6), ocean_bed=-2.4,
+                           weights={"Floor": 3.0, "Overgrowth": 1.0, "FloorHigh": 1.2, "OvergrowthHigh": 0.6, "Rock": 1.2,
+                                    "Liquid": 1.0, "Bridge": 0.05, "Ocean": 0.6}),
 }
+# Kits that don't list their connections use all of them but the ocean (it came later; their exports stay the same)
+DEFAULT_CONNECTIONS = ["Floor", "Rock", "Liquid", "Drop", "Path", "Overgrowth", "Bridge", "FloorHigh", "PathHigh", "OvergrowthHigh"]
 
 # Set pieces: multi-cell models made from the kit's own cells (build_piece), as corner maps, north row first. Letters:
 # F floor, P path, O overgrowth, R rock (trees), L liquid, B bridge. A river's corners on a piece's side are water, so
 # the solver carries it on.
-PIECE_LETTERS = {"F": "Floor", "P": "Path", "O": "Overgrowth", "R": "Rock", "L": "Liquid", "B": "Bridge"}
+PIECE_LETTERS = {"F": "Floor", "P": "Path", "O": "Overgrowth", "R": "Rock", "L": "Liquid", "B": "Bridge", "W": "Ocean",
+                 "H": "FloorHigh"}
 STYLES["BrightwaterHollow"]["pieces"] = {
     # A river across the level with a rope bridge in the middle and short dirt approaches; it steps up a row on one side,
     # and the solver doesn't carry water on by itself, so the piece spans the level (turned around, it bends the other way)
@@ -108,19 +121,25 @@ STYLES["BrightwaterHollow"]["pieces"] = {
 # Material slot names: Unity puts the biome's material on each (BiomeKitBuilder)
 SLOTS = ["Floor", "FloorAlt", "Joint", "Path", "Overgrowth", "Accent", "Cliff", "WallSide", "WallTop", "WallDark",
          "Bank", "Chasm", "Liquid", "Glow", "Bridge", "Spire", "Flower", "Trunk", "Birch", "Canopy", "CanopyLight",
-         "CanopyWarm", "Bush", "Undergrowth", "Rope"]
+         "CanopyWarm", "Bush", "Undergrowth", "Rope", "Ocean"]
 SMOOTH = ("Canopy", "CanopyLight", "CanopyWarm", "Bush")    # Round lumps: smooth shading, so the comic shader's light split curves
 WEIGHT = {"Floor": 4.0, "Path": 1.6, "Overgrowth": 1.6, "Rock": 1.0, "Drop": 1.0, "Liquid": 0.5, "Bridge": 0.25,
-          "FloorHigh": 1.8, "PathHigh": 1.0, "OvergrowthHigh": 1.0}
+          "FloorHigh": 1.8, "PathHigh": 1.0, "OvergrowthHigh": 1.0, "Ocean": 1.0}
 # Placeholder colors for the renders (Unity sets the real ones); a style's "colors" override these
 COLORS = {"Floor": "#4A4656", "FloorAlt": "#454152", "Joint": "#24212C", "Path": "#6A6474", "Overgrowth": "#3E5A58",
           "Accent": "#3FC4B4", "Cliff": "#5C5870", "WallSide": "#565470", "WallTop": "#8C88A8", "WallDark": "#3A3848",
           "Bank": "#2A2834", "Chasm": "#123E44", "Liquid": "#1C4A54", "Glow": "#2A6A64", "Bridge": "#6B4E3A",
           "Spire": "#3A3A4C", "Flower": "#F2EEDC", "Trunk": "#6A4A36", "Birch": "#E6E0CE", "Canopy": "#3F8A6A",
-          "CanopyLight": "#6AB07C", "CanopyWarm": "#B4C060", "Bush": "#3A7A58", "Undergrowth": "#2E5A44", "Rope": "#D8C08A"}
+          "CanopyLight": "#6AB07C", "CanopyWarm": "#B4C060", "Bush": "#3A7A58", "Undergrowth": "#2E5A44", "Rope": "#D8C08A",
+          "Ocean": "#1E6A8A"}
 STYLES["BrightwaterHollow"]["colors"] = {
     "Floor": "#5A9A5E", "FloorAlt": "#47804E", "Path": "#B08A5E", "Overgrowth": "#64A46C", "Accent": "#E06A9A",
     "Cliff": "#9A968C", "Bank": "#6A4E3A", "Liquid": "#4AB0C8", "Bridge": "#A0703F"}
+STYLES["TidewrackDunes"]["colors"] = {
+    "Floor": "#D2B98A", "FloorAlt": "#BDA276", "Overgrowth": "#A8AE78", "Accent": "#F08AA8", "Flower": "#F6ECD8",
+    "Cliff": "#9C9488", "Bank": "#A88E66", "Liquid": "#5ACFC8", "Ocean": "#2A7EA8", "Bridge": "#A0703F",
+    "Trunk": "#8A6A4A", "Birch": "#D8D0C0", "Canopy": "#3F9A6A", "CanopyLight": "#6CB878", "CanopyWarm": "#A8B85A",
+    "Bush": "#8EA86A", "Undergrowth": "#B4A478"}
 
 
 def materials(S=None):
@@ -406,6 +425,221 @@ def rope_rails(b, F, faces, h, M, R):
             box(b, u, v, h + 0.95, 0.17, 0.17, 0.12, M["Rope"])
 
 
+# ---------- beach (the "sand" ground, "palms" wall and the ocean) ----------
+
+def _smooth(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+
+def shore_drop(F, c, fn, h):
+    """How far c's sand sinks toward its outline: a beach sloping down to the water, and a dune (high ground) sloping down
+    to the lower sand beside it, so units walk up it (the "slopes" style key). The slope is split between the two: the
+    dune sinks and the lower sand rises (a negative drop) half the height each, both straight over their whole region's
+    field (g from 0 on the outline to 1 on a border between two corners of the same height, where they are flat), so it is
+    as gentle as the tile allows. Depends only on the region and the connection across, so neighbouring tiles agree on
+    their shared border."""
+    def drop(u, v):
+        g = fn(u, v)
+        if F is None or g >= 1.0 or len(F.present) == 1: return 0.0
+        other = max((o for o in F.present if o != c), key=lambda o: F.score(o, u, v))
+        k = CONN[other]["kind"]
+        if k in FLOORLIKE and abs(h[other] - h[c]) > 0.01:
+            return (h[c] - h[other]) * 0.5 * (1.0 - max(0.0, g))
+        if g >= 0.35: return 0.0
+        if k in ("liquid", "ocean"): return 0.2 * _smooth(1.0 - max(0.0, g) / 0.35)
+        return 0.0
+    return drop
+
+
+def closed(b, faces):
+    """Points a closed shape's faces outward (logs, fronds: built ring by ring, so their winding is mixed)."""
+    faces = [f for f in faces if f]
+    if faces: bmesh.ops.recalc_face_normals(b.bm, faces=faces)
+
+
+def tube(b, points, radii, m, sides=6, flat=1.0, roll=0.0):
+    """A closed tube through 3D points (u, v, h) with a radius per point (0: a tip), its cross-section squashed to flat
+    times as high as wide. Logs and palm fronds."""
+    rings = []
+    for k, (p, r) in enumerate(zip(points, radii)):
+        a = points[min(k + 1, len(points) - 1)]; z = points[max(k - 1, 0)]
+        d = Vector((a[0] - z[0], a[1] - z[1], a[2] - z[2])).normalized()
+        side = d.cross(Vector((0, 0, 1)))
+        if side.length < 1e-4: side = Vector((1, 0, 0))
+        side.normalize()
+        up = side.cross(d).normalized()
+        if r <= 1e-4:
+            rings.append([b.vert(*p)])
+            continue
+        ring = []
+        for s in range(sides):
+            ang = roll + s * 2 * math.pi / sides
+            o = side * math.cos(ang) * r + up * math.sin(ang) * r * flat
+            ring.append(b.vert(p[0] + o.x, p[1] + o.y, p[2] + o.z))
+        rings.append(ring)
+    faces = []
+    for r0, r1 in zip(rings, rings[1:]):
+        if len(r0) == 1: faces += [b.face([r0[0], r1[(s + 1) % sides], r1[s]], m) for s in range(sides)]
+        elif len(r1) == 1: faces += [b.face([r0[s], r0[(s + 1) % sides], r1[0]], m) for s in range(sides)]
+        else: faces += [b.face([r0[s], r0[(s + 1) % sides], r1[(s + 1) % sides], r1[s]], m) for s in range(sides)]
+    for ring in (rings[0], rings[-1]):
+        if len(ring) > 2: faces.append(b.face(ring, m))
+    closed(b, faces)
+
+
+def palm(b, u, v, h, scale, M, R, lean=None):
+    """A palm: a ringed trunk curving up (stacked tapering segments), a few coconuts and a crown of drooping fronds."""
+    height = scale * R.uniform(3.4, 4.6)
+    a = lean if lean is not None else R.uniform(0, 2 * math.pi)
+    bend = height * R.uniform(0.12, 0.3)
+    segments = 7
+    pos = lambda t: (u + math.cos(a) * bend * t ** 1.7, v + math.sin(a) * bend * t ** 1.7, h + height * t)
+    for k in range(segments):
+        t0 = k / segments
+        p = pos(t0)
+        r = scale * (0.24 - 0.1 * t0)
+        prism(b, p[0], p[1], p[2] - 0.02, r, height / segments + 0.04, M["Trunk"], sides=6, twist=R.uniform(0, 3), taper=0.8)
+    top = pos(1.0)
+    for k in range(3):
+        c = k * 2 * math.pi / 3 + R.uniform(0, 1)
+        blob(b, top[0] + math.cos(c) * 0.16 * scale, top[1] + math.sin(c) * 0.16 * scale, top[2] - 0.12 * scale, 0.13 * scale, 1.0,
+             M["Trunk"], R.randint(0, 999), lump=0.1)
+    count = R.randint(6, 8)
+    for k in range(count):
+        c = k * 2 * math.pi / count + R.uniform(-0.25, 0.25)
+        length = scale * R.uniform(1.8, 2.5)
+        rise = R.uniform(0.25, 0.45)
+        pts, radii = [], []
+        for s in range(7):
+            t = s / 6
+            pts.append((top[0] + math.cos(c) * length * t, top[1] + math.sin(c) * length * t, top[2] + length * (rise * t - 0.85 * t * t)))
+            # Leaflets: the width steps in and out, so the frond's edge reads jagged
+            radii.append(0.0 if s == 6 else scale * 0.34 * math.sin(math.pi * (0.15 + 0.85 * t)) * (1.0 if s % 2 else 0.72))
+        tube(b, pts, radii, M[R.choice(["Canopy", "Canopy", "CanopyLight", "CanopyWarm"])], sides=4, flat=0.18)
+
+
+def beach_grass(b, u, v, h, M, R, tall=1.0):
+    """A clump of thin pointed blades (marram grass)."""
+    for k in range(R.randint(4, 7)):
+        prism(b, u + R.uniform(-0.12, 0.12), v + R.uniform(-0.12, 0.12), h, R.uniform(0.035, 0.055),
+              tall * R.uniform(0.35, 0.75), M["Bush"], sides=3, twist=R.uniform(0, 3), taper=0.05)
+
+
+def driftwood(b, u, v, h, M, R):
+    """A bleached log lying half sunk in the sand, a little bent, with a stub of a branch."""
+    a = R.uniform(0, math.pi)
+    length = R.uniform(0.9, 1.6); r = R.uniform(0.1, 0.16)
+    du, dv = math.cos(a), math.sin(a)
+    sag = R.uniform(-0.12, 0.12)
+    pts = [(u + du * length * (t - 0.5) - dv * sag * math.sin(math.pi * t), v + dv * length * (t - 0.5) + du * sag * math.sin(math.pi * t),
+            h + r * 0.45) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
+    tube(b, pts, [r * 0.7, r, r, r * 0.9, r * 0.6], M["Birch"], sides=6)
+    m = pts[2]
+    tube(b, [m, (m[0] - dv * 0.35, m[1] + du * 0.35, m[2] + 0.12)], [r * 0.5, r * 0.25], M["Birch"], sides=5)
+
+
+def shell(b, u, v, h, size, M, R):
+    """A flat scallop shell or a starfish on the sand."""
+    if R.random() < 0.35:
+        pts = [(u + math.cos(k * math.pi / 5 + 0.2) * size * (1.0 if k % 2 == 0 else 0.4),
+                v + math.sin(k * math.pi / 5 + 0.2) * size * (1.0 if k % 2 == 0 else 0.4)) for k in range(10)]
+        b.surface([pts], h + 0.04, M["Accent"])
+        return
+    a = R.uniform(0, 2 * math.pi)
+    fan = [(u, v)] + [(u + math.cos(a + t) * size, v + math.sin(a + t) * size) for t in (-1.2, -0.6, 0.0, 0.6, 1.2)]
+    b.surface([fan], h + 0.04, M[R.choice(["Accent", "Flower"])])
+
+
+def sand_surface(b, kind, F, c, fn, h, hmap, S, M, R, slope=None, look=0):
+    """Sand (the "sand" ground): flat and calm with a few wind ripples, or dune grass; it slopes down to the water and rounds
+    off above lower ground (shore_drop). Shells, pebbles and now and then driftwood along the waterline. Returns the bed:
+    the outline for the faces down to lower neighbours, removed afterwards."""
+    drop = shore_drop(F, c, fn, hmap)
+    hf = lambda u, v: h + (slope(u, v) if slope else 0.0) - drop(u, v)
+    bed = region_faces(b, fn, lambda u, v: hf(u, v) - 0.06, M["FloorAlt"])
+    grass = kind == "overgrowth"
+    top = b.surface(flat_region(fn), lambda u, v: hf(u, v) + 0.02, M["Overgrowth"] if grass else M["Floor"])
+    b.skirt(top, lambda u, v: hf(u, v) - 0.06, M["FloorAlt"], contour_only=True)
+    if grass:
+        for (u, v) in scatter(R, fn, 6, margin=0.4):
+            beach_grass(b, u, v, hf(u, v), M, R)
+    else:
+        # Wind ripples: low strips of darker sand, all about the same way (the wind), so neighbouring tiles agree
+        # (flat strips, so on level sand only: not on a dune's slope)
+        for (u, v) in scatter(R, lambda u, v: fn(u, v) - 0.3 if abs(drop(u, v)) < 0.01 else -1.0, 4 if look == 1 else 1, margin=0.9):
+            a = 0.35 + R.uniform(-0.15, 0.15); half = R.uniform(0.4, 0.8); w = 0.05
+            du, dv = math.cos(a) * half, math.sin(a) * half
+            b.surface([[(u - du - dv * w, v - dv + du * w), (u + du - dv * w, v + dv + du * w),
+                        (u + du + dv * w, v + dv - du * w), (u - du + dv * w, v - dv - du * w)]], hf(u, v) + 0.035, M["FloorAlt"])
+        if look == 2:
+            for (u, v) in scatter(R, fn, 2, margin=0.6):
+                beach_grass(b, u, v, hf(u, v), M, R, tall=0.6)
+    # The waterline: where the sand slopes into the water
+    if F is not None:
+        def wet(u, v):
+            if fn(u, v) <= 0.02 or fn(u, v) > 0.3: return -1.0
+            other = max((o for o in F.present if o != c), key=lambda o: F.score(o, u, v))
+            return 1.0 if CONN[other]["kind"] in ("liquid", "ocean") else -1.0
+        for (u, v) in scatter(R, wet, 3, margin=0.3):
+            shell(b, u, v, hf(u, v), R.uniform(0.09, 0.14), M, R)
+        for (u, v) in scatter(R, wet, 2, margin=0.3):
+            stone(b, u, v, hf(u, v), stone_size(R, largest=1), M, R)
+        if look != 1 and R.random() < 0.5:
+            for (u, v) in scatter(R, wet, 1, margin=0.9):
+                driftwood(b, u, v, hf(u, v), M, R)
+    return bed
+
+
+def palms_surface(b, fn, h, S, M, R, seed):
+    """A palm grove (the "palms" wall): sandy undergrowth, beach grass and stones along its edge, and palms leaning every
+    way, the tallest deeper in. Returns the outline faces (hidden base)."""
+    floor = b.surface(flat_region(fn), h + 0.04, M["Undergrowth"])
+    b.skirt(floor, h - 0.06, M["Undergrowth"], contour_only=True)
+    edge = lambda u, v: min(fn(u, v), 0.35 - fn(u, v))
+    for (u, v) in scatter(R, edge, 8, margin=0.3):
+        beach_grass(b, u, v, h, M, R, tall=1.2)
+    for (u, v) in scatter(R, edge, 3, margin=0.3):
+        stone(b, u, v, h, stone_size(R), M, R)
+    for (u, v) in scatter(R, lambda u, v: fn(u, v) - 0.05, 4, margin=0.4):
+        blob(b, u, v, h + 0.15, R.uniform(0.35, 0.6), R.uniform(0.6, 0.8), M["Bush"], R.randint(0, 999))
+    n = 2
+    for j in range(n):
+        for i in range(n):
+            u = -TILE / 2 + (i + 0.5) * TILE / n + R.uniform(-0.7, 0.7)
+            v = -TILE / 2 + (j + 0.5) * TILE / n + R.uniform(-0.7, 0.7)
+            depth = fn(u, v)
+            if depth < 0.1 or R.random() < 0.15: continue
+            palm(b, u, v, h, min(1.25, 0.7 + depth * 1.0) * R.uniform(0.85, 1.15), M, R)
+    return region_faces(b, fn, h - 0.02, M["Undergrowth"])     # Hidden base: only its outline is used, then it's removed
+
+
+def palm_fringe(b, F, c, fn, h, M, R):
+    """Low beach grass and stones on the sand along a palm grove, so it doesn't rise straight up (no colliders)."""
+    def band(u, v):
+        if fn(u, v) <= 0: return -1.0
+        other = max((o for o in F.present if o != c), key=lambda o: F.score(o, u, v))
+        return min(fn(u, v), 0.5 - fn(u, v)) if other == "Rock" else -1.0
+    for (u, v) in scatter(R, band, 5, margin=0.3):
+        beach_grass(b, u, v, h, M, R, tall=0.7)
+    for (u, v) in scatter(R, band, 2, margin=0.3):
+        stone(b, u, v, h, stone_size(R, largest=1), M, R)
+
+
+def ocean_surface(b, fn, h, S, M, R, look=0):
+    """The ocean: a deep sandy bed under open water (UV.x: meters from its edge, like the shallows), and on the other
+    looks a sea stack or a few rocks breaking the surface."""
+    surface_h = S.get("water", (-0.3, -1.1))[0]
+    b.surface(T.region(fn), h + S.get("ocean_bed", -2.4), M["Bank"])
+    b.surface(T.region(lambda u, v: fn(u, v) + 0.06), h + surface_h - 0.01, M["Ocean"])
+    if look:
+        for (u, v) in scatter(R, lambda u, v: fn(u, v) - 0.4, 1 if look == 1 else 3, margin=1.0):
+            big = look == 1
+            prism(b, u, v, h + S.get("ocean_bed", -2.4), R.uniform(0.9, 1.4) if big else R.uniform(0.3, 0.55),
+                  (R.uniform(3.4, 4.6) if big else R.uniform(2.4, 2.9)), M["Cliff"], sides=R.randint(5, 7), twist=R.uniform(0, 3),
+                  taper=0.45 if big else 0.6)
+
+
 # ---------- surfaces per kind ----------
 
 def floor_surface(b, kind, fn, h, S, M, R, slope=None, look=0):
@@ -482,10 +716,12 @@ def bridge_surface(b, fn, h, M, R, planks_along_v=False):
 
 # ---------- tiles ----------
 
-def edge_ids(corners):
-    """S, E, N, W edge connections: Cliff where the corners are at different heights, Plain where not."""
+def edge_ids(corners, slopes=False):
+    """S, E, N, W edge connections: Cliff where the corners are at different heights (Slope, walkable, in a kit whose
+    high ground slopes down), Plain where not."""
     hs = [CONN[c]["height"] for c in corners]
-    return ["Cliff" if hs[k] != hs[(k + 1) % 4] else "Plain" for k in range(4)]
+    step = "Slope" if slopes else "Cliff"
+    return [step if hs[k] != hs[(k + 1) % 4] else "Plain" for k in range(4)]
 
 
 def build_model(name, corners, S, M, coll, seed=0, kind=None, look=0):
@@ -510,22 +746,33 @@ def build_model(name, corners, S, M, coll, seed=0, kind=None, look=0):
     outlines = {}
     helpers = []
     grass = S.get("ground") == "grass"
+    sand = S.get("ground") == "sand"
+    natural = grass or sand             # Ground that meets water with a bank, and walls that do too
     for c in F.present:
         k = CONN[c]["kind"]
         if k in FLOORLIKE:
-            outlines[c] = (grass_surface if grass else floor_surface)(b, k, g[c], h[c], S, M, R, look=look)
-            if grass: helpers += outlines[c]    # Grass hides its bed under the surface: only its outline is used
+            if sand: outlines[c] = sand_surface(b, k, F, c, g[c], h[c], h, S, M, R, look=look)
+            else: outlines[c] = (grass_surface if grass else floor_surface)(b, k, g[c], h[c], S, M, R, look=look)
+            if natural: helpers += outlines[c]    # Grass and sand hide their bed under the surface: only its outline is used
         elif k == "rock":
-            outlines[c] = trees_surface(b, g[c], h[c], S, M, R, seed) if S.get("wall") == "trees" else rock_surface(b, g[c], h[c], S, M, seed)
+            wall_kind = S.get("wall")
+            if wall_kind == "trees": outlines[c] = trees_surface(b, g[c], h[c], S, M, R, seed)
+            elif wall_kind == "palms": outlines[c] = palms_surface(b, g[c], h[c], S, M, R, seed)
+            else: outlines[c] = rock_surface(b, g[c], h[c], S, M, seed)
             helpers += outlines[c]
+        elif k == "ocean": ocean_surface(b, g[c], h[c], S, M, R, look=look)
         elif k == "bridge": outlines[c] = bridge_surface(b, g[c], h[c], M, R, planks_along_v=kind == "planks_v")
     if S.get("wall") == "trees" and "Rock" in F.present:
         for c in F.present:
             if CONN[c]["kind"] in ("floor", "overgrowth"): forest_fringe(b, F, c, g[c], h[c], M, R)
+    if S.get("wall") == "palms" and "Rock" in F.present:
+        for c in F.present:
+            if CONN[c]["kind"] in ("floor", "overgrowth"): palm_fringe(b, F, c, g[c], h[c], M, R)
     if strip: floor_surface(b, "floor", strip, 0.0, S, M, R, slope=ramp)
 
-    # A lip of edge stones along the top of each cliff and chasm rim, so high ground reads as a plateau
-    if len(F.present) > 1:
+    # A lip of edge stones along the top of each cliff and chasm rim, so high ground reads as a plateau (a dune's crest
+    # is rounded instead)
+    if len(F.present) > 1 and not sand:
         for c in F.present:
             if CONN[c]["kind"] not in FLOORLIKE: continue
             def above(u, v, c=c):
@@ -554,6 +801,11 @@ def build_model(name, corners, S, M, coll, seed=0, kind=None, look=0):
         if S["glow"] > 0:
             reach = S["glow"] / (TILE / 2)
             b.surface(T.region(lambda u, v: min(g["Liquid"](u, v) + reach, -g["Liquid"](u, v) + 0.02), merge=False), hl + 0.03, M["Glow"])
+        # Where the shallows meet the ocean their bed steps down: its outline gets the face down
+        if "Ocean" in F.present:
+            outlines["Liquid"] = region_faces(b, g["Liquid"], hl + bed_h - 0.001, M["Bank"])   # Not on the bed itself (same faces)
+            helpers += outlines["Liquid"]
+    ocean_bed = S.get("ocean_bed", -2.4)
 
     # Faces down from each outline to whatever is across it
     for c, faces in outlines.items():
@@ -564,16 +816,19 @@ def build_model(name, corners, S, M, coll, seed=0, kind=None, look=0):
             ko = CONN[other]["kind"]
             ta = a.co.z
             if k in FLOORLIKE and ko in FLOORLIKE and h[c] > h[other] + 0.01:
-                wall(b, a, e, ta, h[other] - 0.03, M["Cliff"])     # Straight down: meets the lower floor on the outline
+                # Straight down: meets the lower floor on the outline (a dune's sand already slopes down to it)
+                if not S.get("slopes"): wall(b, a, e, ta, h[other] - 0.03, M["Cliff"])
             elif k in FLOORLIKE + ("rock",) and ko == "drop":
                 wall(b, a, e, ta, -depth, M["Chasm"], jitter)
-            elif (k in FLOORLIKE or (k == "rock" and grass)) and ko == "liquid":
+            elif (k in FLOORLIKE or (k == "rock" and natural)) and ko == "liquid":
                 wall(b, a, e, ta, h[other] + bed_h, M["Bank"])
                 if grass and k in FLOORLIKE and R.random() < 0.1:     # Stones on the bank's rim
                     (u, v) = uv_of(a)
                     stone(b, u, v, ta - 0.15, stone_size(R), M, R)
             elif k == "bridge" and ko in ("drop", "liquid"):
                 wall(b, a, e, ta, h[c] - 0.4, M["Bridge"])
+            elif k in FLOORLIKE + ("rock", "liquid") and ko == "ocean":
+                wall(b, a, e, ta, h[other] + ocean_bed, M["Bank"])
 
     for f in helpers:
         if f.is_valid: b.bm.faces.remove(f)
@@ -636,6 +891,9 @@ def to_object(b, name, coll, F):
             elif slot == "Liquid":
                 g = F.g("Liquid", u, v) if "Liquid" in F.present else 0.0
                 uv.data[li].uv = (max(0.0, g) * TILE / 2, 0.0)              # Meters from the shore
+            elif slot == "Ocean":
+                g = F.g("Ocean", u, v) if "Ocean" in F.present else 0.0
+                uv.data[li].uv = (max(0.0, g) * TILE / 2, 0.0)              # Meters from its edge
             elif slot == "Glow":
                 g = F.g("Liquid", u, v) if "Liquid" in F.present else 0.0
                 uv.data[li].uv = (max(0.0, -g) * TILE / 2, 0.0)             # Meters from the pool's edge
@@ -665,19 +923,29 @@ def colliders(name, F, g, h, vis, coll, S, strip, ramp):
     walkable = [c for c in F.present if CONN[c]["kind"] in FLOORLIKE + ("bridge", "rock")]
     top_h = max(h.values())
     for c in walkable:
-        solid(f"ColGround{CONN[c]['id']}", g[c], h[c] - 0.2, h[c])
+        if S.get("ground") == "sand" and CONN[c]["kind"] in FLOORLIKE:
+            # Sand's ground follows its surface: down to the water and down a dune's slope
+            drop = shore_drop(F, c, g[c], h)
+            top = lambda u, v, c=c, drop=drop: h[c] - drop(u, v)
+            solid(f"ColGround{CONN[c]['id']}", g[c], lambda u, v, top=top: top(u, v) - 0.2, None, top_fn=top)
+        else:
+            solid(f"ColGround{CONN[c]['id']}", g[c], h[c] - 0.2, h[c])
         if CONN[c]["kind"] == "rock":
             solid(f"ColWall{CONN[c]['id']}", g[c], h[c], h[c] + S["wall_h"])
     if strip: solid("ColGroundRamp", strip, -0.2, None, top_fn=ramp)
-    # High ground beside lower ground in the same tile: a cliff that blocks units below (not on the ramp's strip)
+    # High ground beside lower ground in the same tile: a cliff that blocks units below (not on the ramp's strip; none
+    # where the high ground slopes down)
     lows = [c for c in walkable if CONN[c]["kind"] != "rock"]
-    if len({h[c] for c in lows}) > 1:
+    if len({h[c] for c in lows}) > 1 and not S.get("slopes"):
         for c in lows:
             if h[c] > min(h[o] for o in lows):
                 solid(f"ColCliff{CONN[c]['id']}", g[c], -0.2, h[c] - 0.1)
     for c in [c for c in F.present if CONN[c]["kind"] in ("drop", "liquid")]:
         solid(f"ColWaterSurface{CONN[c]['id']}", g[c], h[c] - 0.45, h[c] - 0.35)
         solid(f"ColWaterBlocker{CONN[c]['id']}", g[c], h[c] - 0.4, top_h + 2.0)
+    # The ocean: a wall, so nothing walks, swims, water-walks or is knocked out of the level
+    for c in [c for c in F.present if CONN[c]["kind"] == "ocean"]:
+        solid(f"ColWall{CONN[c]['id']}", g[c], h[c] - 2.4, h[c] + S["wall_h"])
 
 
 # ---------- the kit ----------
@@ -702,8 +970,8 @@ def kit_tiles(S):
     """Every tile of the kit: name, model, corners, edges, weight, background, mirror, extra looks."""
     tiles = []
     models = {}
-    used = set(S.get("connections", CONN))      # A tile is only in the kit when all its corners are
-    forest = S.get("wall") == "trees"           # A tree wall repeats a lot: it gets extra looks
+    used = set(S.get("connections", DEFAULT_CONNECTIONS))      # A tile is only in the kit when all its corners are
+    forest = S.get("wall") in ("trees", "palms")    # A tree or palm wall repeats a lot: it gets extra looks
     weights = dict(WEIGHT, **S.get("weights", {}))
 
     def weight(corners):
@@ -716,7 +984,7 @@ def kit_tiles(S):
         # Each kit's own prefix, so two kits' models never share names in one .blend (Blender would add .001)
         model = S.get("prefix", "K_") + (model or "K_" + name)[2:]
         if model not in models: models[model] = dict(corners=corners, kind=kind, looks=looks)
-        tiles.append(dict(name=name, model=model, corners=corners, edges=edges or edge_ids(corners), weight=weight(corners) * factor,
+        tiles.append(dict(name=name, model=model, corners=corners, edges=edges or edge_ids(corners, S.get("slopes")), weight=weight(corners) * factor,
                           background=background, mirror=mirror, walk_through=walk_through,
                           looks=[f"{model}_Look{l}" for l in range(1, looks + 1)]))
 
@@ -739,10 +1007,12 @@ def kit_tiles(S):
     # Wide ramps aren't Walk Through: their walkable Slope edges already join low and high ground, and the connectivity
     # repair, which asks for Walk Through tiles, then only asks for narrow ramps (a wide one needs ramp neighbours,
     # which a carved corridor can't give it)
+    # (A kit whose high ground slopes down needs no ramps: every edge between heights is walkable)
     ramp = ["Floor", "Floor", "FloorHigh", "FloorHigh"]
-    add("Ramp", ramp, kind="ramp", factor=RAMP_WEIGHT["Ramp"], walk_through=True)
-    add("RampSide", ramp, kind="ramp_side", factor=RAMP_WEIGHT["RampSide"], mirror=True, edges=["Plain", "Slope", "Plain", "Cliff"])
-    add("RampMid", ramp, kind="ramp_mid", factor=RAMP_WEIGHT["RampMid"], edges=["Plain", "Slope", "Plain", "Slope"])
+    if not S.get("slopes"):
+        add("Ramp", ramp, kind="ramp", factor=RAMP_WEIGHT["Ramp"], walk_through=True)
+        add("RampSide", ramp, kind="ramp_side", factor=RAMP_WEIGHT["RampSide"], mirror=True, edges=["Plain", "Slope", "Plain", "Cliff"])
+        add("RampMid", ramp, kind="ramp_mid", factor=RAMP_WEIGHT["RampMid"], edges=["Plain", "Slope", "Plain", "Slope"])
     # Where a bridge reaches the ground (its mirror is the other side)
     add("BridgeEnd", ["Floor", "Floor", "Bridge", "Drop"], factor=4.0, mirror=True)
     # Where a cliff between low and high ground runs into a chasm: without these a plateau could only be ringed all by
@@ -760,6 +1030,15 @@ def kit_tiles(S):
                 add(f"{a}{b}{c}_{p}", corners, factor=0.3, mirror=True)
         for ground in ("Floor", "Path"):
             add(f"BridgeEnd{'' if ground == 'Floor' else ground}", [ground, ground, "Bridge", "Liquid"], factor=4.0, mirror=True)
+    # The ocean around a beach: open sea (looks with a sea stack or rocks), and where it meets sand, shallows and groves
+    add("Ocean", ["Ocean"] * 4, looks=2)
+    for a, b in (("Floor", "Ocean"), ("Liquid", "Ocean"), ("Rock", "Ocean")):
+        for p, corners in patterns(a, b):
+            add(f"{a}_{b}_{p}", corners, factor=0.5 if p == "D" else 1.0)
+    for a, b, c in (("Floor", "Liquid", "Ocean"), ("Floor", "Rock", "Ocean")):
+        for p, corners in junctions(a, b, c):
+            add(f"{a}{b}{c}_{p}", corners, factor=0.3, mirror=True)
+    add("Ocean_Background", ["Ocean"] * 4, model="K_Ocean", background=True, looks=2)
     # Background ring: rock and drop (with spires standing in the fog)
     add("Rock_Background", ["Rock"] * 4, model="K_Rock", background=True, looks=2 if forest else 0)
     add("Drop_Background", ["Drop"] * 4, model="K_DropSpires", kind="spires", background=True, looks=2, factor=3.0)
@@ -834,7 +1113,7 @@ def export_kit(objects, outdir, S):
     with open(os.path.join(outdir, "slots.txt"), "w") as f: f.write("\n".join(slots))
 
     tiles, _ = kit_tiles(S)
-    used = S.get("connections", CONN)
+    used = S.get("connections", DEFAULT_CONNECTIONS)
     kit = {
         "corners": [dict(id=v["id"], name=k, terrain=v["terrain"], height=v["height"],
                          higher=CONN[v["higher"]]["id"] if v["higher"] in used else -1) for k, v in CONN.items() if k in used],

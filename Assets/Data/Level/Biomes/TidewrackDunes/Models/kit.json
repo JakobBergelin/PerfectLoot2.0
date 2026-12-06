@@ -1,0 +1,1526 @@
+{
+ "corners": [
+  {
+   "id": 0,
+   "name": "Floor",
+   "terrain": "Walkable",
+   "height": 0.0,
+   "higher": 7
+  },
+  {
+   "id": 1,
+   "name": "Rock",
+   "terrain": "NotWalkable",
+   "height": 0.0,
+   "higher": -1
+  },
+  {
+   "id": 2,
+   "name": "Liquid",
+   "terrain": "Water",
+   "height": 0.0,
+   "higher": -1
+  },
+  {
+   "id": 5,
+   "name": "Overgrowth",
+   "terrain": "Walkable",
+   "height": 0.0,
+   "higher": 9
+  },
+  {
+   "id": 6,
+   "name": "Bridge",
+   "terrain": "Walkable",
+   "height": 0.0,
+   "higher": -1
+  },
+  {
+   "id": 7,
+   "name": "FloorHigh",
+   "terrain": "Walkable",
+   "height": 1.25,
+   "higher": -1
+  },
+  {
+   "id": 9,
+   "name": "OvergrowthHigh",
+   "terrain": "Walkable",
+   "height": 1.25,
+   "higher": -1
+  },
+  {
+   "id": 10,
+   "name": "Ocean",
+   "terrain": "NotWalkable",
+   "height": 0.0,
+   "higher": -1
+  }
+ ],
+ "edges": [
+  {
+   "id": 0,
+   "name": "Plain",
+   "walkable": true
+  },
+  {
+   "id": 1,
+   "name": "Cliff",
+   "walkable": false
+  },
+  {
+   "id": 2,
+   "name": "Slope",
+   "walkable": true
+  }
+ ],
+ "tiles": [
+  {
+   "name": "Floor",
+   "model": "TD_Floor",
+   "corners": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 81.0,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": [
+    "TD_Floor_Look1",
+    "TD_Floor_Look2"
+   ]
+  },
+  {
+   "name": "Overgrowth",
+   "model": "TD_Overgrowth",
+   "corners": [
+    5,
+    5,
+    5,
+    5
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 1.0,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Rock",
+   "model": "TD_Rock",
+   "corners": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 2.0736,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": [
+    "TD_Rock_Look1",
+    "TD_Rock_Look2"
+   ]
+  },
+  {
+   "name": "Liquid",
+   "model": "TD_Liquid",
+   "corners": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 16.0,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorHigh",
+   "model": "TD_Floor",
+   "corners": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 2.0736,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": [
+    "TD_Floor_Look1",
+    "TD_Floor_Look2"
+   ]
+  },
+  {
+   "name": "OvergrowthHigh",
+   "model": "TD_Overgrowth",
+   "corners": [
+    9,
+    9,
+    9,
+    9
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.1296,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Overgrowth_1",
+   "model": "TD_Floor_Overgrowth_1",
+   "corners": [
+    0,
+    0,
+    0,
+    5
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 27.0,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Overgrowth_2",
+   "model": "TD_Floor_Overgrowth_2",
+   "corners": [
+    0,
+    0,
+    5,
+    5
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 9.0,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Overgrowth_D",
+   "model": "TD_Floor_Overgrowth_D",
+   "corners": [
+    0,
+    5,
+    0,
+    5
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 4.5,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Overgrowth_3",
+   "model": "TD_Floor_Overgrowth_3",
+   "corners": [
+    0,
+    5,
+    5,
+    5
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 3.0,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Rock_1",
+   "model": "TD_Floor_Rock_1",
+   "corners": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 32.4,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Rock_2",
+   "model": "TD_Floor_Rock_2",
+   "corners": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 12.96,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Rock_D",
+   "model": "TD_Floor_Rock_D",
+   "corners": [
+    0,
+    1,
+    0,
+    1
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 6.48,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Rock_3",
+   "model": "TD_Floor_Rock_3",
+   "corners": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 5.184,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Liquid_1",
+   "model": "TD_Floor_Liquid_1",
+   "corners": [
+    0,
+    0,
+    0,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 54.0,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Liquid_2",
+   "model": "TD_Floor_Liquid_2",
+   "corners": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 36.0,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Liquid_D",
+   "model": "TD_Floor_Liquid_D",
+   "corners": [
+    0,
+    2,
+    0,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 18.0,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Liquid_3",
+   "model": "TD_Floor_Liquid_3",
+   "corners": [
+    0,
+    2,
+    2,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 24.0,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorHigh_OvergrowthHigh_1",
+   "model": "TD_Floor_Overgrowth_1",
+   "corners": [
+    7,
+    7,
+    7,
+    9
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 1.0368,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorHigh_OvergrowthHigh_2",
+   "model": "TD_Floor_Overgrowth_2",
+   "corners": [
+    7,
+    7,
+    9,
+    9
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.5184,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorHigh_OvergrowthHigh_D",
+   "model": "TD_Floor_Overgrowth_D",
+   "corners": [
+    7,
+    9,
+    7,
+    9
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.2592,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorHigh_OvergrowthHigh_3",
+   "model": "TD_Floor_Overgrowth_3",
+   "corners": [
+    7,
+    9,
+    9,
+    9
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.2592,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Cliff_1",
+   "model": "TD_Cliff_1",
+   "corners": [
+    0,
+    0,
+    0,
+    7
+   ],
+   "edges": [
+    0,
+    0,
+    2,
+    2
+   ],
+   "weight": 16.2,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Cliff_2",
+   "model": "TD_Cliff_2",
+   "corners": [
+    0,
+    0,
+    7,
+    7
+   ],
+   "edges": [
+    0,
+    2,
+    0,
+    2
+   ],
+   "weight": 12.96,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Cliff_D",
+   "model": "TD_Cliff_D",
+   "corners": [
+    0,
+    7,
+    0,
+    7
+   ],
+   "edges": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "weight": 3.24,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Cliff_3",
+   "model": "TD_Cliff_3",
+   "corners": [
+    0,
+    7,
+    7,
+    7
+   ],
+   "edges": [
+    2,
+    0,
+    0,
+    2
+   ],
+   "weight": 2.592,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Rock_Liquid_1",
+   "model": "TD_Rock_Liquid_1",
+   "corners": [
+    1,
+    1,
+    1,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 3.456,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Rock_Liquid_2",
+   "model": "TD_Rock_Liquid_2",
+   "corners": [
+    1,
+    1,
+    2,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 5.76,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Rock_Liquid_D",
+   "model": "TD_Rock_Liquid_D",
+   "corners": [
+    1,
+    2,
+    1,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 2.88,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Rock_Liquid_3",
+   "model": "TD_Rock_Liquid_3",
+   "corners": [
+    1,
+    2,
+    2,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 9.6,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Liquid_Bridge_1",
+   "model": "TD_Liquid_Bridge_1",
+   "corners": [
+    2,
+    2,
+    2,
+    6
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.4,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Liquid_Bridge_2",
+   "model": "TD_Liquid_Bridge_2",
+   "corners": [
+    2,
+    2,
+    6,
+    6
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.01,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Liquid_Bridge_D",
+   "model": "TD_Liquid_Bridge_D",
+   "corners": [
+    2,
+    6,
+    2,
+    6
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.005,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Liquid_Bridge_3",
+   "model": "TD_Liquid_Bridge_3",
+   "corners": [
+    2,
+    6,
+    6,
+    6
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.0003,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorRockLiquid_AABC",
+   "model": "TD_FloorRockLiquid_AABC",
+   "corners": [
+    0,
+    0,
+    1,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 6.48,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorRockLiquid_ABAC",
+   "model": "TD_FloorRockLiquid_ABAC",
+   "corners": [
+    0,
+    1,
+    0,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 6.48,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorRockLiquid_BBAC",
+   "model": "TD_FloorRockLiquid_BBAC",
+   "corners": [
+    1,
+    1,
+    0,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 2.592,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorRockLiquid_BABC",
+   "model": "TD_FloorRockLiquid_BABC",
+   "corners": [
+    1,
+    0,
+    1,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 2.592,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorRockLiquid_CCAB",
+   "model": "TD_FloorRockLiquid_CCAB",
+   "corners": [
+    2,
+    2,
+    0,
+    1
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 4.32,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorRockLiquid_CACB",
+   "model": "TD_FloorRockLiquid_CACB",
+   "corners": [
+    2,
+    0,
+    2,
+    1
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 4.32,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "BridgeEnd",
+   "model": "TD_BridgeEnd",
+   "corners": [
+    0,
+    0,
+    6,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 3.6,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Ocean",
+   "model": "TD_Ocean",
+   "corners": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.1296,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": [
+    "TD_Ocean_Look1",
+    "TD_Ocean_Look2"
+   ]
+  },
+  {
+   "name": "Floor_Ocean_1",
+   "model": "TD_Floor_Ocean_1",
+   "corners": [
+    0,
+    0,
+    0,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 16.2,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Ocean_2",
+   "model": "TD_Floor_Ocean_2",
+   "corners": [
+    0,
+    0,
+    10,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 3.24,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Ocean_D",
+   "model": "TD_Floor_Ocean_D",
+   "corners": [
+    0,
+    10,
+    0,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 1.62,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Floor_Ocean_3",
+   "model": "TD_Floor_Ocean_3",
+   "corners": [
+    0,
+    10,
+    10,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.648,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Liquid_Ocean_1",
+   "model": "TD_Liquid_Ocean_1",
+   "corners": [
+    2,
+    2,
+    2,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 4.8,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Liquid_Ocean_2",
+   "model": "TD_Liquid_Ocean_2",
+   "corners": [
+    2,
+    2,
+    10,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 1.44,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Liquid_Ocean_D",
+   "model": "TD_Liquid_Ocean_D",
+   "corners": [
+    2,
+    10,
+    2,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.72,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Liquid_Ocean_3",
+   "model": "TD_Liquid_Ocean_3",
+   "corners": [
+    2,
+    10,
+    10,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.432,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Rock_Ocean_1",
+   "model": "TD_Rock_Ocean_1",
+   "corners": [
+    1,
+    1,
+    1,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 1.0368,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Rock_Ocean_2",
+   "model": "TD_Rock_Ocean_2",
+   "corners": [
+    1,
+    1,
+    10,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.5184,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Rock_Ocean_D",
+   "model": "TD_Rock_Ocean_D",
+   "corners": [
+    1,
+    10,
+    1,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.2592,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Rock_Ocean_3",
+   "model": "TD_Rock_Ocean_3",
+   "corners": [
+    1,
+    10,
+    10,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.2592,
+   "background": false,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorLiquidOcean_AABC",
+   "model": "TD_FloorLiquidOcean_AABC",
+   "corners": [
+    0,
+    0,
+    2,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 3.24,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorLiquidOcean_ABAC",
+   "model": "TD_FloorLiquidOcean_ABAC",
+   "corners": [
+    0,
+    2,
+    0,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 3.24,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorLiquidOcean_BBAC",
+   "model": "TD_FloorLiquidOcean_BBAC",
+   "corners": [
+    2,
+    2,
+    0,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 2.16,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorLiquidOcean_BABC",
+   "model": "TD_FloorLiquidOcean_BABC",
+   "corners": [
+    2,
+    0,
+    2,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 2.16,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorLiquidOcean_CCAB",
+   "model": "TD_FloorLiquidOcean_CCAB",
+   "corners": [
+    10,
+    10,
+    0,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.648,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorLiquidOcean_CACB",
+   "model": "TD_FloorLiquidOcean_CACB",
+   "corners": [
+    10,
+    0,
+    10,
+    2
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.648,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorRockOcean_AABC",
+   "model": "TD_FloorRockOcean_AABC",
+   "corners": [
+    0,
+    0,
+    1,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 1.944,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorRockOcean_ABAC",
+   "model": "TD_FloorRockOcean_ABAC",
+   "corners": [
+    0,
+    1,
+    0,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 1.944,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorRockOcean_BBAC",
+   "model": "TD_FloorRockOcean_BBAC",
+   "corners": [
+    1,
+    1,
+    0,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.7776,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorRockOcean_BABC",
+   "model": "TD_FloorRockOcean_BABC",
+   "corners": [
+    1,
+    0,
+    1,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.7776,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorRockOcean_CCAB",
+   "model": "TD_FloorRockOcean_CCAB",
+   "corners": [
+    10,
+    10,
+    0,
+    1
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.3888,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "FloorRockOcean_CACB",
+   "model": "TD_FloorRockOcean_CACB",
+   "corners": [
+    10,
+    0,
+    10,
+    1
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.3888,
+   "background": false,
+   "mirror": true,
+   "walkThrough": false,
+   "looks": []
+  },
+  {
+   "name": "Ocean_Background",
+   "model": "TD_Ocean",
+   "corners": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 0.1296,
+   "background": true,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": [
+    "TD_Ocean_Look1",
+    "TD_Ocean_Look2"
+   ]
+  },
+  {
+   "name": "Rock_Background",
+   "model": "TD_Rock",
+   "corners": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "edges": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "weight": 2.0736,
+   "background": true,
+   "mirror": false,
+   "walkThrough": false,
+   "looks": [
+    "TD_Rock_Look1",
+    "TD_Rock_Look2"
+   ]
+  }
+ ],
+ "pieces": []
+}
