@@ -9,7 +9,7 @@ using UnityEngine;
 /// Builds the common enemies from ArtSource/Enemies_Base.blend's exports (pl_enemies.py): Generic import with named
 /// clips, their PerfectLoot/Comic materials, rigid visual prefabs (the spider on the swarm template) with their hit and
 /// death effects (and the slimes' trail), and points the definitions at them: Skeleton, Zombie, Spider, Dummy, the
-/// slimes (the Small Slime shares the Slime's prefab), Puffshroom, Spitcap and Rimecroaker.
+/// slimes (the Small Slime shares the Slime's prefab), Puffshroom, Spitcap, Rimecroaker, Tank Turtle and Sand Worm.
 /// Safe to run again; prefabs keep their GUIDs, material colours are only set when a material is first made.
 /// </summary>
 public static class EnemySetup
@@ -33,6 +33,8 @@ public static class EnemySetup
         ["EN_SpitcapCap"] = ("#C0503A", null), ["EN_EmberGlow"] = ("#FF7A1A", "#FF7A1A"),
         ["EN_FrogSkin"] = ("#6A88AE", null), ["EN_FrogBelly"] = ("#C8D8E4", null), ["EN_FrostGlow"] = ("#BFEFFF", "#7FE6FF"),
         ["EN_FrogEye"] = ("#F0D060", null),
+        ["EN_TurtleShell"] = ("#A8AEBA", null), ["EN_TurtlePlate"] = ("#7E8494", null), ["EN_TurtleSkin"] = ("#4E9C8E", null), ["EN_TurtleBeak"] = ("#E8D2A0", null),
+        ["EN_WormBody"] = ("#D87A8C", null), ["EN_WormBelly"] = ("#F2C8B0", null), ["EN_WormMaw"] = ("#5A1E2E", null),
     };
 
     const string Solid = "Assets/Prefabs/EnemyVisuals.prefab";
@@ -58,10 +60,18 @@ public static class EnemySetup
         new Enemy { Definition = "Assets/Data/Enemies/Puffshroom.asset", Model = "EN_Puffshroom" },
         new Enemy { Definition = "Assets/Data/Enemies/Spitcap.asset", Model = "EN_Spitcap" },
         new Enemy { Definition = "Assets/Data/Enemies/Rimecroaker.asset", Model = "EN_Rimecroaker" },
+        new Enemy { Definition = "Assets/Data/Enemies/TankTurtle.asset", Model = "EN_TankTurtle" },
+        new Enemy { Definition = "Assets/Data/Enemies/SandWorm.asset", Model = "EN_SandWorm" },
     };
 
     [MenuItem("Tools/Enemies/Build Common Enemies")]
-    public static void Build()
+    public static void Build() => Build(Enemies);
+
+    /// <summary>Only the Tidewrack Dunes enemies, so the other prefabs keep their tweaks.</summary>
+    [MenuItem("Tools/Enemies/Build Tidewrack Enemies")]
+    public static void BuildTidewrack() => Build(Enemies.Where(e => e.Model == "EN_TankTurtle" || e.Model == "EN_SandWorm").ToArray());
+
+    static void Build(Enemy[] enemies)
     {
         EnsureFolder(MaterialsFolder);
         EnsureFolder(VisualsFolder);
@@ -71,7 +81,7 @@ public static class EnemySetup
             .Select(g => AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(g)))
             .GroupBy(m => m.name).ToDictionary(g => g.Key, g => g.First());
 
-        foreach (var enemy in Enemies)
+        foreach (var enemy in enemies)
         {
             string fbx = $"{Models}/{enemy.Model}_Animated.fbx";
             Import(fbx);
@@ -109,7 +119,7 @@ public static class EnemySetup
             }
         }
         AssetDatabase.SaveAssets();
-        Debug.Log($"Common enemies built: {string.Join(", ", Enemies.Select(e => e.Model))}.");
+        Debug.Log($"Enemies built: {string.Join(", ", enemies.Select(e => e.Model))}.");
     }
 
     static void CreateMaterials()

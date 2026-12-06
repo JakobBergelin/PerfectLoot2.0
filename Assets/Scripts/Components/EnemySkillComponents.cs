@@ -14,6 +14,7 @@ public enum EnemySkillType
     Beam,
     HomingVolley,
     Leap,
+    Burrow,
 }
 
 public enum TargetMotion

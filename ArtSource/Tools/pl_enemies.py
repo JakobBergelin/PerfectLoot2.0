@@ -1,4 +1,5 @@
-"""Perfect Loot common enemies for Blender (5.x): Skeleton, Zombie, Spider and training Dummy.
+"""Perfect Loot common enemies for Blender (5.x): Skeleton, Zombie, Spider, training Dummy, the Brightwater creatures and
+the Tidewrack Dunes beach creatures (Tank Turtle, Sand Worm).
 
 Rigid parts on a small rig (pl_rig) with Idle/Move/Attack/Hit/Death clips (the Dummy only Idle and Hit). Bodies follow
 the style guide: chunky, readable silhouettes, lighter than the floors and in hues the floors lack.
@@ -9,6 +10,7 @@ Usage inside Blender:
     arm, mesh = E.build("Skeleton", collection)
     E.export(arm, mesh, fbx_path)
 """
+import math
 import bpy
 from mathutils import Vector
 import pl_blender as B
@@ -542,5 +544,132 @@ def Rimecroaker(coll, M):
         "legs_back": [(0, (0, 0, 0)), (28, (-30, 0, 0))],
         "legs_front": [(0, (0, 0, 0)), (28, (40, 0, 0))],
         "throat": [(0, (0, 0, 0), (0, 0, 0), 1.0), (28, (0, 0, 0), (0, 0, 0), 0.5)],
+    })
+    return arm, mesh
+
+
+def beach_mats():
+    return {
+        "shell": B.mat("EN_TurtleShell", "#A8AEBA"),
+        "plate": B.mat("EN_TurtlePlate", "#7E8494"),
+        "turtle": B.mat("EN_TurtleSkin", "#4E9C8E"),
+        "beak": B.mat("EN_TurtleBeak", "#E8D2A0"),
+        "worm": B.mat("EN_WormBody", "#D87A8C"),
+        "worm_belly": B.mat("EN_WormBelly", "#F2C8B0"),
+        "maw": B.mat("EN_WormMaw", "#5A1E2E"),
+        "bone": B.mat("EN_Bone", "#E2D8BE"),
+        "eye_white": B.mat("EN_EyeWhite", "#F2F4EA"),
+        "dark": B.mat("CT_DarkStone", "#3E3A4C"),
+    }
+
+
+@enemy
+def TankTurtle(coll, M):
+    """Physical armor: a squat sea turtle under a tall slate dome of thick plates (no glow, strong rim), teal skin, a
+    cream beak and stubby flippers. Slow; bites."""
+    M = beach_mats()
+    bones = {"root": ((0, 0, 0), None), "body": ((0, 0, 0.45), "root"), "head": ((0, -0.72, 0.42), "body"),
+             "legs_front": ((0, -0.35, 0.22), "body"), "legs_back": ((0, 0.4, 0.22), "body"), "tail": ((0, 0.72, 0.3), "body")}
+    # Belly and the dome over it, with a thick rim band where the plates end
+    P = [(ground(B.prim('sphere', (0, 0.02, 0.3), (1.3, 1.5, 0.42), m=M["turtle"], seg=14), 0.12), "body"),
+         (B.prim('sphere', (0, 0.04, 0.5), (1.5, 1.7, 1.1), m=M["shell"], seg=16), "body"),
+         (B.prim('cyl', (0, 0.04, 0.44), (1.56, 1.76, 0.16), m=M["plate"], seg=16), "body")]
+    # Raised plates on the dome: a ridge along the top and a ring around it
+    # Thick plates lying on the dome (the dome is an ellipsoid of radii 0.75, 0.85, 0.55 around (0, 0.04, 0.5)): one on
+    # top and a ring around it, each turned to the dome's surface
+    def plate(azimuth, elevation, size):
+        n = Vector((math.cos(elevation) * math.cos(azimuth), math.cos(elevation) * math.sin(azimuth), math.sin(elevation)))
+        p = Vector((0.75 * n.x, 0.85 * n.y, 0.55 * n.z))
+        normal = Vector((n.x / 0.75, n.y / 0.85, n.z / 0.55)).normalized()
+        turn = normal.to_track_quat('Z', 'Y').to_euler()
+        return (B.prim('sphere', (p.x, p.y + 0.04, p.z + 0.5), (size, size * 0.92, 0.2), rot=[math.degrees(a) for a in turn], m=M["plate"], seg=6), "body")
+    P.append(plate(0, math.pi / 2, 0.62))
+    for k in range(6):
+        P.append(plate(k * math.pi / 3 + math.pi / 6, math.radians(38), 0.5))
+    # Head on a thick neck reaching out of the shell, beak and eyes
+    P.append((B.prim('sphere', (0, -0.86, 0.42), (0.38, 0.6, 0.34), m=M["turtle"], seg=12), "head"))
+    P.append((B.prim('sphere', (0, -1.12, 0.5), (0.56, 0.56, 0.48), m=M["turtle"], seg=12), "head"))
+    P.append((B.prim('cone', (0, -1.42, 0.46), (0.34, 0.3, 0.26), rot=(90, 0, 0), m=M["beak"], seg=6), "head"))
+    P.append((box((0, -1.34, 0.4), (0.34, 0.03, 0.03), M["dark"], bevel=0), "head"))                 # mouth line
+    for s in (1, -1):
+        P.append((B.prim('sphere', (0.2 * s, -1.24, 0.66), (0.17, 0.15, 0.17), m=M["eye_white"], seg=8), "head"))
+        P.append((B.prim('sphere', (0.21 * s, -1.3, 0.66), (0.09, 0.06, 0.1), m=M["dark"], seg=6), "head"))
+        # Flippers: wide front ones, small back ones, flat soles
+        P.append((ground(box((0.62 * s, -0.42, 0.12), (0.5, 0.36, 0.2), M["turtle"], bevel=0.06, rot=(0, 0, 25 * s)), 0.02), "legs_front"))
+        P.append((ground(box((0.56 * s, 0.56, 0.1), (0.34, 0.3, 0.18), M["turtle"], bevel=0.05, rot=(0, 0, -25 * s)), 0.02), "legs_back"))
+    P.append((B.prim('cone', (0, 0.92, 0.24), (0.18, 0.4, 0.14), rot=(-90, 0, 0), m=M["turtle"], seg=6), "tail"))
+    arm, mesh, counts = assemble("EN_TankTurtle", coll, bones, P)
+    R.clip(arm, "EN_TankTurtle_Idle", 48, {     # slow breathing, the head nodding
+        "body": [(0, (0, 0, 0), (0, 0, 0), 1.0), (24, (0, 0, 0), (0, 0, 0.02), (1.01, 1.01, 1.02)), (48, (0, 0, 0), (0, 0, 0), 1.0)],
+        "head": [(0, (0, 0, 0)), (16, (6, 0, 4)), (32, (0, 0, -4)), (48, (0, 0, 0))],
+    }, loop=True)
+    R.clip(arm, "EN_TankTurtle_Move", 32, {     # a heavy waddle: flippers paddle in turn, the shell rocks side to side
+        "body": [(0, (0, 0, 0), (0, 0, 0)), (8, (0, 4, 0), (0, 0, 0.04)), (16, (0, 0, 0), (0, 0, 0)), (24, (0, -4, 0), (0, 0, 0.04)), (32, (0, 0, 0), (0, 0, 0))],
+        "legs_front": [(0, (0, 0, 0)), (8, (-25, 0, 0), (0, -0.08, 0.04)), (16, (0, 0, 0)), (24, (20, 0, 0), (0, 0.06, 0)), (32, (0, 0, 0))],
+        "legs_back": [(0, (0, 0, 0)), (8, (20, 0, 0), (0, 0.06, 0)), (16, (0, 0, 0)), (24, (-25, 0, 0), (0, -0.08, 0.04)), (32, (0, 0, 0))],
+        "head": [(0, (0, 0, 0)), (16, (4, 0, 0), (0, -0.04, 0)), (32, (0, 0, 0))],
+    }, loop=True)
+    R.clip(arm, "EN_TankTurtle_Attack", 24, {   # pulls its head back, then snaps it out to bite
+        "head": [(0, (0, 0, 0), (0, 0, 0)), (10, (-15, 0, 0), (0, 0.22, 0.04)), (14, (12, 0, 0), (0, -0.3, -0.04)), (24, (0, 0, 0), (0, 0, 0))],
+        "body": [(0, (0, 0, 0), (0, 0, 0)), (10, (-4, 0, 0), (0, 0.06, 0)), (14, (5, 0, 0), (0, -0.1, 0)), (24, (0, 0, 0), (0, 0, 0))],
+    })
+    R.clip(arm, "EN_TankTurtle_Hit", 12, {      # head ducks into the shell
+        "head": [(0, (0, 0, 0), (0, 0, 0)), (3, (0, 0, 0), (0, 0.3, -0.06)), (12, (0, 0, 0), (0, 0, 0))],
+        "body": [(0, (0, 0, 0), (0, 0, 0)), (2, (-5, 0, 0), (0, 0.06, 0)), (12, (0, 0, 0), (0, 0, 0))],
+    })
+    R.clip(arm, "EN_TankTurtle_Death", 30, {    # rolls onto its back, flippers up
+        "body": [(0, (0, 0, 0), (0, 0, 0)), (10, (0, 90, 0), (0, 0, 0.5)), (30, (0, 180, 0), (0, 0, 0.9))],
+        "head": [(0, (0, 0, 0), (0, 0, 0)), (30, (-20, 0, 0), (0, 0.2, 0))],
+        "legs_front": [(0, (0, 0, 0)), (30, (30, 0, 0))],
+        "legs_back": [(0, (0, 0, 0)), (30, (-30, 0, 0))],
+    })
+    return arm, mesh
+
+
+@enemy
+def SandWorm(coll, M):
+    """A rose-coral worm rising out of the sand in thick ringed segments, a pale belly up its front and a round maw of
+    bone teeth on top, tipped toward its prey. Its root sits at the sand: the Attack clip bursts it up from below."""
+    M = beach_mats()
+    bones = {"root": ((0, 0, 0), None), "seg1": ((0, 0, 0.1), "root"), "seg2": ((0, 0, 0.6), "seg1"),
+             "seg3": ((0, 0, 1.05), "seg2"), "head": ((0, -0.05, 1.45), "seg3")}
+    P = []
+    for bone, z, r in (("seg1", 0.32, 0.5), ("seg2", 0.78, 0.45), ("seg3", 1.2, 0.4)):
+        P.append((B.prim('sphere', (0, 0, z), (r * 2, r * 2, r * 1.3), m=M["worm"], seg=14), bone))
+        P.append((B.prim('torus', (0, 0, z + r * 0.35), (r * 2.1, r * 2.1, 2.2), m=M["worm"], seg=14), bone))        # ring ridge
+        P.append((B.prim('sphere', (0, -r * 0.62, z), (r * 1.2, r * 0.6, r * 1.1), m=M["worm_belly"], seg=10), bone))  # belly plate
+    P[0] = (ground(P[0][0], 0.02), "seg1")
+    # Head: a blunt cap tipped forward with a dark maw ringed by teeth, and two small eyes on the brow
+    P.append((B.prim('sphere', (0, -0.08, 1.6), (0.78, 0.78, 0.6), m=M["worm"], seg=14), "head"))
+    # The maw faces up and forward, so the top-down camera looks into it
+    P.append((B.prim('cyl', (0, -0.22, 1.78), (0.62, 0.62, 0.2), rot=(-35, 0, 0), m=M["maw"], seg=12), "head"))
+    for k in range(8):
+        a = k * math.pi / 4
+        x, zz = math.cos(a) * 0.3, math.sin(a) * 0.3
+        P.append((B.prim('cone', (x, -0.24 - zz * 0.57, 1.86 + zz * 0.82), (0.14, 0.14, 0.26), rot=(-35 + 180, 0, 0), m=M["bone"], seg=4), "head"))
+    for s in (1, -1):
+        P.append((B.prim('sphere', (0.24 * s, -0.12, 1.86), (0.12, 0.1, 0.12), m=M["dark"], seg=6), "head"))
+    arm, mesh, counts = assemble("EN_SandWorm", coll, bones, P)
+    sway = lambda a: {
+        "seg2": [(0, (0, 0, 0)), (12, (a, 0, 6)), (24, (0, 0, 0)), (36, (-a, 0, -6)), (48, (0, 0, 0))],
+        "seg3": [(0, (0, 0, 0)), (12, (a, 0, 8)), (24, (0, 0, 0)), (36, (-a, 0, -8)), (48, (0, 0, 0))],
+        "head": [(0, (0, 0, 0)), (12, (-a, 0, 6)), (24, (0, 0, 0)), (36, (a, 0, -6)), (48, (0, 0, 0))],
+    }
+    R.clip(arm, "EN_SandWorm_Idle", 48, sway(5), loop=True)       # sways, sniffing the air
+    R.clip(arm, "EN_SandWorm_Move", 48, sway(9), loop=True)
+    R.clip(arm, "EN_SandWorm_Attack", 18, {     # bursts up out of the sand and snaps down at the spot
+        "root": [(0, (0, 0, 0), (0, 0, -1.7)), (5, (0, 0, 0), (0, 0, 0.25)), (9, (0, 0, 0), (0, 0, 0)), (18, (0, 0, 0), (0, 0, 0))],
+        "seg3": [(0, (0, 0, 0)), (5, (-20, 0, 0)), (9, (18, 0, 0)), (18, (0, 0, 0))],
+        "head": [(0, (0, 0, 0), (0, 0, 0), 1.0), (5, (-30, 0, 0), (0, 0, 0), 1.15), (9, (35, 0, 0), (0, -0.1, 0), 1.0), (18, (0, 0, 0), (0, 0, 0), 1.0)],
+    })
+    R.clip(arm, "EN_SandWorm_Hit", 10, {
+        "seg2": [(0, (0, 0, 0)), (2, (-10, 0, 0)), (10, (0, 0, 0))],
+        "head": [(0, (0, 0, 0)), (3, (-22, 0, 0)), (10, (0, 0, 0))],
+    })
+    R.clip(arm, "EN_SandWorm_Death", 28, {      # topples over and sinks into the sand
+        "seg1": [(0, (0, 0, 0)), (12, (70, 0, 0)), (28, (85, 0, 0))],
+        "seg2": [(0, (0, 0, 0)), (12, (10, 0, 0)), (28, (5, 0, 0))],
+        "head": [(0, (0, 0, 0)), (12, (-15, 0, 0)), (28, (0, 0, 0))],
+        "root": [(0, (0, 0, 0), (0, 0, 0)), (14, (0, 0, 0), (0, 0, 0)), (28, (0, 0, 0), (0, 0, -0.4))],
     })
     return arm, mesh

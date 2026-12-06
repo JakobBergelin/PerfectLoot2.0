@@ -4,18 +4,19 @@ using Unity.Entities;
 using Unity.Rendering;
 using Unity.Transforms;
 
-/// <summary>On a player whose model HiddenModelSystem is hiding.</summary>
+/// <summary>On a unit whose model HiddenModelSystem is hiding.</summary>
 public struct ModelHidden : IComponentData {}
 
 /// <summary>A render part HiddenModelSystem hid (it gets DisableRendering back off when the model shows again).</summary>
 public struct HiddenModelPart : IComponentData {}
 
 /// <summary>
-/// Hides a player's model, on every machine, while its NetPlayerActions say it's Phasing (Phantom Edge), Rolling (Sonic
-/// Ball) or Flying (Ball Lightning): those skills' effects take its place. Also while a form's model stands in for it
-/// (Bear Form, FormVisualSystem). The model is everything under its top bone
-/// (body parts and the equipment on the bones), not its bars. Parts that show up meanwhile (new equipment) are hidden too,
-/// and only parts it hid come back. Mirror Image copies have NetPlayerActions too. Structural changes, so on the main thread.
+/// Hides a unit's model, on every machine: a player's while its NetPlayerActions say it's Phasing (Phantom Edge), Rolling
+/// (Sonic Ball) or Flying (Ball Lightning), as those skills' effects take its place, or while a form's model stands in for
+/// it (Bear Form, FormVisualSystem); an enemy's while its NetUnitFeedback says it's Burrowed (EnemyBurrow), as its ripple
+/// takes its place. The model is everything under its top bone (body parts and the equipment on the bones), not its bars.
+/// Parts that show up meanwhile (new equipment) are hidden too, and only parts it hid come back. Mirror Image copies have
+/// NetPlayerActions too. Structural changes, so on the main thread.
 /// </summary>
 [UpdateInGroup(typeof(FeedbackSystemGroup))]
 public partial class HiddenModelSystem : SystemBase
@@ -24,8 +25,6 @@ public partial class HiddenModelSystem : SystemBase
 
     readonly List<Entity> _parts = new List<Entity>();
 
-    protected override void OnCreate() => RequireForUpdate<NetPlayerActions>();
-
     protected override void OnUpdate()
     {
         var commandBuffer = new EntityCommandBuffer(Allocator.Temp);
@@ -33,32 +32,39 @@ public partial class HiddenModelSystem : SystemBase
         {
             bool hide = actions.ValueRO.Has(Hiding)
                         || (SystemAPI.HasComponent<FormsShown>(entity) && SystemAPI.GetComponent<FormsShown>(entity).Model != Entity.Null);
-            bool hidden = EntityManager.HasComponent<ModelHidden>(entity);
-            if ((!hide && !hidden) || bones.Length == 0) continue;
-
-            var top = bones[0].Value;   // RigidModelBuilder lists parents first: the model's top bone
-            _parts.Clear();
-            if (EntityManager.Exists(top)) Collect(top);
-            foreach (var part in _parts)
-            {
-                if (!EntityManager.HasComponent<MaterialMeshInfo>(part)) continue;
-                bool hiddenByUs = EntityManager.HasComponent<HiddenModelPart>(part);
-                if (hide && !hiddenByUs && !EntityManager.HasComponent<DisableRendering>(part))
-                {
-                    commandBuffer.AddComponent<DisableRendering>(part);
-                    commandBuffer.AddComponent<HiddenModelPart>(part);
-                }
-                else if (!hide && hiddenByUs)
-                {
-                    commandBuffer.RemoveComponent<DisableRendering>(part);
-                    commandBuffer.RemoveComponent<HiddenModelPart>(part);
-                }
-            }
-            if (hide && !hidden) commandBuffer.AddComponent<ModelHidden>(entity);
-            else if (!hide && hidden) commandBuffer.RemoveComponent<ModelHidden>(entity);
+            Show(commandBuffer, entity, bones, hide);
         }
+        foreach (var (feedback, bones, entity) in SystemAPI.Query<RefRO<NetUnitFeedback>, DynamicBuffer<RigidBone>>().WithNone<NetPlayerActions>().WithEntityAccess())
+            Show(commandBuffer, entity, bones, (feedback.ValueRO.Statuses & NetUnitFeedback.Burrowed) != 0);
         commandBuffer.Playback(EntityManager);
         commandBuffer.Dispose();
+    }
+
+    void Show(EntityCommandBuffer commandBuffer, Entity entity, DynamicBuffer<RigidBone> bones, bool hide)
+    {
+        bool hidden = EntityManager.HasComponent<ModelHidden>(entity);
+        if ((!hide && !hidden) || bones.Length == 0) return;
+
+        var top = bones[0].Value;   // RigidModelBuilder lists parents first: the model's top bone
+        _parts.Clear();
+        if (EntityManager.Exists(top)) Collect(top);
+        foreach (var part in _parts)
+        {
+            if (!EntityManager.HasComponent<MaterialMeshInfo>(part)) continue;
+            bool hiddenByUs = EntityManager.HasComponent<HiddenModelPart>(part);
+            if (hide && !hiddenByUs && !EntityManager.HasComponent<DisableRendering>(part))
+            {
+                commandBuffer.AddComponent<DisableRendering>(part);
+                commandBuffer.AddComponent<HiddenModelPart>(part);
+            }
+            else if (!hide && hiddenByUs)
+            {
+                commandBuffer.RemoveComponent<DisableRendering>(part);
+                commandBuffer.RemoveComponent<HiddenModelPart>(part);
+            }
+        }
+        if (hide && !hidden) commandBuffer.AddComponent<ModelHidden>(entity);
+        else if (!hide && hidden) commandBuffer.RemoveComponent<ModelHidden>(entity);
     }
 
     // Every entity under it, including parts attached after it was made (equipment), which its LinkedEntityGroup misses

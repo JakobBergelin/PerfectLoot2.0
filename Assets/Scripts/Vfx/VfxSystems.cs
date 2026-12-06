@@ -77,6 +77,7 @@ public partial class VfxSystem : SystemBase
     const int HitCap = 8;       // Crit, dodge, block and ripple bursts per frame, each
     const int StrikeCap = 12;   // Strike effects (slash, shockwave, thrust) per frame
     const int MarkCap = 24;     // Poison marks shown at once
+    const float RippleInterval = 0.08f; // Seconds between the puffs over a burrowed unit
     const float StepLength = 1.2f;  // Meters walked between footstep puffs
     const float FootDepth = 1.05f;  // Meters from a unit's root (its capsule's centre) down to its feet, times its scale
     const float JumpDistance = 1.5f;    // Meters in one frame that count as a jump (Shadowstep), for its puffs
@@ -116,6 +117,7 @@ public partial class VfxSystem : SystemBase
     readonly Dictionary<Entity, int>[] _playerLooks = new Dictionary<Entity, int>[PlayerLooks.Length];
     readonly Dictionary<Entity, int> _hookHeads = new Dictionary<Entity, int>(), _hookChains = new Dictionary<Entity, int>();
     readonly Dictionary<Entity, int> _quarryMarks = new Dictionary<Entity, int>(), _poisonMarks = new Dictionary<Entity, int>();
+    readonly Dictionary<Entity, (float SurfaceY, double NextPuff)> _burrows = new Dictionary<Entity, (float, double)>();
     readonly Dictionary<Entity, (int Handle, byte Stance)> _stances = new Dictionary<Entity, (int, byte)>();
     struct PlayerSeen { public byte Casts; public ushort States; public float3 Position; }
     readonly Dictionary<Entity, PlayerSeen> _players = new Dictionary<Entity, PlayerSeen>();
@@ -552,6 +554,7 @@ public partial class VfxSystem : SystemBase
             UpdateUnitEffects(vfx);
             UpdateQuarryMarks(vfx);
             UpdatePoisonMarks(vfx);
+            UpdateBurrows(vfx);
             UpdateStatusEffects(vfx);
             UpdateCombatEffects(vfx);
             PlayReceived(vfx);
@@ -799,6 +802,53 @@ public partial class VfxSystem : SystemBase
         foreach (var (entity, handle) in _poisonMarks)
             if (!_present.Contains(entity)) { vfx.Release(handle); _stale.Add(entity); }
         foreach (var entity in _stale) _poisonMarks.Remove(entity);
+    }
+
+    // Burrowed units (a NetUnitFeedback status bit): a ring of dust puffs where they dive and where they come up, and a
+    // trail of puffs on the floor over them between, at the height they dove from
+    void UpdateBurrows(VfxManager vfx)
+    {
+        double now = SystemAPI.Time.ElapsedTime;
+        _present.Clear();
+        using (var entities = _charged.ToEntityArray(Allocator.Temp))
+        using (var feedbacks = _charged.ToComponentDataArray<NetUnitFeedback>(Allocator.Temp))
+        using (var transforms = _charged.ToComponentDataArray<LocalTransform>(Allocator.Temp))
+            for (int i = 0; i < entities.Length; i++)
+            {
+                bool burrowed = (feedbacks[i].Statuses & NetUnitFeedback.Burrowed) != 0;
+                bool known = _burrows.TryGetValue(entities[i], out var seen);
+                if (!burrowed && !known) continue;
+                var feet = Feet(transforms[i]);
+                if (!known) seen = (feet.y, 0d);
+                var ground = new Vector3(feet.x, seen.SurfaceY, feet.z);
+                if (!known) DustRing(vfx, ground);
+                if (!burrowed)
+                {
+                    // Came up: the ring, then forgotten until it dives again
+                    DustRing(vfx, ground);
+                    _burrows.Remove(entities[i]);
+                    continue;
+                }
+                _present.Add(entities[i]);
+                if (now >= seen.NextPuff)
+                {
+                    vfx.ScaleUniform(vfx.Burst(VfxType.FootstepDust, ground, Quaternion.identity), 2.4f);
+                    seen.NextPuff = now + RippleInterval;
+                }
+                _burrows[entities[i]] = seen;
+            }
+        // Gone while burrowed (dead, despawned)
+        _stale.Clear();
+        foreach (var entity in _burrows.Keys)
+            if (!_present.Contains(entity)) _stale.Add(entity);
+        foreach (var entity in _stale) _burrows.Remove(entity);
+    }
+
+    static void DustRing(VfxManager vfx, Vector3 ground)
+    {
+        vfx.ScaleUniform(vfx.Burst(VfxType.FootstepDust, ground, Quaternion.identity), 2.4f);
+        for (int k = 0; k < 8; k++)
+            vfx.ScaleUniform(vfx.Burst(VfxType.FootstepDust, ground + Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward * 0.9f, Quaternion.identity), 1.8f);
     }
 
     // A burst when a unit's hit flash starts, and one when it starts dying (RigidDeath)

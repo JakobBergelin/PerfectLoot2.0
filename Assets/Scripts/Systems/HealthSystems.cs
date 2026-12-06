@@ -6,8 +6,9 @@ using Unity.Transforms;
 using Unity.Mathematics;
 
 // Health bars over units: how full, and the colour by side (UnitBar.shader). Players' are hidden, as UnitBarHUD draws
-// theirs with the values. Counter-rotates the bar against the unit's rotation, so it has to run after everything that
-// rotates units (skills, movement; physics runs first in the frame) and before the transforms are calculated: FeedbackSystemGroup
+// theirs with the values, and so are burrowed enemies'. Counter-rotates the bar against the unit's rotation, so it has
+// to run after everything that rotates units (skills, movement; physics runs first in the frame) and before the
+// transforms are calculated: FeedbackSystemGroup
 [UpdateInGroup(typeof(FeedbackSystemGroup))]
 public partial class HealthUISystem : SystemBase
 {
@@ -23,9 +24,12 @@ public partial class HealthUISystem : SystemBase
         var players = SystemAPI.GetComponentLookup<NetPlayer>(true);  // Every player, also the other machines' ones (Player is only on this machine's)
         var companions = SystemAPI.GetComponentLookup<Companion>(true);
         var netBars = SystemAPI.GetComponentLookup<NetUnitBars>(true);
+        var feedbacks = SystemAPI.GetComponentLookup<NetUnitFeedback>(true);
         foreach (var (healthBar, health, localTransform, entity) in SystemAPI.Query<RefRO<HealthBarUI>, RefRO<Health>, RefRO<LocalTransform>>().WithEntityAccess())
         {
-            float kind = players.HasComponent(entity) ? UnitBarKind.Hidden : companions.HasComponent(entity) ? UnitBarKind.Companion : UnitBarKind.Enemy;
+            // Hidden too while it's underground (EnemyBurrow): only its ripple shows
+            bool burrowed = feedbacks.HasComponent(entity) && (feedbacks[entity].Statuses & NetUnitFeedback.Burrowed) != 0;
+            float kind = players.HasComponent(entity) || burrowed ? UnitBarKind.Hidden : companions.HasComponent(entity) ? UnitBarKind.Companion : UnitBarKind.Enemy;
             // z: the barrier (NetUnitBars, so every machine has it), as a share of max health, drawn over the bar.
             // w: the thick health marks' step (BarMarks), as a share of max health
             float max = math.max(health.ValueRO.MaxValue, 1e-3f);

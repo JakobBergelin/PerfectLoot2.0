@@ -23,6 +23,14 @@ public static class EnemyIcons
     static readonly Pal Toad = new Pal("#C4B87A", "#8E8A4E", "#545230");
     static readonly Pal Robe = new Pal("#B05A6E", "#7A2A40", "#441424");
     static readonly Pal Spectre = new Pal("#7C8CC8", "#3E4C8A", "#1E2650");
+    static readonly Pal TurtleShell = new Pal("#D5DAE2", "#A8AEBA", "#646A78");
+    static readonly Pal TurtlePlate = new Pal("#A8AEBC", "#7E8494", "#4A4E5C");
+    static readonly Pal TurtleSkin = new Pal("#9AD8CC", "#4E9C8E", "#2A5E56");
+    static readonly Pal TurtleBeak = new Pal("#FFF4D4", "#E8D2A0", "#A8925E");
+    static readonly Pal WormBody = new Pal("#F8B4C2", "#D87A8C", "#8E4254");
+    static readonly Pal WormBelly = new Pal("#FFF0E4", "#F2C8B0", "#B88C74");
+    static readonly Pal WormMaw = new Pal("#A04460", "#5A1E2E", "#2E0E18");
+    static readonly Pal Sand = new Pal("#FFF0C8", "#E8CC90", "#A88A58");
     static readonly Color AcidGlow = Pal.Hex("#8CFF3A");
     static readonly Color EmberGlow = Pal.Hex("#FF7A1A");
     static readonly Color FrostGlow = Pal.Hex("#7FE6FF");
@@ -45,6 +53,8 @@ public static class EnemyIcons
         IconRegistry.Reg(Dir, "Spitcap", Spitcap);
         IconRegistry.Reg(Dir, "Rimecroaker", Rimecroaker);
         IconRegistry.Reg(Dir, "SuicideToad", SuicideToad);
+        IconRegistry.Reg(Dir, "TankTurtle", TankTurtle);
+        IconRegistry.Reg(Dir, "SandWorm", SandWorm);
         IconRegistry.Reg(Dir, "Revenant", Revenant);
         IconRegistry.Reg(Dir, "RevenantElite", RevenantElite);
         IconRegistry.Reg(Dir, "BellRinger", BellRinger);
@@ -392,6 +402,85 @@ public static class EnemyIcons
         c.Add(G.Rope(8, 128, 70, 136, 46, 152, 34), Pal.Leather);
         c.Flush();
         c.Spark(160, 28, 20, Pal.Hex("#FFE08A"));
+    }
+
+    // ---------- Tidewrack Dunes ----------
+
+    static GraphicsPath Hexagon(float x, float y, float r)
+    {
+        var xy = new float[12];
+        for (int i = 0; i < 6; i++)
+        {
+            double a = Math.PI / 3 * i + Math.PI / 6;
+            xy[i * 2] = x + r * (float)Math.Cos(a);
+            xy[i * 2 + 1] = y + r * (float)Math.Sin(a) * .8f;
+        }
+        return G.Poly(xy);
+    }
+
+    static void TankTurtle(Ic c)
+    {
+        Tile(c);
+        // Flippers out to the sides
+        c.Add(G.Rot(G.Ell(46, 204, 36, 16), -25, 46, 204), TurtleSkin);
+        c.Add(G.Rot(G.Ell(210, 204, 36, 16), 25, 210, 204), TurtleSkin);
+        c.Flush();
+        // A high armored dome of hex plates
+        c.Add(G.Dome(128, 184, 108, 126), TurtleShell).Then(() =>
+        {
+            c.Fill(Hexagon(128, 104, 30), TurtlePlate.M);
+            c.Fill(Hexagon(72, 140, 24), TurtlePlate.M);
+            c.Fill(Hexagon(184, 140, 24), TurtlePlate.M);
+            c.Fill(Hexagon(86, 86, 18), TurtlePlate.M);
+            c.Fill(Hexagon(170, 86, 18), TurtlePlate.M);
+            c.Fill(Hexagon(128, 156, 22), TurtlePlate.M);
+            c.Fill(G.RR(16, 172, 224, 22, 8), TurtlePlate.D);
+            c.Gloss(84, 76, 22, 9, -35, 170);
+        });
+        c.Flush();
+        // The head poking out in front, with a pale beak
+        c.Add(G.Blob(92, 214, 90, 176, 128, 160, 166, 176, 164, 214, 128, 228), TurtleSkin).Then(() =>
+        {
+            Eye(c, 110, 184, 9);
+            Eye(c, 146, 184, 9);
+        });
+        c.Add(G.Soft(110, 204, 146, 204, 128, 232), TurtleBeak).Then(() => c.Ink2(4f, 114, 210, 128, 214, 142, 210));
+    }
+
+    static void SandWorm(Ic c)
+    {
+        Tile(c);
+        // Ringed body rising out of the sand, curling toward the viewer
+        float[,] rings = { { 110, 206, 42 }, { 116, 180, 40 }, { 126, 154, 38 }, { 136, 130, 36 } };
+        for (int i = 0; i < rings.GetLength(0); i++)
+        {
+            float x = rings[i, 0], y = rings[i, 1], r = rings[i, 2];
+            c.Add(G.Ell(x, y, r, r * .6f), WormBody).Then(() => c.Fill(G.Ell(x + r * .2f, y + r * .25f, r * .55f, r * .25f), WormBelly.M));
+            c.Flush();
+        }
+        // The head: a round maw ringed with bone teeth
+        c.Add(G.Ell(150, 88, 50, 44), WormBody).Then(() =>
+        {
+            c.Fill(G.Ell(154, 94, 34, 28), Ic.Ink);
+            c.Fill(G.Ell(156, 98, 24, 18), WormMaw.M);
+            for (int i = 0; i < 9; i++)
+            {
+                double a = Math.PI * 2 / 9 * i;
+                float tx = 154 + 30 * (float)Math.Cos(a), ty = 94 + 24 * (float)Math.Sin(a);
+                float ix = 154 + 16 * (float)Math.Cos(a), iy = 94 + 12 * (float)Math.Sin(a);
+                float px = -(float)Math.Sin(a) * 6, py = (float)Math.Cos(a) * 5;
+                c.Fill(G.Poly(tx + px, ty + py, tx - px, ty - py, ix, iy), Pal.Bone.L);
+            }
+            c.Gloss(124, 62, 14, 7, -35, 170);
+        });
+        c.Flush();
+        // The sand it bursts from, with flying grains
+        c.Add(G.Dome(116, 246, 118, 42), Sand).Then(() => c.Ink2(4f, 40, 232, 70, 222, 96, 226));
+        c.Flush();
+        c.Add(G.Circle(40, 176, 9), Sand).Flat();
+        c.Add(G.Circle(206, 190, 8), Sand).Flat();
+        c.Add(G.Circle(62, 148, 6), Sand).Flat();
+        c.Add(G.Circle(214, 160, 5), Sand).Flat();
     }
 
     // ---------- Cathedral ----------

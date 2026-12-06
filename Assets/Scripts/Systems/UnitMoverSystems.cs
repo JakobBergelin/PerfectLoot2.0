@@ -109,6 +109,7 @@ public partial struct UnitMoverSystem : ISystem
             SonicBalls = SystemAPI.GetComponentLookup<SonicBall>(true),
             Hookshots = SystemAPI.GetComponentLookup<HookshotSlash>(true),
             Leaps = SystemAPI.GetComponentLookup<EnemyLeap>(true),
+            Burrows = SystemAPI.GetComponentLookup<EnemyBurrow>(true),
             PlayerLeaps = SystemAPI.GetComponentLookup<Leap>(true),
             Lunges = SystemAPI.GetComponentLookup<Lunge>(true),
             Phaseds = SystemAPI.GetComponentLookup<Phased>(true),
@@ -133,6 +134,7 @@ public partial struct UnitMoverSystem : ISystem
         [ReadOnly] public ComponentLookup<SonicBall> SonicBalls;
         [ReadOnly] public ComponentLookup<HookshotSlash> Hookshots;
         [ReadOnly] public ComponentLookup<EnemyLeap> Leaps;
+        [ReadOnly] public ComponentLookup<EnemyBurrow> Burrows;
         [ReadOnly] public ComponentLookup<Leap> PlayerLeaps;
         [ReadOnly] public ComponentLookup<Lunge> Lunges;
         [ReadOnly] public ComponentLookup<Phased> Phaseds;
@@ -147,12 +149,12 @@ public partial struct UnitMoverSystem : ISystem
             bool isPlayer = Players.HasComponent(entity);
             // Players move in the prediction loop instead (PlayerMoveSystem), on the host and on the client that owns them
             if (isPlayer && PredictedMoves.HasComponent(entity)) return;
-            // A dash, Charge, Ball Lightning, Sonic Ball, Hookshot Slash or Leap moves the unit itself (DashSystem, ChargeSystem, BallLightningSystem, SonicBallSystem,
-            // HookshotSlashSystem, EnemyLeapSystem); a teleport stands still until it lands (TeleportSystem)
+            // A dash, Charge, Ball Lightning, Sonic Ball, Hookshot Slash, Leap or Burrow moves the unit itself (DashSystem, ChargeSystem, BallLightningSystem, SonicBallSystem,
+            // HookshotSlashSystem, EnemyLeapSystem, EnemyBurrowSystem); a teleport stands still until it lands (TeleportSystem)
             if ((Dashes.HasComponent(entity) && Dashes[entity].Dashing) || (Charges.HasComponent(entity) && Charges[entity].Charging) || (Teleports.HasComponent(entity) && Teleports[entity].Casting) ||
                 (BallLightnings.HasComponent(entity) && BallLightnings[entity].Flying) || (SonicBalls.HasComponent(entity) && SonicBalls[entity].Rolling) ||
                 (Hookshots.HasComponent(entity) && Hookshots[entity].State != HookshotState.Idle) ||
-                (Leaps.HasComponent(entity) && Leaps[entity].Airborne) || (PlayerLeaps.HasComponent(entity) && PlayerLeaps[entity].Airborne) ||
+                (Leaps.HasComponent(entity) && Leaps[entity].Airborne) || (Burrows.HasComponent(entity) && Burrows[entity].Underground) || (PlayerLeaps.HasComponent(entity) && PlayerLeaps[entity].Airborne) ||
                 (Lunges.HasComponent(entity) && Lunges[entity].Lunging))
             {
                 motion.Actual = float3.zero;
